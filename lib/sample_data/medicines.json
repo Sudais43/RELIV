@@ -1,0 +1,377 @@
+[
+  {
+    "id": "cephradine_pk",
+    "generic_name": "Cephradine",
+    "common_brands_pk": ["Velosef", "Abydine", "Cefrine", "Sef"],
+    "category": "Antibiotic (Cephalosporin - 1st Gen)",
+    "primary_uses": [
+      "Skin and soft tissue infections",
+      "Urinary tract infections",
+      "Respiratory tract infections",
+      "Surgical prophylaxis"
+    ],
+    "available_strengths": ["250 mg", "500 mg", "125 mg/5ml", "250 mg/5ml", "500 mg (Inj)", "1 g (Inj)"],
+    "dosage_forms": ["Capsule", "Suspension", "Injection"],
+    "typical_frequency": "Every 6 to 12 hours (Twice to four times daily)",
+    "food_interaction_notes": "Can be taken with or without food. Food helps reduce gastric upset.",
+    "important_warnings": ["Caution in penicillin-sensitive patients", "Renal function monitoring in prolonged use"],
+    "common_side_effects": ["Diarrhea", "Nausea", "Skin rash", "Gastric pain"],
+    "prescription_status": "Prescription Only"
+  },
+  {
+    "id": "cotrimoxazole_pk",
+    "generic_name": "Co-trimoxazole (Sulfamethoxazole + Trimethoprim)",
+    "common_brands_pk": ["Septran", "Cotm", "Bactrim"],
+    "category": "Antibiotic (Sulfonamide)",
+    "primary_uses": [
+      "Urinary tract infections",
+      "Respiratory infections",
+      "Gastrointestinal infections"
+    ],
+    "available_strengths": ["400mg+80mg (Single strength)", "800mg+160mg (DS - Double Strength)", "200mg+40mg/5ml (Suspension)"],
+    "dosage_forms": ["Tablet", "Suspension"],
+    "typical_frequency": "Twice daily",
+    "food_interaction_notes": "Take with plenty of fluid to prevent crystalluria (kidney stones).",
+    "important_warnings": ["Contraindicated in sulfa allergy", "Risk of Stevens-Johnson Syndrome (rare)", "Monitor blood counts in long-term use"],
+    "common_side_effects": ["Nausea", "Rash", "Vomiting", "Folate deficiency (long term)"],
+    "prescription_status": "Prescription Only"
+  },
+  {
+    "id": "lincomycin_pk",
+    "generic_name": "Lincomycin",
+    "common_brands_pk": ["Lincocin", "Linco"],
+    "category": "Antibiotic (Lincosamide)",
+    "primary_uses": [
+      "Serious infections in penicillin-allergic patients",
+      "Bone and joint infections",
+      "Skin infections"
+    ],
+    "available_strengths": ["500 mg", "600 mg (Inj)"],
+    "dosage_forms": ["Capsule", "Injection"],
+    "typical_frequency": "Three to four times daily",
+    "food_interaction_notes": "Take on an empty stomach (1 hour before or 2 hours after food) for best absorption.",
+    "important_warnings": ["Risk of pseudomembranous colitis (severe diarrhea)", "Not for minor infections"],
+    "common_side_effects": ["Diarrhea", "Abdominal pain", "Nausea"],
+    "prescription_status": "Prescription Only"
+  },
+  {
+    "id": "cefadroxil_pk",
+    "generic_name": "Cefadroxil",
+    "common_brands_pk": ["Duricef", "Cefdo", "Droxil"],
+    "category": "Antibiotic (Cephalosporin - 1st Gen)",
+    "primary_uses": [
+      "Throat infections (Pharyngitis/Tonsillitis)",
+      "Skin infections",
+      "UTIs"
+    ],
+    "available_strengths": ["500 mg", "125 mg/5ml", "250 mg/5ml"],
+    "dosage_forms": ["Capsule", "Suspension"],
+    "typical_frequency": "Once or twice daily",
+    "food_interaction_notes": "Can be taken with food to reduce stomach upset.",
+    "important_warnings": ["Cross-sensitivity to penicillin", "Caution in kidney impairment"],
+    "common_side_effects": ["Diarrhea", "Dyspepsia", "Rash"],
+    "prescription_status": "Prescription Only"
+  },
+  {
+    "id": "paracetamol_pk",
+    "generic_name": "Paracetamol (Acetaminophen)",
+    "common_brands_pk": ["Panadol", "Calpol", "Disprol", "Febrol"],
+    "category": "Analgesic / Antipyretic",
+    "primary_uses": [
+      "Fever reduction",
+      "Mild to moderate pain",
+      "Headache"
+    ],
+    "available_strengths": ["500 mg", "665 mg (Extend)", "120 mg/5ml", "250 mg/5ml", "100 mg/ml (Drops)"],
+    "dosage_forms": ["Tablet", "Syrup", "Suspension", "Drops", "Infusion", "Suppository"],
+    "typical_frequency": "Every 4 to 6 hours as needed (Max 4g daily for adults)",
+    "food_interaction_notes": "Can be taken with or without food.",
+    "important_warnings": ["Liver toxicity in overdose", "Avoid combining multiple paracetamol-containing products"],
+    "common_side_effects": ["Rare", "Rash (rare)", "Liver damage (overdose)"],
+    "prescription_status": "OTC"
+  },
+  {
+    "id": "ibuprofen_pk",
+    "generic_name": "Ibuprofen",
+    "common_brands_pk": ["Brufen", "Dolofen", "Emifen"],
+    "category": "NSAID (Non-Steroidal Anti-Inflammatory Drug)",
+    "primary_uses": [
+      "Inflammation",
+      "Muscle pain",
+      "Dental pain",
+      "Fever"
+    ],
+    "available_strengths": ["200 mg", "400 mg", "600 mg", "100 mg/5ml"],
+    "dosage_forms": ["Tablet", "Suspension", "Gel (Topical)"],
+    "typical_frequency": "Three to four times daily",
+    "food_interaction_notes": "Always take with food or milk to prevent stomach irritation.",
+    "important_warnings": ["Stomach ulcer risk", "Asthma exacerbation risk", "Kidney function caution"],
+    "common_side_effects": ["Heartburn", "Nausea", "Epigastric pain"],
+    "prescription_status": "OTC / Prescription (Strength dependent)"
+  },
+  {
+    "id": "diclofenac_sodium_pk",
+    "generic_name": "Diclofenac Sodium",
+    "common_brands_pk": ["Voltral", "Dicloran", "Voren"],
+    "category": "NSAID",
+    "primary_uses": [
+      "Arthritis (Rheumatoid/Osteo)",
+      "Severe musculoskeletal pain",
+      "Post-operative pain"
+    ],
+    "available_strengths": ["25 mg", "50 mg", "75 mg (Injection)", "100 mg (SR)"],
+    "dosage_forms": ["Tablet", "Injection", "Gel", "Suppository", "Patch"],
+    "typical_frequency": "Two to three times daily",
+    "food_interaction_notes": "Take with food immediately after a meal.",
+    "important_warnings": ["High cardiovascular risk in long-term use", "GI bleeding risk", "Contraindicated in active ulcer"],
+    "common_side_effects": ["Gastric upset", "Dizziness", "Headache"],
+    "prescription_status": "Prescription Only"
+  },
+  {
+    "id": "diclofenac_potassium_pk",
+    "generic_name": "Diclofenac Potassium",
+    "common_brands_pk": ["Caflam", "Cataflam", "Fastic"],
+    "category": "NSAID",
+    "primary_uses": [
+      "Acute pain (faster onset)",
+      "Migraine",
+      "Period pain (Dysmenorrhea)"
+    ],
+    "available_strengths": ["25 mg", "50 mg", "75 mg"],
+    "dosage_forms": ["Tablet", "Sachet"],
+    "typical_frequency": "Two to three times daily",
+    "food_interaction_notes": "Take with food to minimize gastric irritation, although onset may be slightly delayed.",
+    "important_warnings": ["GI bleeding risk", "Kidney function caution"],
+    "common_side_effects": ["Heartburn", "Nausea", "Stomach pain"],
+    "prescription_status": "Prescription Only"
+  },
+  {
+    "id": "mefenamic_acid_pk",
+    "generic_name": "Mefenamic Acid",
+    "common_brands_pk": ["Ponstan", "Dolan", "Mefnac"],
+    "category": "NSAID",
+    "primary_uses": [
+      "Menstrual pain (Dysmenorrhea)",
+      "Dental pain",
+      "Mild to moderate pain"
+    ],
+    "available_strengths": ["250 mg", "500 mg", "50 mg/5ml"],
+    "dosage_forms": ["Tablet", "Capsule", "Suspension"],
+    "typical_frequency": "Three times daily",
+    "food_interaction_notes": "Must be taken with food.",
+    "important_warnings": ["Diarrhea (discontinue if occurs)", "Stomach ulcer risk", "Bleeding risk"],
+    "common_side_effects": ["Diarrhea", "Abdominal pain", "Nausea"],
+    "prescription_status": "Prescription Only"
+  },
+  {
+    "id": "naproxen_pk",
+    "generic_name": "Naproxen Sodium",
+    "common_brands_pk": ["Proxen", "Synflex", "Noprox"],
+    "category": "NSAID",
+    "primary_uses": [
+      "Joint pain",
+      "Muscle inflammation",
+      "Gout attacks"
+    ],
+    "available_strengths": ["250 mg", "500 mg", "550 mg (Forte)"],
+    "dosage_forms": ["Tablet"],
+    "typical_frequency": "Twice daily",
+    "food_interaction_notes": "Take with food, milk, or antacids.",
+    "important_warnings": ["Cardiovascular risk warning", "GI bleeding risk", "Caution in elderly"],
+    "common_side_effects": ["Heartburn", "Drowsiness", "Fluid retention"],
+    "prescription_status": "Prescription Only"
+  },
+  {
+    "id": "piroxicam_pk",
+    "generic_name": "Piroxicam",
+    "common_brands_pk": ["Brexin", "Feldene", "Pirox"],
+    "category": "NSAID",
+    "primary_uses": [
+      "Osteoarthritis",
+      "Rheumatoid arthritis",
+      "Ankylosing spondylitis"
+    ],
+    "available_strengths": ["20 mg"],
+    "dosage_forms": ["Tablet", "Capsule", "Gel"],
+    "typical_frequency": "Once daily",
+    "food_interaction_notes": "Take with food.",
+    "important_warnings": ["High risk of GI ulceration compared to other NSAIDs", "Skin reaction risk"],
+    "common_side_effects": ["Stomach pain", "Nausea", "Photosensitivity"],
+    "prescription_status": "Prescription Only"
+  },
+  {
+    "id": "aspirin_low_dose_pk",
+    "generic_name": "Aspirin (Acetylsalicylic Acid)",
+    "common_brands_pk": ["Loprin", "Ascard", "Disprin CV"],
+    "category": "Antiplatelet (Blood Thinner)",
+    "primary_uses": [
+      "Prevention of heart attack",
+      "Prevention of stroke",
+      "Angina"
+    ],
+    "available_strengths": ["75 mg", "81 mg", "150 mg"],
+    "dosage_forms": ["Tablet (Enteric Coated)"],
+    "typical_frequency": "Once daily",
+    "food_interaction_notes": "Take with food to prevent stomach bleeding.",
+    "important_warnings": ["Bleeding risk", "Do not stop without cardiologist advice", "Not for pain relief at this dose"],
+    "common_side_effects": ["Indigestion", "Bruising", "Gastric irritation"],
+    "prescription_status": "OTC / Prescription"
+  },
+  {
+    "id": "aspirin_analgesic_pk",
+    "generic_name": "Aspirin (Soluble)",
+    "common_brands_pk": ["Disprin"],
+    "category": "Analgesic / NSAID",
+    "primary_uses": [
+      "Headache",
+      "Sore throat (gargle)",
+      "Minor aches"
+    ],
+    "available_strengths": ["300 mg"],
+    "dosage_forms": ["Soluble Tablet"],
+    "typical_frequency": "Every 4 to 6 hours as needed",
+    "food_interaction_notes": "Dissolve in water. Take with food.",
+    "important_warnings": ["Reye's Syndrome risk (DO NOT GIVE TO CHILDREN UNDER 16)", "Stomach bleeding risk"],
+    "common_side_effects": ["Acidity", "Nausea"],
+    "prescription_status": "OTC"
+  },
+  {
+    "id": "amlodipine_pk",
+    "generic_name": "Amlodipine",
+    "common_brands_pk": ["Norvasc", "Amdip", "Softin", "Amcard"],
+    "category": "Calcium Channel Blocker",
+    "primary_uses": [
+      "Hypertension (High blood pressure)",
+      "Angina (Chest pain)"
+    ],
+    "available_strengths": ["5 mg", "10 mg"],
+    "dosage_forms": ["Tablet"],
+    "typical_frequency": "Once daily",
+    "food_interaction_notes": "Can be taken with or without food. Avoid large amounts of grapefruit.",
+    "important_warnings": ["May cause ankle swelling (edema)", "Monitor BP regularly"],
+    "common_side_effects": ["Swollen ankles", "Flushing", "Palpitations", "Dizziness"],
+    "prescription_status": "Prescription Only"
+  },
+  {
+    "id": "atenolol_pk",
+    "generic_name": "Atenolol",
+    "common_brands_pk": ["Tenormin", "Atol", "Blokium"],
+    "category": "Beta Blocker",
+    "primary_uses": [
+      "Hypertension",
+      "Arrhythmias",
+      "Angina"
+    ],
+    "available_strengths": ["25 mg", "50 mg", "100 mg"],
+    "dosage_forms": ["Tablet"],
+    "typical_frequency": "Once daily",
+    "food_interaction_notes": "Take at the same time every day. Food does not significantly affect absorption.",
+    "important_warnings": ["Do not stop abruptly (Rebound hypertension risk)", "Caution in asthma"],
+    "common_side_effects": ["Fatigue", "Cold hands/feet", "Slow heart rate"],
+    "prescription_status": "Prescription Only"
+  },
+  {
+    "id": "bisoprolol_pk",
+    "generic_name": "Bisoprolol",
+    "common_brands_pk": ["Concor", "Biso", "Indob"],
+    "category": "Beta Blocker",
+    "primary_uses": [
+      "Hypertension",
+      "Heart failure management"
+    ],
+    "available_strengths": ["2.5 mg", "5 mg", "10 mg"],
+    "dosage_forms": ["Tablet"],
+    "typical_frequency": "Once daily",
+    "food_interaction_notes": "Take in the morning with or without food.",
+    "important_warnings": ["Do not stop abruptly", "Bradycardia (slow heart rate)"],
+    "common_side_effects": ["Dizziness", "Fatigue", "Headache"],
+    "prescription_status": "Prescription Only"
+  },
+  {
+    "id": "losartan_pk",
+    "generic_name": "Losartan Potassium",
+    "common_brands_pk": ["Eziday", "Cozaar", "Losarb", "Tansin"],
+    "category": "Angiotensin II Receptor Blocker (ARB)",
+    "primary_uses": [
+      "Hypertension",
+      "Kidney protection in diabetics"
+    ],
+    "available_strengths": ["25 mg", "50 mg", "100 mg"],
+    "dosage_forms": ["Tablet"],
+    "typical_frequency": "Once daily",
+    "food_interaction_notes": "Can be taken with or without food.",
+    "important_warnings": ["Do NOT use in pregnancy (Fetal toxicity)", "Monitor kidney function"],
+    "common_side_effects": ["Dizziness", "Hyperkalemia (high potassium)", "Fatigue"],
+    "prescription_status": "Prescription Only"
+  },
+  {
+    "id": "valsartan_pk",
+    "generic_name": "Valsartan",
+    "common_brands_pk": ["Diovan", "Valtec", "Valsar"],
+    "category": "Angiotensin II Receptor Blocker (ARB)",
+    "primary_uses": [
+      "Hypertension",
+      "Heart failure",
+      "Post-myocardial infarction"
+    ],
+    "available_strengths": ["80 mg", "160 mg", "320 mg"],
+    "dosage_forms": ["Tablet"],
+    "typical_frequency": "Once daily",
+    "food_interaction_notes": "Can be taken with or without food.",
+    "important_warnings": ["Do NOT use in pregnancy", "Monitor electrolytes (Potassium)"],
+    "common_side_effects": ["Dizziness", "Hypotension", "High potassium"],
+    "prescription_status": "Prescription Only"
+  },
+  {
+    "id": "enalapril_pk",
+    "generic_name": "Enalapril",
+    "common_brands_pk": ["Renitec", "Enam", "Cardace"],
+    "category": "ACE Inhibitor",
+    "primary_uses": [
+      "Hypertension",
+      "Heart failure"
+    ],
+    "available_strengths": ["5 mg", "10 mg", "20 mg"],
+    "dosage_forms": ["Tablet"],
+    "typical_frequency": "Once or twice daily",
+    "food_interaction_notes": "Can be taken with or without food.",
+    "important_warnings": ["Dry cough is a common specific side effect", "Do NOT use in pregnancy", "Angioedema risk"],
+    "common_side_effects": ["Dry persistent cough", "Dizziness", "Low blood pressure"],
+    "prescription_status": "Prescription Only"
+  },
+  {
+    "id": "captopril_pk",
+    "generic_name": "Captopril",
+    "common_brands_pk": ["Capoten", "Capril"],
+    "category": "ACE Inhibitor",
+    "primary_uses": [
+      "Hypertension emergencies (Sublingual)",
+      "Heart failure"
+    ],
+    "available_strengths": ["25 mg", "50 mg"],
+    "dosage_forms": ["Tablet"],
+    "typical_frequency": "Two to three times daily",
+    "food_interaction_notes": "Take on an empty stomach (1 hour before meals). Food reduces absorption.",
+    "important_warnings": ["Dry cough", "Do not use in pregnancy", "Taste disturbance"],
+    "common_side_effects": ["Cough", "Rash", "Taste loss"],
+    "prescription_status": "Prescription Only"
+  },
+  {
+    "id": "nifedipine_pk",
+    "generic_name": "Nifedipine",
+    "common_brands_pk": ["Adalat", "Adalat LA", "Nife"],
+    "category": "Calcium Channel Blocker",
+    "primary_uses": [
+      "Hypertension",
+      "Angina",
+      "Raynaud's phenomenon"
+    ],
+    "available_strengths": ["10 mg", "20 mg", "30 mg (LA)", "60 mg (LA)"],
+    "dosage_forms": ["Capsule", "Tablet (Modified Release)"],
+    "typical_frequency": "Once daily (LA forms) or three times daily (Capsules)",
+    "food_interaction_notes": "Avoid grapefruit juice. Do not crush or chew Extended Release (LA/CC) tablets.",
+    "important_warnings": ["Gum overgrowth (Gingival hyperplasia)", "Flushing"],
+    "common_side_effects": ["Headache", "Flushing", "Swollen ankles"],
+    "prescription_status": "Prescription Only"
+  }
+]

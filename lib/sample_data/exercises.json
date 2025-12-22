@@ -1,0 +1,122 @@
+[
+  {
+    "id": "push_ups",
+    "name": "Push-ups",
+    "category": "Strength",
+    "muscle_group": "Chest",
+    "calories_per_minute": 8,
+    "description": "A classic bodyweight exercise that targets the chest, shoulders, and triceps."
+  },
+  {
+    "id": "squats",
+    "name": "Squats",
+    "category": "Strength",
+    "muscle_group": "Legs",
+    "calories_per_minute": 6,
+    "description": "A lower body exercise that targets the quadriceps, hamstrings, and glutes."
+  },
+  {
+    "id": "lunges",
+    "name": "Lunges",
+    "category": "Strength",
+    "muscle_group": "Legs",
+    "calories_per_minute": 7,
+    "description": "A unilateral leg exercise that improves balance and strength."
+  },
+  {
+    "id": "plank",
+    "name": "Plank",
+    "category": "Core",
+    "muscle_group": "Abs",
+    "calories_per_minute": 4,
+    "description": "A core stabilization exercise that strengthens the abdominals and back."
+  },
+  {
+    "id": "jumping_jacks",
+    "name": "Jumping Jacks",
+    "category": "Cardio",
+    "muscle_group": "Full Body",
+    "calories_per_minute": 10,
+    "description": "A full-body cardio exercise that increases heart rate."
+  },
+  {
+    "id": "burpees",
+    "name": "Burpees",
+    "category": "Cardio",
+    "muscle_group": "Full Body",
+    "calories_per_minute": 12,
+    "description": "A high-intensity full-body exercise that combines a squat, push-up, and jump."
+  },
+  {
+    "id": "mountain_climbers",
+    "name": "Mountain Climbers",
+    "category": "Cardio",
+    "muscle_group": "Core",
+    "calories_per_minute": 10,
+    "description": "A dynamic exercise that targets the core and elevates heart rate."
+  },
+  {
+    "id": "running",
+    "name": "Running",
+    "category": "Cardio",
+    "muscle_group": "Legs",
+    "calories_per_minute": 11,
+    "description": "A cardiovascular exercise that improves endurance and burns calories."
+  },
+  {
+    "id": "cycling",
+    "name": "Cycling",
+    "category": "Cardio",
+    "muscle_group": "Legs",
+    "calories_per_minute": 8,
+    "description": "A low-impact cardio exercise that strengthens the legs."
+  },
+  {
+    "id": "yoga",
+    "name": "Yoga",
+    "category": "Flexibility",
+    "muscle_group": "Full Body",
+    "calories_per_minute": 3,
+    "description": "A practice that combines physical postures, breathing techniques, and meditation."
+  },
+  {
+    "id": "bench_press",
+    "name": "Bench Press",
+    "category": "Strength",
+    "muscle_group": "Chest",
+    "calories_per_minute": 5,
+    "description": "A compound exercise that targets the chest, shoulders, and triceps using a barbell or dumbbells."
+  },
+  {
+    "id": "deadlift",
+    "name": "Deadlift",
+    "category": "Strength",
+    "muscle_group": "Back",
+    "calories_per_minute": 6,
+    "description": "A compound exercise that targets the posterior chain, including the back, glutes, and hamstrings."
+  },
+  {
+    "id": "pull_ups",
+    "name": "Pull-ups",
+    "category": "Strength",
+    "muscle_group": "Back",
+    "calories_per_minute": 8,
+    "description": "An upper body exercise that targets the back and biceps."
+  },
+  {
+    "id": "bicep_curls",
+    "name": "Bicep Curls",
+    "category": "Strength",
+    "muscle_group": "Arms",
+    "calories_per_minute": 4,
+    "description": "An isolation exercise that targets the biceps."
+  },
+  {
+    "id": "tricep_dips",
+    "name": "Tricep Dips",
+    "category": "Strength",
+    "muscle_group": "Arms",
+    "calories_per_minute": 5,
+    "description": "An exercise that targets the triceps using body weight or a bench."
+  }
+]
