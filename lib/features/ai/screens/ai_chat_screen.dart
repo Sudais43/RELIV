@@ -1,9 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:animate_do/animate_do.dart';
+import 'package:google_generative_ai/google_generative_ai.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/theme/color_system.dart';
-import '../models/chat_message.dart';
+import '../models/chat_message.dart'; // Ensure this file exists
 
 class AIChatScreen extends StatefulWidget {
   const AIChatScreen({super.key});
@@ -13,10 +14,13 @@ class AIChatScreen extends StatefulWidget {
 }
 
 class _AIChatScreenState extends State<AIChatScreen> {
+  // 1. Initialize the Service here
+  final ChatService _chatService = ChatService();
+
   final List<ChatMessage> _messages = [
     ChatMessage(
       text: "Hello! I'm your Reliv AI health companion. How can I assist you with your health goals today?",
-      role: MessageRole.assistant,
+      isUser: false,
       timestamp: DateTime.now().subtract(const Duration(minutes: 1)),
     ),
   ];
@@ -29,46 +33,41 @@ class _AIChatScreenState extends State<AIChatScreen> {
     final text = _controller.text.trim();
     if (text.isEmpty) return;
 
-    // Haptic feedback on send
     HapticFeedback.lightImpact();
 
+    // 2. Update UI: Add User Message
     setState(() {
-      _messages.add(ChatMessage(
-        text: text,
-        role: MessageRole.user,
-        timestamp: DateTime.now(),
-      ));
+      _messages.add(
+        ChatMessage(
+          text: text,
+          isUser: true,
+          timestamp: DateTime.now(),
+        ),
+      );
       _controller.clear();
       _isTyping = true;
     });
 
     _scrollToBottom();
 
-    // Simulate AI response
-    await Future.delayed(const Duration(seconds: 2));
+    // 3. Logic: Get Response from Service
+    // The service now handles the try/catch and error messages internally
+    final responseText = await _chatService.sendMessage(text);
 
     if (mounted) {
       setState(() {
         _isTyping = false;
-        _messages.add(ChatMessage(
-          text: _getMockResponse(text),
-          role: MessageRole.assistant,
-          timestamp: DateTime.now(),
-        ));
+        // 4. Update UI: Add AI Response
+        _messages.add(
+          ChatMessage(
+            text: responseText,
+            isUser: false,
+            timestamp: DateTime.now(),
+          ),
+        );
       });
       _scrollToBottom();
     }
-  }
-
-  String _getMockResponse(String query) {
-    final q = query.toLowerCase();
-    if (q.contains('med')) {
-      return "It's important to take your medications at the same time every day for maximum effectiveness. Would you like me to set a reminder?";
-    }
-    if (q.contains('meal') || q.contains('food')) {
-      return "Your protein intake is slightly low today. Consider adding some nuts or Greek yogurt to your next snack.";
-    }
-    return "That's an interesting question. Based on your recent health logs, I recommend focusing on consistent sleep patterns this week.";
   }
 
   void _scrollToBottom() {
@@ -102,28 +101,29 @@ class _AIChatScreenState extends State<AIChatScreen> {
       ),
       body: Column(
         children: [
-          // Chat Messages
+          // Chat Messages List
           Expanded(
             child: ListView.builder(
               controller: _scrollController,
               padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
               itemCount: _messages.length + (_isTyping ? 1 : 0),
               itemBuilder: (context, index) {
+                // Show Typing Indicator at the bottom if waiting
                 if (index == _messages.length) {
                   return FadeIn(
                     duration: const Duration(milliseconds: 300),
                     child: _TypingIndicator(isDark: isDark, palette: palette),
                   );
                 }
+
                 final message = _messages[index];
-                final isUser = message.role == MessageRole.user;
-                
+
                 return FadeInUp(
                   duration: const Duration(milliseconds: 400),
                   from: 20,
                   child: _ChatBubble(
                     message: message.text,
-                    isUser: isUser,
+                    isUser: message.isUser,
                     isDark: isDark,
                     palette: palette,
                   ),
@@ -150,10 +150,8 @@ class _AIChatScreenState extends State<AIChatScreen> {
       builder: (context) => AlertDialog(
         title: Text('About Reliv AI'),
         content: Text(
-          'Reliv AI is your personal health companion, '
-          'powered by advanced language models to help with '
-          'medication information, nutrition advice, and health insights. '
-          '\n\nNote: Always consult healthcare professionals for medical decisions.',
+          'Reliv AI is your personal health companion. '
+              '\n\nNote: Always consult healthcare professionals for medical decisions.',
         ),
         actions: [
           TextButton(
@@ -166,7 +164,47 @@ class _AIChatScreenState extends State<AIChatScreen> {
   }
 }
 
-// WhatsApp-style Chat Bubble
+// ============================================================================
+//  YOUR CHAT SERVICE CLASS
+// ============================================================================
+
+class ChatService {
+  late final GenerativeModel _model;
+  late final ChatSession _chatSession;
+
+  // ⚠️ REPLACE WITH YOUR NEW KEY AFTER REVOKING THE OLD ONE
+  static const String _apiKey = 'AIzaSyA3Z2G1n1oqBVHhORbMkUpVtNpiuy7RcCk';
+
+  ChatService() {
+    _model = GenerativeModel(
+      model: 'gemini-3-flash-preview', // Removed "models/" prefix as it's cleaner
+      apiKey: _apiKey,
+      systemInstruction: Content.system(
+          "You are a helpful AI medical assistant. "
+              "Answer health queries clearly and politely. "
+              "If a user mentions severe symptoms (chest pain, difficulty breathing, etc.), tell them to go to the ER immediately."
+              "If a user ask question not related to healthcare, tell them to ask question only about healthcare."
+      ),
+    );
+    _chatSession = _model.startChat();
+  }
+
+  Future<String> sendMessage(String message) async {
+    try {
+      final response = await _chatSession.sendMessage(Content.text(message));
+      return response.text ?? "I'm having trouble understanding. Please try again.";
+    } catch (e) {
+      // Print the error to console so you can debug it (e.g., API Key issues)
+      debugPrint("❌ Chat Service Error: $e");
+      return "Error: Unable to connect. Please check your internet or API Key.";
+    }
+  }
+}
+
+// ============================================================================
+//  UI WIDGETS (Unchanged)
+// ============================================================================
+
 class _ChatBubble extends StatelessWidget {
   final String message;
   final bool isUser;
@@ -186,17 +224,16 @@ class _ChatBubble extends StatelessWidget {
         ? (isDark ? AppColors.tealShimmer : AppColors.honolulu)
         : (isDark ? AppColors.navyTeal : palette.surface);
 
-    final textColor = isUser
-        ? AppColors.snow
-        : palette.textPrimary;
+    final textColor = isUser ? AppColors.snow : palette.textPrimary;
 
     return Padding(
       padding: const EdgeInsets.only(bottom: 12),
       child: Row(
-        mainAxisAlignment: isUser ? MainAxisAlignment.end : MainAxisAlignment.start,
+        mainAxisAlignment: isUser
+            ? MainAxisAlignment.end
+            : MainAxisAlignment.start,
         crossAxisAlignment: CrossAxisAlignment.end,
         children: [
-          // AI accent indicator (left border)
           if (!isUser)
             Container(
               width: 3,
@@ -207,8 +244,7 @@ class _ChatBubble extends StatelessWidget {
               ),
             ),
           if (!isUser) const SizedBox(width: 8),
-          
-          // Message bubble
+
           Flexible(
             child: Container(
               constraints: BoxConstraints(
@@ -222,25 +258,20 @@ class _ChatBubble extends StatelessWidget {
                   bottomLeft: const Radius.circular(18),
                   bottomRight: const Radius.circular(18),
                 ),
-                // Subtle glow for user messages in dark mode
                 boxShadow: isUser && isDark
                     ? [
-                        BoxShadow(
-                          color: AppColors.tealShimmer.withValues(alpha: 0.15),
-                          blurRadius: 12,
-                          offset: const Offset(0, 2),
-                        ),
-                      ]
+                  BoxShadow(
+                    color: AppColors.tealShimmer.withValues(alpha: 0.15),
+                    blurRadius: 12,
+                    offset: const Offset(0, 2),
+                  ),
+                ]
                     : null,
               ),
               padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
               child: Text(
                 message,
-                style: TextStyle(
-                  color: textColor,
-                  fontSize: 15,
-                  height: 1.4,
-                ),
+                style: TextStyle(color: textColor, fontSize: 15, height: 1.4),
               ),
             ),
           ),
@@ -250,7 +281,6 @@ class _ChatBubble extends StatelessWidget {
   }
 }
 
-// Floating Pill Input Bar
 class _ChatInputBar extends StatelessWidget {
   final TextEditingController controller;
   final VoidCallback onSend;
@@ -279,14 +309,14 @@ class _ChatInputBar extends StatelessWidget {
       ),
       child: Row(
         children: [
-          // Input field in pill container
           Expanded(
             child: Container(
               decoration: BoxDecoration(
                 color: isDark ? AppColors.navyTeal : AppColors.snow,
                 borderRadius: BorderRadius.circular(28),
                 border: Border.all(
-                  color: (isDark ? AppColors.tealBreeze : AppColors.honolulu).withValues(alpha: 0.2),
+                  color: (isDark ? AppColors.tealBreeze : AppColors.honolulu)
+                      .withValues(alpha: 0.2),
                   width: 1,
                 ),
               ),
@@ -295,10 +325,7 @@ class _ChatInputBar extends StatelessWidget {
                 maxLines: null,
                 textInputAction: TextInputAction.send,
                 onSubmitted: (_) => onSend(),
-                style: TextStyle(
-                  color: palette.textPrimary,
-                  fontSize: 15,
-                ),
+                style: TextStyle(color: palette.textPrimary, fontSize: 15),
                 decoration: InputDecoration(
                   hintText: 'Ask about your health...',
                   hintStyle: TextStyle(
@@ -314,8 +341,6 @@ class _ChatInputBar extends StatelessWidget {
             ),
           ),
           const SizedBox(width: 8),
-          
-          // Send button
           Material(
             color: isDark ? AppColors.tealShimmer : AppColors.honolulu,
             borderRadius: BorderRadius.circular(28),
@@ -340,15 +365,11 @@ class _ChatInputBar extends StatelessWidget {
   }
 }
 
-// Typing indicator with teal animation
 class _TypingIndicator extends StatelessWidget {
   final bool isDark;
   final ColorPalette palette;
 
-  const _TypingIndicator({
-    required this.isDark,
-    required this.palette,
-  });
+  const _TypingIndicator({required this.isDark, required this.palette});
 
   @override
   Widget build(BuildContext context) {
@@ -388,21 +409,18 @@ class _TypingIndicator extends StatelessWidget {
   }
 }
 
-// Animated dot for typing indicator
 class _DotAnimation extends StatefulWidget {
   final int delay;
   final bool isDark;
 
-  const _DotAnimation({
-    required this.delay,
-    required this.isDark,
-  });
+  const _DotAnimation({required this.delay, required this.isDark});
 
   @override
   State<_DotAnimation> createState() => _DotAnimationState();
 }
 
-class _DotAnimationState extends State<_DotAnimation> with SingleTickerProviderStateMixin {
+class _DotAnimationState extends State<_DotAnimation>
+    with SingleTickerProviderStateMixin {
   late AnimationController _controller;
   late Animation<double> _animation;
 
@@ -413,10 +431,11 @@ class _DotAnimationState extends State<_DotAnimation> with SingleTickerProviderS
       vsync: this,
       duration: const Duration(milliseconds: 600),
     );
-    
-    _animation = Tween<double>(begin: 0.3, end: 1.0).animate(
-      CurvedAnimation(parent: _controller, curve: Curves.easeInOut),
-    );
+
+    _animation = Tween<double>(
+      begin: 0.3,
+      end: 1.0,
+    ).animate(CurvedAnimation(parent: _controller, curve: Curves.easeInOut));
 
     Future.delayed(Duration(milliseconds: widget.delay), () {
       if (mounted) {
