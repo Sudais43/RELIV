@@ -14,13 +14,13 @@ class FoodLogList extends StatelessWidget {
       valueListenable: Hive.box<FoodLog>('food_logs').listenable(),
       builder: (context, box, _) {
         if (box.isEmpty) {
-          return const Center(
+          return Center(
             child: Padding(
-              padding: EdgeInsets.all(32.0),
+              padding: const EdgeInsets.all(32.0),
               child: Text(
                 "No meals logged yet.\nTap 'Food' to log your first meal!",
                 textAlign: TextAlign.center,
-                style: TextStyle(color: Colors.grey),
+                style: TextStyle(color: AppTheme.colors(context).textSecondary),
               ),
             ),
           );
@@ -39,21 +39,34 @@ class FoodLogList extends StatelessWidget {
               child: GlassCard(
                 child: ListTile(
                   leading: CircleAvatar(
-                    backgroundColor: _getMealColor(log.mealType),
-                    child: Icon(_getMealIcon(log.mealType), color: Colors.white),
+                    backgroundColor: _getMealColor(context, log.mealType),
+                    child: Icon(_getMealIcon(log.mealType), color: AppTheme.colors(context).surface),
                   ),
                   title: Text(
                     log.mealName,
-                    style: AppTheme.body().copyWith(fontWeight: FontWeight.w600),
+                    style: AppTheme.body().copyWith(
+                      fontWeight: FontWeight.w600,
+                      color: AppTheme.colors(context).textPrimary,
+                    ),
                   ),
                   subtitle: Text(
                     "${log.mealType} • ${DateFormat('MMM dd, hh:mm a').format(log.timestamp)}",
-                    style: AppTheme.body().copyWith(fontSize: 12, color: Colors.grey),
+                    style: AppTheme.body().copyWith(
+                      fontSize: 12,
+                      color: AppTheme.colors(context).textSecondary,
+                    ),
                   ),
                   trailing: log.calories != null
                       ? Chip(
-                          label: Text("${log.calories} cal", style: const TextStyle(fontSize: 11)),
-                          backgroundColor: AppTheme.accent.withValues(alpha: 0.2),
+                          label: Text(
+                            "${log.calories} cal",
+                            style: TextStyle(
+                              fontSize: 11,
+                              color: AppTheme.colors(context).primary,
+                            ),
+                          ),
+                          backgroundColor: AppTheme.colors(context).primary.withValues(alpha: 0.1),
+                          side: BorderSide.none,
                         )
                       : null,
                 ),
@@ -65,18 +78,19 @@ class FoodLogList extends StatelessWidget {
     );
   }
 
-  Color _getMealColor(String type) {
+  Color _getMealColor(BuildContext context, String type) {
+    final palette = AppTheme.colors(context);
     switch (type) {
       case 'Breakfast':
-        return Colors.orange;
+        return palette.warning; // Orange-ish usually
       case 'Lunch':
-        return Colors.blue;
+        return palette.primary;
       case 'Dinner':
-        return Colors.purple;
+        return palette.info; // Purple-ish usually
       case 'Snack':
-        return Colors.green;
+        return palette.success;
       default:
-        return Colors.grey;
+        return palette.surfaceVariant;
     }
   }
 

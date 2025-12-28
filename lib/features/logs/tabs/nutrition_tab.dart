@@ -140,7 +140,7 @@ class _NutritionTabState extends State<NutritionTab> {
                     calories: caloriesController.text,
                     mealsCount: int.tryParse(mealsCountController.text) ?? 3,
                     iconCode: Icons.restaurant_menu.codePoint,
-                    colorValue: Colors.blue.toARGB32(),
+                    colorValue: AppTheme.colors(context).primary.value,
                   );
                   
                   Hive.box<MealPlan>('meal_plans').add(newPlan);
@@ -260,167 +260,169 @@ class _NutritionTabState extends State<NutritionTab> {
   }
 
   Widget _buildTodayView(BuildContext context, dynamic palette) {
-    return ValueListenableBuilder(
-      valueListenable: Hive.box<FoodLog>('food_logs').listenable(),
-      builder: (context, Box<FoodLog> box, _) {
-        // Filter for today
-        final today = DateTime.now();
-        final meals = box.values.where((log) => 
-          log.timestamp.year == today.year && 
-          log.timestamp.month == today.month && 
-          log.timestamp.day == today.day
-        ).toList();
+    return SliverToBoxAdapter(
+      child: ValueListenableBuilder(
+        valueListenable: Hive.box<FoodLog>('food_logs').listenable(),
+        builder: (context, Box<FoodLog> box, _) {
+          // Filter for today
+          final today = DateTime.now();
+          final meals = box.values.where((log) => 
+            log.timestamp.year == today.year && 
+            log.timestamp.month == today.month && 
+            log.timestamp.day == today.day
+          ).toList();
 
-        // Calculate totals
-        int totalCalories = 0;
-        int totalProtein = 0;
-        int totalCarbs = 0;
-        int totalFat = 0;
+          // Calculate totals
+          int totalCalories = 0;
+          int totalProtein = 0;
+          int totalCarbs = 0;
+          int totalFat = 0;
 
-        for (var meal in meals) {
-          totalCalories += meal.calories ?? 0;
-          totalProtein += meal.protein ?? 0;
-          totalCarbs += meal.carbs ?? 0;
-          totalFat += meal.fat ?? 0;
-        }
+          for (var meal in meals) {
+            totalCalories += meal.calories ?? 0;
+            totalProtein += meal.protein ?? 0;
+            totalCarbs += meal.carbs ?? 0;
+            totalFat += meal.fat ?? 0;
+          }
 
-        return SliverList(
-          delegate: SliverChildListDelegate([
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 20),
-              child: Column(
-                children: [
-                  // Macro Summary Card
-                  MacroSummaryCard(
-                    consumedCalories: totalCalories,
-                    goalCalories: 2000, // TODO: Get from user settings
-                    protein: totalProtein,
-                    carbs: totalCarbs,
-                    fat: totalFat,
-                  ),
-
-                  const SizedBox(height: 16),
-
-                  // Water Intake Widget
-                  const WaterIntakeWidget(),
-
-                  const SizedBox(height: 24),
-
-                  // Today's Meals Header
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      Text('Today\'s Meals', style: AppTheme.header(context: context).copyWith(fontSize: 18)),
-                      InkWell(
-                        onTap: _showAddMealSheet,
-                        child: Container(
-                          padding: const EdgeInsets.all(8),
-                          decoration: BoxDecoration(
-                            color: palette.primary,
-                            shape: BoxShape.circle,
-                          ),
-                          child: Icon(Icons.add, color: palette.surface, size: 20),
-                        ),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 16),
-                ],
-              ),
-            ),
-
-            // Meals List
-            if (meals.isEmpty)
+          return Column(
+            children: [
               Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 20),
-                child: Center(
-                  child: Padding(
-                    padding: const EdgeInsets.all(32.0),
-                    child: Column(
+                child: Column(
+                  children: [
+                    // Macro Summary Card
+                    MacroSummaryCard(
+                      consumedCalories: totalCalories,
+                      goalCalories: 2000, // TODO: Get from user settings
+                      protein: totalProtein,
+                      carbs: totalCarbs,
+                      fat: totalFat,
+                    ),
+
+                    const SizedBox(height: 16),
+
+                    // Water Intake Widget
+                    const WaterIntakeWidget(),
+
+                    const SizedBox(height: 24),
+
+                    // Today's Meals Header
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
-                        Icon(Icons.restaurant_menu, size: 48, color: palette.textTertiary.withValues(alpha: 0.5)),
-                        const SizedBox(height: 16),
-                        Text(
-                          'No meals logged today',
-                          style: TextStyle(color: palette.textSecondary),
-                        ),
-                        TextButton(
-                          onPressed: _showAddMealSheet,
-                          child: const Text('Log your first meal'),
+                        Text('Today\'s Meals', style: AppTheme.header(context: context).copyWith(fontSize: 18)),
+                        InkWell(
+                          onTap: _showAddMealSheet,
+                          child: Container(
+                            padding: const EdgeInsets.all(8),
+                            decoration: BoxDecoration(
+                              color: palette.primary,
+                              shape: BoxShape.circle,
+                            ),
+                            child: Icon(Icons.add, color: palette.surface, size: 20),
+                          ),
                         ),
                       ],
                     ),
-                  ),
+                    const SizedBox(height: 16),
+                  ],
                 ),
-              )
-            else
-              ...meals.map((meal) => Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 8),
-                child: _buildMealCard(
-                  context,
-                  meal: meal,
-                  label: meal.mealType,
-                  time: DateFormat('h:mm a').format(meal.timestamp),
-                  name: meal.mealName,
-                  calories: meal.calories ?? 0,
-                  protein: meal.protein ?? 0,
-                  carbs: meal.carbs ?? 0,
-                  fat: meal.fat ?? 0,
-                  palette: palette,
-                ),
-              )),
+              ),
 
-            // Daily Tip
-            Padding(
-              padding: const EdgeInsets.all(20),
-              child: Container(
-                padding: const EdgeInsets.all(20),
-                decoration: BoxDecoration(
-                  color: palette.success, // Green
-                  borderRadius: BorderRadius.circular(16),
-                ),
-                child: Row(
-                  children: [
-                    Container(
-                      padding: const EdgeInsets.all(10),
-                      decoration: BoxDecoration(
-                        color: palette.surface.withValues(alpha: 0.2),
-                        borderRadius: BorderRadius.circular(12),
-                      ),
-                      child: Icon(Icons.lightbulb_outline, color: palette.surface),
-                    ),
-                    const SizedBox(width: 16),
-                    Expanded(
+              // Meals List
+              if (meals.isEmpty)
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 20),
+                  child: Center(
+                    child: Padding(
+                      padding: const EdgeInsets.all(32.0),
                       child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
+                          Icon(Icons.restaurant_menu, size: 48, color: palette.textTertiary.withValues(alpha: 0.5)),
+                          const SizedBox(height: 16),
                           Text(
-                            'Daily Tip',
-                            style: TextStyle(
-                              color: palette.surface,
-                              fontWeight: FontWeight.bold,
-                              fontSize: 16,
-                            ),
+                            'No meals logged today',
+                            style: TextStyle(color: palette.textSecondary),
                           ),
-                          const SizedBox(height: 4),
-                          Text(
-                            'Add more colorful vegetables to your meals for essential vitamins.',
-                            style: TextStyle(
-                              color: palette.surface.withValues(alpha: 0.9),
-                              fontSize: 13,
-                            ),
+                          TextButton(
+                            onPressed: _showAddMealSheet,
+                            child: const Text('Log your first meal'),
                           ),
                         ],
                       ),
                     ),
-                  ],
+                  ),
+                )
+              else
+                ...meals.map((meal) => Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 8),
+                  child: _buildMealCard(
+                    context,
+                    meal: meal,
+                    label: meal.mealType,
+                    time: DateFormat('h:mm a').format(meal.timestamp),
+                    name: meal.mealName,
+                    calories: meal.calories ?? 0,
+                    protein: meal.protein ?? 0,
+                    carbs: meal.carbs ?? 0,
+                    fat: meal.fat ?? 0,
+                    palette: palette,
+                  ),
+                )),
+
+              // Daily Tip
+              Padding(
+                padding: const EdgeInsets.all(20),
+                child: Container(
+                  padding: const EdgeInsets.all(20),
+                  decoration: BoxDecoration(
+                    color: palette.success, // Green
+                    borderRadius: BorderRadius.circular(16),
+                  ),
+                  child: Row(
+                    children: [
+                      Container(
+                        padding: const EdgeInsets.all(10),
+                        decoration: BoxDecoration(
+                          color: palette.surface.withValues(alpha: 0.2),
+                          borderRadius: BorderRadius.circular(12),
+                        ),
+                        child: Icon(Icons.lightbulb_outline, color: palette.surface),
+                      ),
+                      const SizedBox(width: 16),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              'Daily Tip',
+                              style: TextStyle(
+                                color: palette.surface,
+                                fontWeight: FontWeight.bold,
+                                fontSize: 16,
+                              ),
+                            ),
+                            const SizedBox(height: 4),
+                            Text(
+                              'Add more colorful vegetables to your meals for essential vitamins.',
+                              style: TextStyle(
+                                color: palette.surface.withValues(alpha: 0.9),
+                                fontSize: 13,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
               ),
-            ),
-            const SizedBox(height: 80), // Bottom padding
-          ]),
-        );
-      },
+              const SizedBox(height: 80), // Bottom padding
+            ],
+          );
+        },
+      ),
     );
   }
 
@@ -478,7 +480,7 @@ class _NutritionTabState extends State<NutritionTab> {
                       Text(
                         '$calories',
                         style: TextStyle(
-                          color: palette.foodColor,
+                          color: palette.success,
                           fontWeight: FontWeight.bold,
                           fontSize: 16,
                         ),
@@ -535,7 +537,7 @@ class _NutritionTabState extends State<NutritionTab> {
               const SizedBox(width: 16),
               _buildMealMacro('Carbs', '${carbs}g', palette.success, palette),
               const SizedBox(width: 16),
-              _buildMealMacro('Fat', '${fat}g', palette.moodColor, palette),
+              _buildMealMacro('Fat', '${fat}g', palette.warning, palette),
             ],
           ),
         ],
@@ -553,76 +555,16 @@ class _NutritionTabState extends State<NutritionTab> {
   }
 
   Widget _buildMealPlansView(BuildContext context, dynamic palette) {
-    return ValueListenableBuilder(
-      valueListenable: Hive.box<MealPlan>('meal_plans').listenable(),
-      builder: (context, Box<MealPlan> box, _) {
-        final customPlans = box.values.toList();
-        final allPlans = [..._defaultPlans, ...customPlans];
-        
-        return SliverList(
-          delegate: SliverChildBuilderDelegate(
-            (context, index) {
-              if (index == allPlans.length) {
-                // Custom Plan CTA
-                return Padding(
-                  padding: const EdgeInsets.all(20),
-                  child: Container(
-                    padding: const EdgeInsets.all(24),
-                    decoration: BoxDecoration(
-                      gradient: LinearGradient(
-                        colors: [
-                          palette.primary,
-                          palette.primary.withValues(alpha: 0.8),
-                        ],
-                        begin: Alignment.topLeft,
-                        end: Alignment.bottomRight,
-                      ),
-                      borderRadius: BorderRadius.circular(20),
-                    ),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          'Need a Custom Plan?',
-                          style: TextStyle(
-                            color: palette.surface,
-                            fontWeight: FontWeight.bold,
-                            fontSize: 18,
-                          ),
-                        ),
-                        const SizedBox(height: 8),
-                        Text(
-                          'Create a personalized meal plan based on your health goals and preferences',
-                          style: TextStyle(
-                            color: palette.surface.withValues(alpha: 0.9),
-                            fontSize: 14,
-                          ),
-                        ),
-                        const SizedBox(height: 20),
-                        ElevatedButton(
-                          onPressed: _showAddMealPlanDialog,
-                          style: ElevatedButton.styleFrom(
-                            backgroundColor: palette.surface,
-                            foregroundColor: palette.primary,
-                            elevation: 0,
-                            shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(12),
-                            ),
-                            padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
-                          ),
-                          child: const Text(
-                            'Create Custom Plan',
-                            style: TextStyle(fontWeight: FontWeight.bold),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                );
-              }
-              
-              final plan = allPlans[index];
-              return Padding(
+    return SliverToBoxAdapter(
+      child: ValueListenableBuilder(
+        valueListenable: Hive.box<MealPlan>('meal_plans').listenable(),
+        builder: (context, Box<MealPlan> box, _) {
+          final customPlans = box.values.toList();
+          final allPlans = [..._defaultPlans, ...customPlans];
+          
+          return Column(
+            children: [
+              ...allPlans.map((plan) => Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 8),
                 child: MealPlanCard(
                   title: plan.title,
@@ -650,23 +592,77 @@ class _NutritionTabState extends State<NutritionTab> {
                     );
                   },
                 ),
-              );
-            },
-            childCount: allPlans.length + 1,
-          ),
-        );
-      },
+              )),
+              
+              // Custom Plan CTA
+              Padding(
+                padding: const EdgeInsets.all(20),
+                child: Container(
+                  padding: const EdgeInsets.all(24),
+                  decoration: BoxDecoration(
+                    gradient: LinearGradient(
+                      colors: [
+                        palette.primary,
+                        palette.primary.withValues(alpha: 0.8),
+                      ],
+                      begin: Alignment.topLeft,
+                      end: Alignment.bottomRight,
+                    ),
+                    borderRadius: BorderRadius.circular(20),
+                  ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        'Need a Custom Plan?',
+                        style: TextStyle(
+                          color: palette.surface,
+                          fontWeight: FontWeight.bold,
+                          fontSize: 18,
+                        ),
+                      ),
+                      const SizedBox(height: 8),
+                      Text(
+                        'Create a personalized meal plan based on your health goals and preferences',
+                        style: TextStyle(
+                          color: palette.surface.withValues(alpha: 0.9),
+                          fontSize: 14,
+                        ),
+                      ),
+                      const SizedBox(height: 20),
+                      ElevatedButton(
+                        onPressed: _showAddMealPlanDialog,
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: palette.surface,
+                          foregroundColor: palette.primary,
+                          elevation: 0,
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(12),
+                          ),
+                          padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
+                        ),
+                        child: const Text(
+                          'Create Custom Plan',
+                          style: TextStyle(fontWeight: FontWeight.bold),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ],
+          );
+        },
+      ),
     );
   }
 
   void _editMeal(FoodLog meal) {
-    // TODO: Navigate to edit food screen with pre-filled data
-    // For now, we'll use the add meal sheet with edit capabilities
-    ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(
-        content: Text('Edit meal functionality coming soon'),
-        duration: Duration(seconds: 2),
-      ),
+    showModalBottomSheet(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: Colors.transparent,
+      builder: (context) => AddMealSheet(foodLog: meal),
     );
   }
 

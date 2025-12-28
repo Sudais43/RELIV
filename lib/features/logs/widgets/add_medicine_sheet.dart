@@ -223,12 +223,12 @@ class _AddMedicineSheetState extends State<AddMedicineSheet> {
                         decoration: BoxDecoration(
                           color: palette.surface,
                           borderRadius: BorderRadius.circular(12),
-                          border: Border.all(color: palette.border),
+                          border: Border.all(color: palette.surfaceVariant),
                         ),
                         child: ListView.separated(
                           shrinkWrap: true,
                           itemCount: _filteredMedicines.length,
-                          separatorBuilder: (context, index) => Divider(height: 1, color: palette.border),
+                          separatorBuilder: (context, index) => Divider(height: 1, color: palette.surfaceVariant),
                           itemBuilder: (context, index) {
                             final med = _filteredMedicines[index];
                             final brands = (med['common_brands_pk'] as List<dynamic>).join(', ');

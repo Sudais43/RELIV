@@ -12,7 +12,10 @@ class AIChatScreen extends StatefulWidget {
   State<AIChatScreen> createState() => _AIChatScreenState();
 }
 
-class _AIChatScreenState extends State<AIChatScreen> {
+class _AIChatScreenState extends State<AIChatScreen> with AutomaticKeepAliveClientMixin {
+  @override
+  bool get wantKeepAlive => true;
+
   final List<ChatMessage> _messages = [
     ChatMessage(
       text: "Hello! I'm your Reliv AI health companion. How can I assist you with your health goals today?",
@@ -85,6 +88,7 @@ class _AIChatScreenState extends State<AIChatScreen> {
 
   @override
   Widget build(BuildContext context) {
+    super.build(context);
     final palette = AppTheme.colors(context);
     final isDark = Theme.of(context).brightness == Brightness.dark;
 
@@ -183,11 +187,11 @@ class _ChatBubble extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final bubbleColor = isUser
-        ? (isDark ? AppColors.tealShimmer : AppColors.honolulu)
-        : (isDark ? AppColors.navyTeal : palette.surface);
+        ? palette.primary
+        : palette.surface;
 
     final textColor = isUser
-        ? AppColors.snow
+        ? palette.onPrimary
         : palette.textPrimary;
 
     return Padding(
@@ -202,7 +206,7 @@ class _ChatBubble extends StatelessWidget {
               width: 3,
               height: 24,
               decoration: BoxDecoration(
-                color: AppColors.robin.withValues(alpha: 0.12),
+                color: AppColors.softTeal.withValues(alpha: 0.12),
                 borderRadius: BorderRadius.circular(2),
               ),
             ),
@@ -226,7 +230,7 @@ class _ChatBubble extends StatelessWidget {
                 boxShadow: isUser && isDark
                     ? [
                         BoxShadow(
-                          color: AppColors.tealShimmer.withValues(alpha: 0.15),
+                          color: palette.primary.withValues(alpha: 0.15),
                           blurRadius: 12,
                           offset: const Offset(0, 2),
                         ),
@@ -283,10 +287,10 @@ class _ChatInputBar extends StatelessWidget {
           Expanded(
             child: Container(
               decoration: BoxDecoration(
-                color: isDark ? AppColors.navyTeal : AppColors.snow,
+                color: palette.surface,
                 borderRadius: BorderRadius.circular(28),
                 border: Border.all(
-                  color: (isDark ? AppColors.tealBreeze : AppColors.honolulu).withValues(alpha: 0.2),
+                  color: palette.primary.withValues(alpha: 0.2),
                   width: 1,
                 ),
               ),
@@ -317,7 +321,7 @@ class _ChatInputBar extends StatelessWidget {
           
           // Send button
           Material(
-            color: isDark ? AppColors.tealShimmer : AppColors.honolulu,
+            color: palette.primary,
             borderRadius: BorderRadius.circular(28),
             child: InkWell(
               onTap: onSend,
@@ -328,7 +332,7 @@ class _ChatInputBar extends StatelessWidget {
                 alignment: Alignment.center,
                 child: Icon(
                   Icons.arrow_upward_rounded,
-                  color: AppColors.snow,
+                  color: palette.onPrimary,
                   size: 22,
                 ),
               ),
@@ -360,7 +364,7 @@ class _TypingIndicator extends StatelessWidget {
             width: 3,
             height: 24,
             decoration: BoxDecoration(
-              color: AppColors.robin.withValues(alpha: 0.12),
+              color: palette.primary.withValues(alpha: 0.12),
               borderRadius: BorderRadius.circular(2),
             ),
           ),
@@ -368,7 +372,7 @@ class _TypingIndicator extends StatelessWidget {
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
             decoration: BoxDecoration(
-              color: isDark ? AppColors.navyTeal : palette.surface,
+              color: palette.surface,
               borderRadius: BorderRadius.circular(18),
             ),
             child: Row(
@@ -439,7 +443,7 @@ class _DotAnimationState extends State<_DotAnimation> with SingleTickerProviderS
         width: 6,
         height: 6,
         decoration: BoxDecoration(
-          color: widget.isDark ? AppColors.tealBreeze : AppColors.robin,
+          color: AppTheme.colors(context).primary,
           shape: BoxShape.circle,
         ),
       ),

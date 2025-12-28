@@ -4,9 +4,12 @@ import 'package:fl_chart/fl_chart.dart';
 import 'package:hive_flutter/hive_flutter.dart';
 
 import '../../../core/theme/app_theme.dart';
+import '../../../core/theme/color_system.dart';
 import '../../../core/widgets/glass_card.dart';
-import '../../activity/models/activity_model.dart';
+import '../../medication/models/medication_model.dart';
 import '../../nutrition/models/food_model.dart';
+import '../../workout/models/workout_log_model.dart';
+import '../widgets/resonance_orb.dart';
 
 class AnalyticsScreen extends StatelessWidget {
   const AnalyticsScreen({super.key});
@@ -23,19 +26,19 @@ class AnalyticsScreen extends StatelessWidget {
   }
 
   /// Calculate total activity burn for today
-  double _calculateTodayActivityBurn(List<ActivityLog> activities) {
+  double _calculateTodayActivityBurn(List<WorkoutLog> activities) {
     final now = DateTime.now();
     return activities
         .where((a) => _isSameDay(a.timestamp, now))
-        .fold<double>(0, (sum, a) => sum + (a.caloriesBurned ?? 0));
+        .fold<double>(0, (sum, a) => sum + (a.caloriesBurned));
   }
 
   @override
   Widget build(BuildContext context) {
     final foodBox = Hive.box<FoodLog>('food_logs');
-    final activityBox = Hive.box<ActivityLog>('activity_logs');
+    final workoutBox = Hive.box<WorkoutLog>('workout_logs');
+    final medsBox = Hive.box<Medication>('medications');
     final palette = AppTheme.colors(context);
-    final isDark = Theme.of(context).brightness == Brightness.dark;
 
     return Scaffold(
       backgroundColor: palette.background,
@@ -76,11 +79,60 @@ class AnalyticsScreen extends StatelessWidget {
 
             const SizedBox(height: 24),
 
-            // Health Score Card
+            // Resonance Orb (Sentient Health Visualization)
             FadeInUp(
               duration: const Duration(milliseconds: 400),
               delay: const Duration(milliseconds: 100),
-              child: const _HealthScoreCard(),
+              child: ValueListenableBuilder(
+                valueListenable: foodBox.listenable(),
+                builder: (context, Box<FoodLog> fBox, _) {
+                  return ValueListenableBuilder(
+                    valueListenable: workoutBox.listenable(),
+                    builder: (context, Box<WorkoutLog> wBox, __) {
+                      return ValueListenableBuilder(
+                        valueListenable: medsBox.listenable(),
+                        builder: (context, Box<Medication> mBox, ___) {
+                          final foods = fBox.values.toList();
+                          final workouts = wBox.values.toList();
+                          final meds = mBox.values.toList();
+
+                          final totalFood = _calculateTodayFoodCalories(foods);
+                          final totalBurn = _calculateTodayActivityBurn(workouts);
+
+                          // Today counts for progress widgets (consistent with dashboard)
+                          final now = DateTime.now();
+                          final nutritionLogs = foods.where((f) => _isSameDay(f.timestamp, now)).length;
+                          final exerciseLogs = workouts.where((a) => _isSameDay(a.timestamp, now)).length;
+                          final medCount = meds.length;
+
+                          // Progress rules: 1 item logged = full progress for the day
+                          final dietProgress = nutritionLogs > 0 ? 1.0 : 0.0;
+                          final exerciseProgress = exerciseLogs > 0 ? 1.0 : 0.0;
+                          final bool? isMedsTaken = medCount > 0;
+
+                          return Center(
+                            child: Column(
+                              children: [
+                                ResonanceOrb(
+                                  dietProgress: dietProgress,
+                                  exerciseProgress: exerciseProgress,
+                                  isMedsTaken: isMedsTaken,
+                                  size: 280,
+                                ),
+                                const SizedBox(height: 24),
+                                _HealthScoreCard(
+                                  dietProgress: dietProgress,
+                                  exerciseProgress: exerciseProgress,
+                                ),
+                              ],
+                            ),
+                          );
+                        },
+                      );
+                    },
+                  );
+                },
+              ),
             ),
 
             const SizedBox(height: 32),
@@ -93,13 +145,13 @@ class AnalyticsScreen extends StatelessWidget {
                 valueListenable: foodBox.listenable(),
                 builder: (context, Box<FoodLog> fBox, _) {
                   return ValueListenableBuilder(
-                    valueListenable: activityBox.listenable(),
-                    builder: (context, Box<ActivityLog> aBox, __) {
+                    valueListenable: workoutBox.listenable(),
+                    builder: (context, Box<WorkoutLog> wBox, __) {
                       final foods = fBox.values.toList();
-                      final activities = aBox.values.toList();
+                      final workouts = wBox.values.toList();
 
                       final totalFood = _calculateTodayFoodCalories(foods);
-                      final totalBurn = _calculateTodayActivityBurn(activities);
+                      final totalBurn = _calculateTodayActivityBurn(workouts);
 
                       final hasData = totalFood > 0 || totalBurn > 0;
                       final maxY = [totalFood, totalBurn, 100.0].reduce((a, b) => a > b ? a : b);
@@ -108,7 +160,7 @@ class AnalyticsScreen extends StatelessWidget {
                         title: 'Fuel vs. Burn',
                         subtitle: 'Today\'s calorie balance',
                         icon: Icons.local_fire_department,
-                        iconColor: palette.foodColor,
+                        iconColor: palette.success,
                         explanation: 'Maintaining a balance between intake and activity is key to metabolic health.',
                         child: Column(
                           children: [
@@ -122,8 +174,8 @@ class AnalyticsScreen extends StatelessWidget {
                                     alignment: BarChartAlignment.center,
                                     maxY: maxY * 1.2,
                                     barGroups: [
-                                      BarChartGroupData(x: 0, barRods: [BarChartRodData(toY: totalFood, color: palette.foodColor, width: 30, borderRadius: BorderRadius.circular(6))]),
-                                      BarChartGroupData(x: 1, barRods: [BarChartRodData(toY: totalBurn, color: palette.activityColor, width: 30, borderRadius: BorderRadius.circular(6))]),
+                                      BarChartGroupData(x: 0, barRods: [BarChartRodData(toY: totalFood, color: palette.success, width: 30, borderRadius: BorderRadius.circular(6))]),
+                                      BarChartGroupData(x: 1, barRods: [BarChartRodData(toY: totalBurn, color: palette.info, width: 30, borderRadius: BorderRadius.circular(6))]),
                                     ],
                                     titlesData: FlTitlesData(
                                       bottomTitles: AxisTitles(
@@ -151,13 +203,13 @@ class AnalyticsScreen extends StatelessWidget {
                                 _StatCard(
                                   label: 'Food',
                                   value: '${totalFood.toInt()} kcal',
-                                  color: palette.foodColor,
+                                  color: palette.success,
                                   icon: Icons.restaurant,
                                 ),
                                 _StatCard(
                                   label: 'Burn',
                                   value: '${totalBurn.toInt()} kcal',
-                                  color: palette.activityColor,
+                                  color: palette.info,
                                   icon: Icons.local_fire_department,
                                 ),
                                 _StatCard(
@@ -221,11 +273,32 @@ class _StatCard extends StatelessWidget {
 }
 
 class _HealthScoreCard extends StatelessWidget {
-  const _HealthScoreCard();
+  final double dietProgress;
+  final double exerciseProgress;
+
+  const _HealthScoreCard({
+    required this.dietProgress,
+    required this.exerciseProgress,
+  });
 
   @override
   Widget build(BuildContext context) {
     final palette = AppTheme.colors(context);
+    
+    // Simple score calculation logic
+    final dietScore = (1.0 - (1.0 - dietProgress).abs()).clamp(0.0, 1.0) * 50;
+    final exerciseScore = exerciseProgress * 50;
+    final totalScore = (dietScore + exerciseScore).round();
+
+    String message;
+    if (totalScore > 80) {
+      message = 'Your health is in excellent shape today! Your consistency is paying off.';
+    } else if (totalScore > 50) {
+      message = 'You are doing okay, but there is room for improvement in your routine.';
+    } else {
+      message = 'Let\'s focus on getting back on track. Small steps matter!';
+    }
+
     return GlassCard(
       child: Padding(
         padding: const EdgeInsets.all(24),
@@ -238,14 +311,14 @@ class _HealthScoreCard extends StatelessWidget {
                   width: 80,
                   height: 80,
                   child: CircularProgressIndicator(
-                    value: 0.82,
+                    value: totalScore / 100,
                     strokeWidth: 8,
                     backgroundColor: palette.primary.withValues(alpha: 0.1),
                     valueColor: AlwaysStoppedAnimation<Color>(palette.primary),
                   ),
                 ),
                 Text(
-                  '82',
+                  '$totalScore',
                   style: AppTheme.header(context: context).copyWith(
                     color: palette.primary,
                     fontSize: 24,
@@ -261,7 +334,7 @@ class _HealthScoreCard extends StatelessWidget {
                   Text('Health Score', style: AppTheme.subHeader(context: context)),
                   const SizedBox(height: 4),
                   Text(
-                    'Your health is in excellent shape today! Your consistency is paying off.',
+                    message,
                     style: AppTheme.body(context: context).copyWith(
                       color: palette.textSecondary,
                       fontSize: 13,
@@ -353,7 +426,7 @@ class _InsightCard extends StatelessWidget {
   }
 }
 
-Widget _buildNoData(palette) {
+Widget _buildNoData(ColorPalette palette) {
   return Center(
     child: Padding(
       padding: const EdgeInsets.symmetric(vertical: 32),

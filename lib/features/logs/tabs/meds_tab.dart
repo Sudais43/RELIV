@@ -226,7 +226,7 @@ class MedsTab extends StatelessWidget {
               icon: Icons.search_rounded,
               title: 'Search Medicine',
               subtitle: 'Find from our database',
-              color: Colors.blue,
+              color: palette.primary,
               onTap: () {
                 Navigator.pop(context);
                 showModalBottomSheet(
@@ -278,7 +278,7 @@ class MedsTab extends StatelessWidget {
         decoration: BoxDecoration(
           color: palette.background,
           borderRadius: BorderRadius.circular(16),
-          border: Border.all(color: palette.border),
+          border: Border.all(color: palette.surfaceVariant),
         ),
         child: Row(
           children: [

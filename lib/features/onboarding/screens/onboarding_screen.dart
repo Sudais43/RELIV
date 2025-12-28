@@ -47,7 +47,6 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
 
     return Scaffold(
       backgroundColor: Colors.white,
@@ -190,18 +189,9 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
 
   void _finishOnboarding() async {
     // Save onboarding completion flag
+    // This will trigger AuthGate to switch to EnhancedLoginScreen automatically
     final box = Hive.box('settings');
     await box.put('onboarding_complete', true);
-
-    // Navigate to login screen
-    if (mounted) {
-      Navigator.pushReplacement(
-        context,
-        MaterialPageRoute(
-          builder: (_) => const EnhancedLoginScreen(),
-        ),
-      );
-    }
   }
 }
 

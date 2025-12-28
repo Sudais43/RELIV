@@ -12,7 +12,6 @@ class LogsScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final palette = AppTheme.colors(context);
-    final isDark = Theme.of(context).brightness == Brightness.dark;
 
     return DefaultTabController(
       length: 3,

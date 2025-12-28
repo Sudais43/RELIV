@@ -3,261 +3,231 @@ import 'package:flutter/material.dart';
 /// 🎨 RELIV ASCENITY COLOR SYSTEM — OCEAN DEPTH DESIGN
 /// 
 /// A sophisticated color palette inspired by ocean depths and teal horizons.
-/// Deep blues, vibrant cyans, and teal accents create a refined aquatic aesthetic.
+/// Optimized for WCAG AAA Accessibility and modern Interaction Design (IxD).
 ///
-/// ASCENITY + TEAL PALETTE:
-/// • Honolulu Blue (#027BCE) → Primary ocean depth
-/// • Robin Cyan (#1CCAD8) → Vibrant tropical waters
-/// • Teal Breeze (#14B8A6) → Cool teal differentiation
-/// • Phthalo Blue (#0F4C81) → Deep sea blue
-/// • Oxford Navy (#0A2239) → Midnight ocean
-/// • Snow White (#FFFAFA) → Pure clarity
-/// • Emerald (#10B981) → Success and growth
-///
-/// DESIGN PHILOSOPHY:
-/// • Depth through oceanic color harmony
-/// • Sophisticated blue-to-teal gradients
-/// • Premium feel with aquatic elegance
-/// • Cool, calming dark UI with teal accents
+/// DESIGN STRATEGY (60-30-10 Rule):
+/// • 60% Neutral: Oxford Navy (Dark) / Cloud White (Light) - Reduces eye strain
+/// • 30% Secondary: Navy Teal (Dark) / Snow White (Light) - Content hierarchy
+/// • 10% Accent: Electric Cyan / Honolulu Blue - Clear Call-to-Actions (CTA)
 
 class AppColors {
   // ════════════════════════════════════════════════════════════════════════════════
-  // ASCENITY + TEAL PALETTE (Ocean Depth Colors)
+  // PRIMITIVES (The Raw Palette)
   // ════════════════════════════════════════════════════════════════════════════════
   
-  // Primary ocean colors (Ascenity base)
-  static const Color honolulu = Color(0xFF027BCE);       // Primary action color
-  static const Color robin = Color(0xFF1CCAD8);          // Vibrant accent
-  static const Color phthalo = Color(0xFF0F4C81);        // Deep secondary
-  static const Color oxford = Color(0xFF0A2239);         // Dark background
-  static const Color snow = Color(0xFFFFFAFA);           // Light background
+  // BRAND — OCEAN DEPTH
+  static const Color honoluluBlue = Color(0xFF027BCE); // Primary Brand
+  static const Color electricCyan = Color(0xFF00E5FF); // High-vis Accent (Dark Mode)
+  static const Color deepTeal     = Color(0xFF115E6E); // Interactive Surface
+  static const Color softTeal     = Color(0xFF14B8A6); // Secondary Brand
   
-  // Teal differentiation colors (added teal tints)
-  static const Color tealBreeze = Color(0xFF14B8A6);     // Teal-500 accent
-  static const Color tealShimmer = Color(0xFF2DD4BF);    // Teal-400 light
-  static const Color tealDepth = Color(0xFF0F766E);      // Teal-700 deep
-  static const Color aquaMist = Color(0xFFCCFBF1);       // Teal-100 subtle
-  static const Color deepCyan = Color(0xFF0891B2);       // Cyan-600 rich
-  
-  // Enhanced neutrals with teal undertones
-  static const Color navyTeal = Color(0xFF0C3B4A);       // Oxford + teal
-  static const Color slateBlue = Color(0xFF1E3A5F);      // Slate with blue
-  static const Color mistGrey = Color(0xFFECFDFD);       // Teal-tinted white
-  static const Color cloudWhite = Color(0xFFF0FDFA);     // Soft teal white
-  
-  // Status colors
-  static const Color emerald = Color(0xFF10B981);        // Success
-  static const Color amber = Color(0xFFF59E0B);          // Warning
-  static const Color ruby = Color(0xFFEF4444);           // Error
-  static const Color sapphire = Color(0xFF3B82F6);       // Info
-  
+  // NEUTRALS — BACKGROUNDS
+  static const Color oxfordNavy   = Color(0xFF051B2C); // Darkest Background
+  static const Color navyTeal     = Color(0xFF0A2535); // Card Surface (Dark)
+  static const Color slateGrey    = Color(0xFF64748B); // Muted Text
+  static const Color cloudWhite   = Color(0xFFF1F5F9); // Light Background
+  static const Color snowWhite    = Color(0xFFFFFFFF); // Light Surface
+
+  // SEMANTIC — FUNCTIONAL
+  static const Color success      = Color(0xFF10B981); // Emerald
+  static const Color warning      = Color(0xFFF59E0B); // Amber
+  static const Color error        = Color(0xFFEF4444); // Red
+  static const Color info         = Color(0xFF3B82F6); // Blue
+
   // ════════════════════════════════════════════════════════════════════════════════
-  // OCEAN GRADIENTS (Aquatic Depth Transitions 🌊)
+  // INTERACTION GRADIENTS (IxD Polish)
   // ════════════════════════════════════════════════════════════════════════════════
   
-  /// 🌊 Ocean gradient - Primary Honolulu to Robin flow
-  static const LinearGradient oceanGradient = LinearGradient(
+  /// 🌊 Primary Action Gradient (High Confidence)
+  static const LinearGradient primaryGradient = LinearGradient(
     begin: Alignment.topLeft,
     end: Alignment.bottomRight,
-    colors: [honolulu, robin],
+    colors: [honoluluBlue, Color(0xFF00A3FF)],
   );
-  
-  /// 🏝️ Tropical gradient - Robin to Teal vibrance
-  static const LinearGradient tropicalGradient = LinearGradient(
-    begin: Alignment.topLeft,
-    end: Alignment.bottomRight,
-    colors: [robin, tealBreeze],
-  );
-  
-  /// ✨ Teal shimmer - Teal accent gradient
-  static const LinearGradient tealShimmerGradient = LinearGradient(
-    begin: Alignment.topLeft,
-    end: Alignment.bottomRight,
-    colors: [tealBreeze, tealShimmer],
-  );
-  
-  /// 🌙 Midnight ocean - Deep dark mode gradient
+
+  /// 🌙 Midnight Depth (Background Texture)
   static const LinearGradient midnightGradient = LinearGradient(
-    begin: Alignment.topLeft,
-    end: Alignment.bottomRight,
-    colors: [oxford, navyTeal],
+    begin: Alignment.topCenter,
+    end: Alignment.bottomCenter,
+    colors: [oxfordNavy, Color(0xFF021019)],
   );
-  
-  /// 💎 Deep waters - Phthalo to Oxford depth
-  static const LinearGradient deepWatersGradient = LinearGradient(
-    begin: Alignment.topLeft,
-    end: Alignment.bottomRight,
-    colors: [phthalo, oxford],
-  );
-  
-  /// 🌫️ Subtle ocean mist - For soft backgrounds
-  static LinearGradient subtleOcean = LinearGradient(
+
+  /// ✨ "Glow" Effect for Active States (Dark Mode)
+  static LinearGradient activeGlow = LinearGradient(
     begin: Alignment.topLeft,
     end: Alignment.bottomRight,
     colors: [
-      honolulu.withValues(alpha: 0.05),
-      tealBreeze.withValues(alpha: 0.05),
-    ],
-  );
-  
-  /// 🔮 Teal glow - For dark mode glows
-  static LinearGradient tealGlow = LinearGradient(
-    begin: Alignment.topLeft,
-    end: Alignment.bottomRight,
-    colors: [
-      tealBreeze.withValues(alpha: 0.15),
-      robin.withValues(alpha: 0.12),
+      electricCyan.withValues(alpha: 0.15),
+      honoluluBlue.withValues(alpha: 0.05),
     ],
   );
 }
 
 class ColorSystem {
   // ════════════════════════════════════════════════════════════════════════════════
-  // LIGHT MODE PALETTE — Ocean Clarity
+  // LIGHT MODE — Clean, Airy, Focused
   // ════════════════════════════════════════════════════════════════════════════════
-
   static const ColorPalette light = ColorPalette(
-    // Core Ocean Colors
-    primary: AppColors.honolulu,        // Primary actions, CTAs
-    accent: AppColors.tealBreeze,       // Teal accent highlights
-    background: AppColors.cloudWhite,   // Soft teal-tinted background
-    surface: AppColors.snow,            // Cards, sheets, inputs - crisp snow
-
-    // Text & Content
-    textPrimary: AppColors.oxford,      // Headings, primary content
-    textSecondary: AppColors.phthalo,   // Body text, secondary labels
-    textTertiary: AppColors.slateBlue,  // Hints, disabled text
-
-    // Semantic Colors
-    success: AppColors.emerald,
-    warning: AppColors.amber,
-    error: AppColors.ruby,
-    info: AppColors.robin,
-
-    // Component Colors
-    border: AppColors.aquaMist,         // Teal-tinted borders
-    divider: AppColors.slateBlue,       // Subtle dividers
-    disabled: AppColors.slateBlue,      // Disabled states
-    overlay: AppColors.oxford,          // Overlays at low opacity
-
-    // Functional Colors for Activity Types
-    activityColor: AppColors.deepCyan,  // Cyan for activity
-    foodColor: AppColors.emerald,       // Fresh green for nutrition
-    medicationColor: AppColors.honolulu, // Honolulu blue for medication
+    // 60% Background
+    background: AppColors.cloudWhite,
+    scaffold:   AppColors.cloudWhite,
+    
+    // 30% Surface (Cards/Sheets)
+    surface:    AppColors.snowWhite,
+    surfaceVariant: Color(0xFFE2E8F0), // Subtle borders/dividers
+    
+    // 10% Primary (Action)
+    primary:    AppColors.honoluluBlue,
+    onPrimary:  Colors.white,
+    
+    // Text Hierarchy (Contrast Optimized)
+    textPrimary:   Color(0xFF0F172A), // Almost Black (High Contrast)
+    textSecondary: Color(0xFF475569), // Slate (Readable)
+    textTertiary:  Color(0xFF94A3B8), // Muted
+    
+    // Functional
+    success: AppColors.success,
+    error:   AppColors.error,
+    warning: AppColors.warning,
+    info:    AppColors.info,
+    
+    // Interaction
+    focusRing: AppColors.honoluluBlue, // Focus outline
+    overlay:   Color(0x1A027BCE),      // Touch ripples
   );
 
   // ════════════════════════════════════════════════════════════════════════════════
-  // DARK MODE PALETTE — Midnight Ocean (Enhanced Cool Dark UI)
+  // DARK MODE — Immersive, OLED-Friendly, Neon Accents
   // ════════════════════════════════════════════════════════════════════════════════
-
   static const ColorPalette dark = ColorPalette(
-    // Core Ocean Colors - Enhanced dark with teal accents
-    primary: AppColors.tealShimmer,     // Vibrant teal primary
-    accent: AppColors.robin,            // Bright robin cyan accent
-    background: AppColors.oxford,       // Deep midnight ocean canvas
-    surface: AppColors.navyTeal,        // Elevated teal-tinted surfaces
-
-    // Text & Content
-    textPrimary: AppColors.snow,        // Crisp snow white headings
-    textSecondary: AppColors.tealShimmer, // Teal-tinted body text
-    textTertiary: AppColors.deepCyan,   // Muted cyan hints
-
-    // Semantic Colors
-    success: AppColors.emerald,
-    warning: AppColors.amber,
-    error: AppColors.ruby,
-    info: AppColors.robin,
-
-    // Component Colors
-    border: AppColors.tealDepth,        // Deep teal borders
-    divider: AppColors.navyTeal,        // Deep ocean dividers
-    disabled: AppColors.slateBlue,      // Muted disabled
-    overlay: AppColors.tealBreeze,      // Teal glows
-
-    // Functional Colors
-    activityColor: AppColors.deepCyan,
-    foodColor: AppColors.emerald,
-    medicationColor: AppColors.robin,
+    // 60% Background
+    background: AppColors.oxfordNavy,
+    scaffold:   AppColors.oxfordNavy,
+    
+    // 30% Surface (Cards/Sheets)
+    surface:    AppColors.navyTeal,
+    surfaceVariant: Color(0xFF1E3A50), // Subtle borders/dividers
+    
+    // 10% Primary (Action)
+    // UX Note: Brighter Cyan is used here because standard Blue has low visibility on dark backgrounds
+    primary:    AppColors.electricCyan, 
+    onPrimary:  AppColors.oxfordNavy,   // Text on primary button (Black text on Cyan button is easiest to read)
+    
+    // Text Hierarchy
+    textPrimary:   Color(0xFFF8FAFC), // Off-white (Reduces eye burn)
+    textSecondary: Color(0xFFCBD5E1), // Light Grey
+    textTertiary:  Color(0xFF64748B), // Muted Blue-Grey
+    
+    // Functional
+    success: Color(0xFF34D399), // Brighter Green for Dark Mode
+    error:   Color(0xFFF87171), // Brighter Red for Dark Mode
+    warning: AppColors.warning,
+    info:    AppColors.info,
+    
+    // Interaction
+    focusRing: AppColors.electricCyan,
+    overlay:   Color(0x2600E5FF),
   );
 
-  // ════════════════════════════════════════════════════════════════════════════════
-  // STATIC THEME-AWARE ACCESSORS
-  // ════════════════════════════════════════════════════════════════════════════════
-
-  /// Get the current color palette based on brightness
-  static ColorPalette forBrightness(Brightness brightness) {
-    return brightness == Brightness.light ? light : dark;
-  }
-
-  /// Get a color from BuildContext theme
-  static ColorPalette fromContext(BuildContext context) {
-    return forBrightness(Theme.of(context).brightness);
-  }
+  /// Helper to get palette based on context
+  static ColorPalette of(BuildContext context) => 
+      Theme.of(context).brightness == Brightness.light ? light : dark;
 }
 
-/// 🎯 COLOR PALETTE CLASS
-///
-/// Immutable palette containing all themed colors. Use this to ensure consistent
-/// theming across light and dark modes.
-class ColorPalette {
-  // Core Colors
-  final Color primary;
-  final Color accent;
+/// 📦 IMMUTABLE PALETTE OBJECT
+/// Encapsulates all color tokens for safe usage across the app.
+@immutable
+class ColorPalette extends ThemeExtension<ColorPalette> {
   final Color background;
+  final Color scaffold;
   final Color surface;
-
-  // Text
+  final Color surfaceVariant;
+  final Color primary;
+  final Color onPrimary;
   final Color textPrimary;
   final Color textSecondary;
   final Color textTertiary;
-
-  // Semantic
   final Color success;
-  final Color warning;
   final Color error;
+  final Color warning;
   final Color info;
-
-  // Components
-  final Color border;
-  final Color divider;
-  final Color disabled;
+  final Color focusRing;
   final Color overlay;
 
-  // Functional
-  final Color activityColor;
-  final Color foodColor;
-  final Color medicationColor;
-
   const ColorPalette({
-    required this.primary,
-    required this.accent,
     required this.background,
+    required this.scaffold,
     required this.surface,
+    required this.surfaceVariant,
+    required this.primary,
+    required this.onPrimary,
     required this.textPrimary,
     required this.textSecondary,
     required this.textTertiary,
     required this.success,
-    required this.warning,
     required this.error,
+    required this.warning,
     required this.info,
-    required this.border,
-    required this.divider,
-    required this.disabled,
+    required this.focusRing,
     required this.overlay,
-    required this.activityColor,
-    required this.foodColor,
-    required this.medicationColor,
   });
 
-  // ════════════════════════════════════════════════════════════════════════════════
-  // OPACITY HELPERS (For creating depth with transparency)
-  // ════════════════════════════════════════════════════════════════════════════════
+  @override
+  ColorPalette copyWith({
+    Color? background,
+    Color? scaffold,
+    Color? surface,
+    Color? surfaceVariant,
+    Color? primary,
+    Color? onPrimary,
+    Color? textPrimary,
+    Color? textSecondary,
+    Color? textTertiary,
+    Color? success,
+    Color? error,
+    Color? warning,
+    Color? info,
+    Color? focusRing,
+    Color? overlay,
+  }) {
+    return ColorPalette(
+      background: background ?? this.background,
+      scaffold: scaffold ?? this.scaffold,
+      surface: surface ?? this.surface,
+      surfaceVariant: surfaceVariant ?? this.surfaceVariant,
+      primary: primary ?? this.primary,
+      onPrimary: onPrimary ?? this.onPrimary,
+      textPrimary: textPrimary ?? this.textPrimary,
+      textSecondary: textSecondary ?? this.textSecondary,
+      textTertiary: textTertiary ?? this.textTertiary,
+      success: success ?? this.success,
+      error: error ?? this.error,
+      warning: warning ?? this.warning,
+      info: info ?? this.info,
+      focusRing: focusRing ?? this.focusRing,
+      overlay: overlay ?? this.overlay,
+    );
+  }
 
-  Color get textWithOpacity75 => textSecondary.withValues(alpha: 0.75);
-  Color get textWithOpacity50 => textTertiary.withValues(alpha: 0.50);
-  Color get borderWithOpacity => border.withValues(alpha: 0.15);
-  Color get dividerWithOpacity => divider.withValues(alpha: 0.10);
-  Color get overlayLight => overlay.withValues(alpha: 0.05);
-  Color get overlayMedium => overlay.withValues(alpha: 0.15);
-  Color get overlayHeavy => overlay.withValues(alpha: 0.40);
+  @override
+  ThemeExtension<ColorPalette> lerp(ThemeExtension<ColorPalette>? other, double t) {
+    if (other is! ColorPalette) return this;
+    return ColorPalette(
+      background: Color.lerp(background, other.background, t)!,
+      scaffold: Color.lerp(scaffold, other.scaffold, t)!,
+      surface: Color.lerp(surface, other.surface, t)!,
+      surfaceVariant: Color.lerp(surfaceVariant, other.surfaceVariant, t)!,
+      primary: Color.lerp(primary, other.primary, t)!,
+      onPrimary: Color.lerp(onPrimary, other.onPrimary, t)!,
+      textPrimary: Color.lerp(textPrimary, other.textPrimary, t)!,
+      textSecondary: Color.lerp(textSecondary, other.textSecondary, t)!,
+      textTertiary: Color.lerp(textTertiary, other.textTertiary, t)!,
+      success: Color.lerp(success, other.success, t)!,
+      error: Color.lerp(error, other.error, t)!,
+      warning: Color.lerp(warning, other.warning, t)!,
+      info: Color.lerp(info, other.info, t)!,
+      focusRing: Color.lerp(focusRing, other.focusRing, t)!,
+      overlay: Color.lerp(overlay, other.overlay, t)!,
+    );
+  }
 }

@@ -6,17 +6,26 @@ import 'package:hive_flutter/hive_flutter.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/theme/color_system.dart';
 import '../../../core/widgets/glass_card.dart';
-import '../../activity/models/activity_model.dart';
+import '../../workout/models/workout_log_model.dart';
 import '../../nutrition/models/food_model.dart';
 import '../../../core/theme/anim.dart';
 
-class AnalyticsScreen extends StatelessWidget {
+class AnalyticsScreen extends StatefulWidget {
   const AnalyticsScreen({super.key});
 
   @override
+  State<AnalyticsScreen> createState() => _AnalyticsScreenState();
+}
+
+class _AnalyticsScreenState extends State<AnalyticsScreen> with AutomaticKeepAliveClientMixin {
+  @override
+  bool get wantKeepAlive => true;
+
+  @override
   Widget build(BuildContext context) {
+    super.build(context);
     final foodBox = Hive.box<FoodLog>('food_logs');
-    final activityBox = Hive.box<ActivityLog>('activity_logs');
+    final workoutBox = Hive.box<WorkoutLog>('workout_logs');
 
     return Scaffold(
       appBar: AppBar(title: const Text('Analytics')),
@@ -26,11 +35,11 @@ class AnalyticsScreen extends StatelessWidget {
           final foods = foodBox.values.toList();
 
           return ValueListenableBuilder(
-            valueListenable: activityBox.listenable(),
-            builder: (context, activityListenable, __) {
-              final activities = activityBox.values.toList();
+            valueListenable: workoutBox.listenable(),
+            builder: (context, workoutListenable, child) {
+              final workouts = workoutBox.values.toList();
 
-              final weeklyData = _buildWeeklySeries(foods, activities);
+              final weeklyData = _buildWeeklySeries(foods, workouts);
               final macroData = _estimateMacros(foods);
 
               return SingleChildScrollView(
@@ -149,8 +158,8 @@ class AnalyticsScreen extends StatelessWidget {
                                 mainAxisAlignment: MainAxisAlignment.spaceAround,
                                 children: [
                                   _legendDot('Carbs', ColorSystem.light.warning),
-                                  _legendDot('Protein', ColorSystem.light.foodColor),
-                                  _legendDot('Fats', ColorSystem.light.activityColor),
+                                  _legendDot('Protein', ColorSystem.light.primary),
+                                  _legendDot('Fats', ColorSystem.light.error),
                                 ],
                               ),
                             ],
@@ -168,7 +177,7 @@ class AnalyticsScreen extends StatelessWidget {
     );
   }
 
-  _WeeklySeries _buildWeeklySeries(List<FoodLog> foods, List<ActivityLog> activities) {
+  _WeeklySeries _buildWeeklySeries(List<FoodLog> foods, List<WorkoutLog> workouts) {
     final now = DateTime.now();
     final labels = <String>[];
     final groups = <BarChartGroupData>[];
@@ -181,9 +190,9 @@ class AnalyticsScreen extends StatelessWidget {
       final intake = foods
           .where((f) => _isSameDay(f.timestamp, day))
           .fold<double>(0, (prev, f) => prev + (f.calories ?? 0));
-      final burn = activities
+      final burn = workouts
           .where((a) => _isSameDay(a.timestamp, day))
-          .fold<double>(0, (prev, a) => prev + (a.caloriesBurned ?? 0));
+          .fold<double>(0, (prev, a) => prev + a.caloriesBurned);
 
       maxY = [maxY, intake, burn].reduce((a, b) => a > b ? a : b);
 
@@ -262,14 +271,14 @@ class AnalyticsScreen extends StatelessWidget {
       ),
       PieChartSectionData(
         value: macros['protein']!,
-        color: ColorSystem.light.foodColor, // Blue for protein
+        color: ColorSystem.light.primary, // Blue for protein
         radius: 42,
         title: '${((macros['protein']! / total) * 100).round()}%',
         titleStyle: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 12),
       ),
       PieChartSectionData(
         value: macros['fats']!,
-        color: ColorSystem.light.activityColor, // Red for fats
+        color: ColorSystem.light.error, // Red for fats
         radius: 38,
         title: '${((macros['fats']! / total) * 100).round()}%',
         titleStyle: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 12),

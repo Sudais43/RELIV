@@ -6,7 +6,8 @@ import '../../../core/theme/app_theme.dart';
 import '../../nutrition/models/food_model.dart';
 
 class AddMealSheet extends StatefulWidget {
-  const AddMealSheet({super.key});
+  final FoodLog? foodLog;
+  const AddMealSheet({super.key, this.foodLog});
 
   @override
   State<AddMealSheet> createState() => _AddMealSheetState();
@@ -30,6 +31,14 @@ class _AddMealSheetState extends State<AddMealSheet> {
   void initState() {
     super.initState();
     _loadMealsData();
+    if (widget.foodLog != null) {
+      _mealType = widget.foodLog!.mealType;
+      _nameController.text = widget.foodLog!.mealName;
+      _caloriesController.text = (widget.foodLog!.calories ?? 0).toString();
+      _proteinController.text = (widget.foodLog!.protein ?? 0).toString();
+      _carbsController.text = (widget.foodLog!.carbs ?? 0).toString();
+      _fatController.text = (widget.foodLog!.fat ?? 0).toString();
+    }
   }
 
   Future<void> _loadMealsData() async {
@@ -87,25 +96,37 @@ class _AddMealSheetState extends State<AddMealSheet> {
 
   Future<void> _saveMeal() async {
     if (_formKey.currentState!.validate()) {
-      final newMeal = FoodLog(
-        mealName: _nameController.text,
-        timestamp: DateTime.now(),
-        mealType: _mealType,
-        calories: int.tryParse(_caloriesController.text),
-        protein: int.tryParse(_proteinController.text),
-        carbs: int.tryParse(_carbsController.text),
-        fat: int.tryParse(_fatController.text),
-      );
+      if (widget.foodLog != null) {
+        // Update existing
+        widget.foodLog!.mealName = _nameController.text;
+        widget.foodLog!.mealType = _mealType;
+        widget.foodLog!.calories = int.tryParse(_caloriesController.text);
+        widget.foodLog!.protein = int.tryParse(_proteinController.text);
+        widget.foodLog!.carbs = int.tryParse(_carbsController.text);
+        widget.foodLog!.fat = int.tryParse(_fatController.text);
+        await widget.foodLog!.save();
+      } else {
+        // Create new
+        final newMeal = FoodLog(
+          mealName: _nameController.text,
+          timestamp: DateTime.now(),
+          mealType: _mealType,
+          calories: int.tryParse(_caloriesController.text),
+          protein: int.tryParse(_proteinController.text),
+          carbs: int.tryParse(_carbsController.text),
+          fat: int.tryParse(_fatController.text),
+        );
 
-      final box = Hive.box<FoodLog>('food_logs');
-      await box.add(newMeal);
+        final box = Hive.box<FoodLog>('food_logs');
+        await box.add(newMeal);
+      }
 
       if (mounted) {
         Navigator.pop(context);
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text('Meal logged successfully!'),
-            backgroundColor: Colors.green,
+          SnackBar(
+            content: Text(widget.foodLog != null ? 'Meal updated successfully!' : 'Meal logged successfully!'),
+            backgroundColor: AppTheme.colors(context).success,
           ),
         );
       }
@@ -138,17 +159,17 @@ class _AddMealSheetState extends State<AddMealSheet> {
               child: Container(
                 width: 40,
                 height: 4,
+                margin: const EdgeInsets.only(bottom: 20),
                 decoration: BoxDecoration(
-                  color: palette.textTertiary.withValues(alpha: 0.2),
+                  color: palette.textTertiary.withValues(alpha: 0.3),
                   borderRadius: BorderRadius.circular(2),
                 ),
               ),
             ),
-            const SizedBox(height: 24),
 
             // Title
             Text(
-              'Log a Meal',
+              widget.foodLog != null ? 'Edit Meal' : 'Log a Meal',
               style: TextStyle(
                 fontSize: 20,
                 fontWeight: FontWeight.bold,
@@ -157,7 +178,7 @@ class _AddMealSheetState extends State<AddMealSheet> {
             ),
             const SizedBox(height: 4),
             Text(
-              'Add your meal to track nutrition',
+              widget.foodLog != null ? 'Update your meal details' : 'Add your meal to track nutrition',
               style: TextStyle(
                 fontSize: 14,
                 color: palette.textSecondary,
@@ -201,12 +222,12 @@ class _AddMealSheetState extends State<AddMealSheet> {
                 decoration: BoxDecoration(
                   color: palette.surface,
                   borderRadius: BorderRadius.circular(12),
-                  border: Border.all(color: palette.border),
+                  border: Border.all(color: palette.surfaceVariant),
                 ),
                 child: ListView.separated(
                   shrinkWrap: true,
                   itemCount: _filteredMeals.length,
-                  separatorBuilder: (context, index) => Divider(height: 1, color: palette.border),
+                  separatorBuilder: (context, index) => Divider(height: 1, color: palette.surfaceVariant),
                   itemBuilder: (context, index) {
                     final meal = _filteredMeals[index];
                     return ListTile(
@@ -254,38 +275,8 @@ class _AddMealSheetState extends State<AddMealSheet> {
             ),
             const SizedBox(height: 16),
 
-            // Meal Name
-            Text('Meal Name', style: AppTheme.caption(context: context)),
-            const SizedBox(height: 8),
-            TextFormField(
-              controller: _nameController,
-              style: TextStyle(color: palette.textPrimary),
-              decoration: InputDecoration(
-                hintText: 'e.g., Greek Yogurt',
-                hintStyle: TextStyle(color: palette.textTertiary.withValues(alpha: 0.5)),
-                border: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(12),
-                  borderSide: BorderSide(color: palette.textTertiary.withValues(alpha: 0.3)),
-                ),
-                enabledBorder: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(12),
-                  borderSide: BorderSide(color: palette.textTertiary.withValues(alpha: 0.3)),
-                ),
-                focusedBorder: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(12),
-                  borderSide: BorderSide(color: palette.primary),
-                ),
-                contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-              ),
-              validator: (value) {
-                if (value == null || value.isEmpty) {
-                  return 'Please enter a meal name';
-                }
-                return null;
-              },
-            ),
-            const SizedBox(height: 16),
-
+            // Meal Name (Removed duplicate field)
+            
             // Calories & Macros Row 1
             Row(
               children: [

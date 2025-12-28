@@ -66,7 +66,7 @@ class _AddMedicationScreenState extends State<AddMedicationScreen> {
 			ScaffoldMessenger.of(context).showSnackBar(
 				SnackBar(
 					content: const Text("Please enter medication name"),
-					backgroundColor: Colors.red,
+					backgroundColor: AppTheme.colors(context).error,
 					behavior: SnackBarBehavior.floating,
 					shape: RoundedRectangleBorder(
 						borderRadius: BorderRadius.circular(12),
@@ -114,7 +114,7 @@ class _AddMedicationScreenState extends State<AddMedicationScreen> {
 				ScaffoldMessenger.of(context).showSnackBar(
 					SnackBar(
 						content: const Text("✅ Medication updated!"),
-						backgroundColor: Colors.green,
+						backgroundColor: AppTheme.colors(context).success,
 						duration: const Duration(seconds: 2),
 						behavior: SnackBarBehavior.floating,
 						shape: RoundedRectangleBorder(
@@ -156,7 +156,7 @@ class _AddMedicationScreenState extends State<AddMedicationScreen> {
 								? "✅ Medication added & Reminder set!"
 								: "✅ Medication added (Enable exact alarms in Settings for reminders)",
 						),
-						backgroundColor: notificationScheduled ? Colors.green : Colors.orange,
+						backgroundColor: notificationScheduled ? AppTheme.colors(context).success : AppTheme.colors(context).warning,
 						duration: const Duration(seconds: 3),
 						behavior: SnackBarBehavior.floating,
 						action: notificationScheduled ? null : SnackBarAction(
@@ -205,7 +205,6 @@ class _AddMedicationScreenState extends State<AddMedicationScreen> {
 	@override
 	Widget build(BuildContext context) {
 		final palette = AppTheme.colors(context);
-		final isDark = Theme.of(context).brightness == Brightness.dark;
 
 		return Scaffold(
 			appBar: AppBar(
@@ -231,13 +230,13 @@ class _AddMedicationScreenState extends State<AddMedicationScreen> {
 										Container(
 											padding: const EdgeInsets.all(24),
 											decoration: BoxDecoration(
-												color: palette.accent.withValues(alpha: 0.15),
+												color: palette.primary.withValues(alpha: 0.15),
 												shape: BoxShape.circle,
 											),
 											child: Icon(
 												Icons.medication,
 												size: 64,
-												color: palette.accent,
+												color: palette.primary,
 											),
 										),
 										const SizedBox(height: 16),
@@ -295,11 +294,11 @@ class _AddMedicationScreenState extends State<AddMedicationScreen> {
 													),
 													border: OutlineInputBorder(
 														borderRadius: BorderRadius.circular(12),
-														borderSide: BorderSide(color: palette.border),
+														borderSide: BorderSide(color: palette.surfaceVariant),
 													),
 													enabledBorder: OutlineInputBorder(
 														borderRadius: BorderRadius.circular(12),
-														borderSide: BorderSide(color: palette.border),
+														borderSide: BorderSide(color: palette.surfaceVariant),
 													),
 													focusedBorder: OutlineInputBorder(
 														borderRadius: BorderRadius.circular(12),
@@ -339,11 +338,11 @@ class _AddMedicationScreenState extends State<AddMedicationScreen> {
 													),
 													border: OutlineInputBorder(
 														borderRadius: BorderRadius.circular(12),
-														borderSide: BorderSide(color: palette.border),
+														borderSide: BorderSide(color: palette.surfaceVariant),
 													),
 													enabledBorder: OutlineInputBorder(
 														borderRadius: BorderRadius.circular(12),
-														borderSide: BorderSide(color: palette.border),
+														borderSide: BorderSide(color: palette.surfaceVariant),
 													),
 													focusedBorder: OutlineInputBorder(
 														borderRadius: BorderRadius.circular(12),
@@ -382,7 +381,7 @@ class _AddMedicationScreenState extends State<AddMedicationScreen> {
 														color: palette.surface,
 														borderRadius: BorderRadius.circular(12),
 														border: Border.all(
-															color: palette.border,
+															color: palette.surfaceVariant,
 															width: 1,
 														),
 													),

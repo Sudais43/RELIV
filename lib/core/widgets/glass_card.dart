@@ -23,7 +23,7 @@ class GlassCard extends StatelessWidget {
         color: color ?? palette.surface,
         borderRadius: BorderRadius.circular(24), // Softer corners
         border: Border.all(
-          color: palette.border.withValues(alpha: 0.5),
+          color: palette.surfaceVariant.withValues(alpha: 0.5),
           width: 1,
         ),
       ),

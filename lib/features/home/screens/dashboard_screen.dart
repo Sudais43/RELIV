@@ -6,8 +6,8 @@ import '../../../core/theme/color_system.dart';
 import '../../../core/services/notification_service.dart';
 import '../../medication/models/medication_model.dart';
 import '../../nutrition/models/food_model.dart';
-import '../../activity/models/activity_model.dart';
 import '../../profile/models/user_profile_model.dart';
+import '../../workout/models/workout_log_model.dart';
 import '../../ocr/screens/camera_screen.dart';
 import '../../analytics/screens/analytics_screen.dart';
 import '../../logs/screens/logs_screen.dart';
@@ -19,8 +19,11 @@ class DashboardScreen extends StatefulWidget {
   State<DashboardScreen> createState() => _DashboardScreenState();
 }
 
-class _DashboardScreenState extends State<DashboardScreen> {
+class _DashboardScreenState extends State<DashboardScreen> with AutomaticKeepAliveClientMixin {
   
+  @override
+  bool get wantKeepAlive => true;
+
   @override
   void initState() {
     super.initState();
@@ -49,6 +52,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
 
   @override
   Widget build(BuildContext context) {
+    super.build(context);
     final palette = AppTheme.colors(context);
 
     return Scaffold(
@@ -88,7 +92,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                   // 3. Today's Progress
                   Text("Today's Progress", style: AppTheme.subHeader(context: context)),
                   const SizedBox(height: 16),
-                  _buildProgressSection(palette),
+                  _buildProgressSection(),
                   const SizedBox(height: 24),
 
                   // 4. Health Metrics
@@ -115,68 +119,73 @@ class _DashboardScreenState extends State<DashboardScreen> {
   }
 
   Widget _buildDailyStreaksCard(ColorPalette palette) {
-    // Calculate today's logs
-    final today = DateTime.now();
-    
-    // Medicine logs
-    final medBox = Hive.box<Medication>('medications');
-    final medCount = medBox.length;
-    
-    // Exercise logs
-    final activityBox = Hive.box<ActivityLog>('activity_logs');
-    final exerciseCount = activityBox.values.where((log) => 
-      log.timestamp.year == today.year && 
-      log.timestamp.month == today.month && 
-      log.timestamp.day == today.day
-    ).length;
-    
-    // Nutrition logs
-    final foodBox = Hive.box<FoodLog>('food_logs');
-    final nutritionCount = foodBox.values.where((log) => 
-      log.timestamp.year == today.year && 
-      log.timestamp.month == today.month && 
-      log.timestamp.day == today.day
-    ).length;
-    
-    return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.all(20),
-      decoration: BoxDecoration(
-        gradient: LinearGradient(
-          colors: [palette.primary, palette.primary.withValues(alpha: 0.8)],
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-        ),
-        borderRadius: BorderRadius.circular(24),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              Icon(Icons.verified_outlined, color: palette.surface, size: 20),
-              const SizedBox(width: 8),
-              Text(
-                "Today's Logs",
-                style: GoogleFonts.poppins(
-                  color: palette.surface,
-                  fontSize: 16,
-                  fontWeight: FontWeight.w600,
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 20),
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              _buildStreakItem(palette, "Medicine", "$medCount", Icons.medication_outlined),
-              _buildStreakItem(palette, "Exercise", "$exerciseCount", Icons.fitness_center_outlined),
-              _buildStreakItem(palette, "Nutrition", "$nutritionCount", Icons.apple_outlined),
-            ],
-          ),
-        ],
-      ),
+    return ValueListenableBuilder(
+      valueListenable: Hive.box<Medication>('medications').listenable(),
+      builder: (context, Box<Medication> medBox, _) {
+        return ValueListenableBuilder(
+          valueListenable: Hive.box<WorkoutLog>('workout_logs').listenable(),
+          builder: (context, Box<WorkoutLog> workoutBox, _) {
+            return ValueListenableBuilder(
+              valueListenable: Hive.box<FoodLog>('food_logs').listenable(),
+              builder: (context, Box<FoodLog> foodBox, _) {
+                final today = DateTime.now();
+                final medCount = medBox.length;
+                final exerciseCount = workoutBox.values.where((log) =>
+                  log.timestamp.year == today.year &&
+                  log.timestamp.month == today.month &&
+                  log.timestamp.day == today.day
+                ).length;
+                final nutritionCount = foodBox.values.where((log) =>
+                  log.timestamp.year == today.year &&
+                  log.timestamp.month == today.month &&
+                  log.timestamp.day == today.day
+                ).length;
+
+                return Container(
+                  width: double.infinity,
+                  padding: const EdgeInsets.all(20),
+                  decoration: BoxDecoration(
+                    gradient: LinearGradient(
+                      colors: [palette.primary, palette.primary.withValues(alpha: 0.8)],
+                      begin: Alignment.topLeft,
+                      end: Alignment.bottomRight,
+                    ),
+                    borderRadius: BorderRadius.circular(24),
+                  ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Row(
+                        children: [
+                          Icon(Icons.verified_outlined, color: palette.surface, size: 20),
+                          const SizedBox(width: 8),
+                          Text(
+                            "Today's Logs",
+                            style: GoogleFonts.poppins(
+                              color: palette.surface,
+                              fontSize: 16,
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 20),
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          _buildStreakItem(palette, "Medicine", "$medCount", Icons.medication_outlined),
+                          _buildStreakItem(palette, "Exercise", "$exerciseCount", Icons.fitness_center_outlined),
+                          _buildStreakItem(palette, "Nutrition", "$nutritionCount", Icons.apple_outlined),
+                        ],
+                      ),
+                    ],
+                  ),
+                );
+              },
+            );
+          },
+        );
+      },
     );
   }
 
@@ -212,69 +221,81 @@ class _DashboardScreenState extends State<DashboardScreen> {
     );
   }
 
-  Widget _buildProgressSection(ColorPalette palette) {
-    final medBox = Hive.box<Medication>('medications');
-    final activityBox = Hive.box<ActivityLog>('activity_logs');
-    final foodBox = Hive.box<FoodLog>('food_logs');
-    
-    final today = DateTime.now();
-    final medTotal = medBox.length;
-    
-    final exerciseLogs = activityBox.values.where((log) => 
-      log.timestamp.year == today.year && 
-      log.timestamp.month == today.month && 
-      log.timestamp.day == today.day
-    ).length;
-    
-    final nutritionLogs = foodBox.values.where((log) => 
-      log.timestamp.year == today.year && 
-      log.timestamp.month == today.month && 
-      log.timestamp.day == today.day
-    ).length;
-    
-    return Column(
-      children: [
-        // Medicine Progress
-        _buildProgressCard(
-          palette,
-          icon: Icons.medication_outlined,
-          iconColor: palette.medicationColor,
-          iconBg: palette.medicationColor.withValues(alpha: 0.1),
-          title: "Medicine Log",
-          subtitle: "$medTotal scheduled today",
-          progress: medTotal > 0 ? 0.0 : 0.0, // Placeholder
-          progressLabel: "0%",
-          tabIndex: 0, // Navigate to Meds tab
-        ),
-        const SizedBox(height: 12),
-        
-        // Exercise Progress
-        _buildProgressCard(
-          palette,
-          icon: Icons.fitness_center_outlined,
-          iconColor: palette.primary,
-          iconBg: palette.primary.withValues(alpha: 0.1),
-          title: "Exercise Log",
-          subtitle: "$exerciseLogs completed today",
-          progress: exerciseLogs > 0 ? 1.0 : 0.0,
-          progressLabel: exerciseLogs > 0 ? "100%" : "0%",
-          tabIndex: 2, // Navigate to Workout tab
-        ),
-        const SizedBox(height: 12),
+  Widget _buildProgressSection() {
+    return ValueListenableBuilder(
+      valueListenable: Hive.box<Medication>('medications').listenable(),
+      builder: (context, Box<Medication> medBox, _) {
+        return ValueListenableBuilder(
+          valueListenable: Hive.box<WorkoutLog>('workout_logs').listenable(),
+          builder: (context, Box<WorkoutLog> workoutBox, _) {
+            return ValueListenableBuilder(
+              valueListenable: Hive.box<FoodLog>('food_logs').listenable(),
+              builder: (context, Box<FoodLog> foodBox, _) {
+                final palette = AppTheme.colors(context);
+                final today = DateTime.now();
+                final medTotal = medBox.length;
+                
+                final exerciseLogs = workoutBox.values.where((log) => 
+                  log.timestamp.year == today.year && 
+                  log.timestamp.month == today.month && 
+                  log.timestamp.day == today.day
+                ).length;
+                
+                final nutritionLogs = foodBox.values.where((log) => 
+                  log.timestamp.year == today.year && 
+                  log.timestamp.month == today.month && 
+                  log.timestamp.day == today.day
+                ).length;
+                
+                return Column(
+                  children: [
+                    // Medicine Progress
+                    _buildProgressCard(
+                      palette,
+                      icon: Icons.medication_outlined,
+                      iconColor: palette.info,
+                      iconBg: palette.info.withValues(alpha: 0.1),
+                      title: "Medicine Log",
+                      subtitle: "$medTotal scheduled today",
+                      progress: medTotal > 0 ? 1.0 : 0.0,
+                      progressLabel: medTotal > 0 ? "100%" : "0%",
+                      tabIndex: 0, // Navigate to Meds tab
+                    ),
+                    const SizedBox(height: 12),
+                    
+                    // Exercise Progress
+                    _buildProgressCard(
+                      palette,
+                      icon: Icons.fitness_center_outlined,
+                      iconColor: palette.primary,
+                      iconBg: palette.primary.withValues(alpha: 0.1),
+                      title: "Exercise Log",
+                      subtitle: "$exerciseLogs completed today",
+                      progress: exerciseLogs > 0 ? 1.0 : 0.0,
+                      progressLabel: exerciseLogs > 0 ? "100%" : "0%",
+                      tabIndex: 2, // Navigate to Workout tab
+                    ),
+                    const SizedBox(height: 12),
 
-        // Nutrition Progress
-        _buildProgressCard(
-          palette,
-          icon: Icons.apple_outlined,
-          iconColor: palette.success,
-          iconBg: palette.success.withValues(alpha: 0.1),
-          title: "Meal Log",
-          subtitle: "$nutritionLogs logged today",
-          progress: (nutritionLogs / 3).clamp(0.0, 1.0),
-          progressLabel: "${((nutritionLogs / 3).clamp(0.0, 1.0) * 100).toInt()}%",
-          tabIndex: 1, // Navigate to Nutrition tab
-        ),
-      ],
+                    // Nutrition Progress
+                    _buildProgressCard(
+                      palette,
+                      icon: Icons.apple_outlined,
+                      iconColor: palette.success,
+                      iconBg: palette.success.withValues(alpha: 0.1),
+                      title: "Meal Log",
+                      subtitle: "$nutritionLogs logged today",
+                      progress: nutritionLogs > 0 ? 1.0 : 0.0,
+                      progressLabel: nutritionLogs > 0 ? "100%" : "0%",
+                      tabIndex: 1, // Navigate to Nutrition tab
+                    ),
+                  ],
+                );
+              },
+            );
+          },
+        );
+      },
     );
   }
 
@@ -304,7 +325,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
       decoration: BoxDecoration(
         color: palette.surface,
         borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: palette.border.withValues(alpha: 0.5)),
+        border: Border.all(color: palette.surfaceVariant.withValues(alpha: 0.5)),
       ),
       child: Row(
         children: [
@@ -406,11 +427,11 @@ class _DashboardScreenState extends State<DashboardScreen> {
         _buildMetricCard(
           palette,
           icon: Icons.favorite_rounded,
-          iconColor: palette.activityColor,
-          iconBg: palette.activityColor.withValues(alpha: 0.1),
+          iconColor: palette.primary,
+          iconBg: palette.primary.withValues(alpha: 0.1),
           label: "Heart Rate",
           value: "72 bpm", // Mock
-          valueColor: palette.activityColor,
+          valueColor: palette.primary,
         ),
         _buildMetricCard(
           palette,
@@ -424,11 +445,11 @@ class _DashboardScreenState extends State<DashboardScreen> {
         _buildMetricCard(
           palette,
           icon: Icons.local_fire_department_rounded,
-          iconColor: palette.medicationColor,
-          iconBg: palette.medicationColor.withValues(alpha: 0.1),
+          iconColor: palette.info,
+          iconBg: palette.info.withValues(alpha: 0.1),
           label: "Calories",
           value: "$calories/2000",
-          valueColor: palette.medicationColor,
+          valueColor: palette.info,
         ),
         _buildMetricCard(
           palette,
@@ -457,7 +478,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
       decoration: BoxDecoration(
         color: palette.surface,
         borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: palette.border.withValues(alpha: 0.5)),
+        border: Border.all(color: palette.surfaceVariant.withValues(alpha: 0.5)),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,

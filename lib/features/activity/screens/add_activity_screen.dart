@@ -248,13 +248,13 @@ class _AddActivityScreenState extends State<AddActivityScreen> {
                                         vertical: 4,
                                       ),
                                       decoration: BoxDecoration(
-                                        color: palette.accent.withValues(alpha: 0.1),
+                                        color: palette.primary.withValues(alpha: 0.1),
                                         borderRadius: BorderRadius.circular(6),
                                       ),
                                       child: Text(
                                         'MET ${activity['met']}',
                                         style: TextStyle(
-                                          color: palette.accent,
+                                          color: palette.primary,
                                           fontSize: 12,
                                           fontWeight: FontWeight.w600,
                                         ),
@@ -305,7 +305,7 @@ class _AddActivityScreenState extends State<AddActivityScreen> {
                       SliderTheme(
                         data: SliderThemeData(
                           activeTrackColor: palette.primary,
-                          inactiveTrackColor: palette.border,
+                          inactiveTrackColor: palette.surfaceVariant,
                           thumbColor: palette.primary,
                           overlayColor: palette.primary.withValues(alpha: 0.2),
                           trackHeight: 8,
@@ -367,7 +367,7 @@ class _AddActivityScreenState extends State<AddActivityScreen> {
                 decoration: BoxDecoration(
                   gradient: LinearGradient(
                     colors: [
-                      palette.accent.withValues(alpha: 0.1),
+                      palette.primary.withValues(alpha: 0.1),
                       palette.error.withValues(alpha: 0.1),
                     ],
                     begin: Alignment.topLeft,
@@ -375,7 +375,7 @@ class _AddActivityScreenState extends State<AddActivityScreen> {
                   ),
                   borderRadius: BorderRadius.circular(16),
                   border: Border.all(
-                    color: palette.accent.withValues(alpha: 0.3),
+                    color: palette.primary.withValues(alpha: 0.3),
                     width: 2,
                   ),
                 ),
@@ -384,12 +384,12 @@ class _AddActivityScreenState extends State<AddActivityScreen> {
                     Container(
                       padding: const EdgeInsets.all(12),
                       decoration: BoxDecoration(
-                        color: palette.accent.withValues(alpha: 0.2),
+                        color: palette.primary.withValues(alpha: 0.2),
                         shape: BoxShape.circle,
                       ),
                       child: Icon(
                         Icons.local_fire_department,
-                        color: palette.accent,
+                        color: palette.primary,
                         size: 28,
                       ),
                     ),
@@ -410,7 +410,7 @@ class _AddActivityScreenState extends State<AddActivityScreen> {
                             '$_estimatedCalories kcal',
                             style: AppTheme.header().copyWith(
                               fontSize: 26,
-                              color: palette.accent,
+                              color: palette.primary,
                             ),
                           ),
                         ],

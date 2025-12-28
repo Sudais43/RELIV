@@ -106,7 +106,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
       // Clear all boxes
       await Hive.box('medications').clear();
       await Hive.box('food_logs').clear();
-      await Hive.box('activity_logs').clear();
+      await Hive.box('workout_logs').clear();
 
       if (context.mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
@@ -127,7 +127,6 @@ class _SettingsScreenState extends State<SettingsScreen> {
   Widget build(BuildContext context) {
     // Get user profile data
     final profileBox = Hive.box<UserProfile>('user_profile');
-    final isDark = Theme.of(context).brightness == Brightness.dark;
     final profile = profileBox.isNotEmpty ? profileBox.getAt(0) : null;
 
     final userName = profile?.name ?? "User";

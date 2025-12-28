@@ -97,7 +97,7 @@ class MedicationCard extends StatelessWidget {
                       value: 'delete',
                       child: Row(
                         children: [
-                          const Icon(Icons.delete, size: 20, color: Colors.red),
+                          Icon(Icons.delete, size: 20, color: palette.error),
                           const SizedBox(width: 12),
                           const Text('Delete'),
                         ],
@@ -261,7 +261,7 @@ class MedicationCard extends StatelessWidget {
                 ),
               );
             },
-            child: const Text('Delete', style: TextStyle(color: Colors.red)),
+            child: Text('Delete', style: TextStyle(color: palette.error)),
           ),
         ],
       ),
@@ -359,13 +359,13 @@ class MedicationCard extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
       decoration: BoxDecoration(
-        color: Colors.green.withValues(alpha: 0.1),
+        color: palette.success.withValues(alpha: 0.1),
         borderRadius: BorderRadius.circular(12),
       ),
       child: Text(
         status,
         style: AppTheme.overline(context: context).copyWith(
-          color: Colors.green,
+          color: palette.success,
           fontWeight: FontWeight.bold,
         ),
       ),

@@ -210,7 +210,6 @@ class _EnhancedLoginScreenState extends State<EnhancedLoginScreen> {
   
   @override
   Widget build(BuildContext context) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
     
     return Scaffold(
       backgroundColor: palette.background,
@@ -343,7 +342,7 @@ class _EnhancedLoginScreenState extends State<EnhancedLoginScreen> {
                   ? palette.error
                   : isValid
                       ? palette.success
-                      : palette.border,
+                      : palette.surfaceVariant,
               width: hasError || isValid ? 2 : 1,
             ),
           ),
@@ -425,7 +424,7 @@ class _EnhancedLoginScreenState extends State<EnhancedLoginScreen> {
                   ? palette.error
                   : isValid
                       ? palette.success
-                      : palette.border,
+                      : palette.surfaceVariant,
               width: hasError || isValid ? 2 : 1,
             ),
           ),
@@ -528,8 +527,8 @@ class _EnhancedLoginScreenState extends State<EnhancedLoginScreen> {
           style: ElevatedButton.styleFrom(
             backgroundColor: _canSubmit
                 ? palette.primary
-                : palette.disabled,
-            disabledBackgroundColor: palette.disabled,
+                : palette.textTertiary.withValues(alpha: 0.5),
+            disabledBackgroundColor: palette.textTertiary.withValues(alpha: 0.5),
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(12),
             ),
@@ -563,7 +562,7 @@ class _EnhancedLoginScreenState extends State<EnhancedLoginScreen> {
   Widget _buildDivider() {
     return Row(
       children: [
-        Expanded(child: Divider(color: palette.divider)),
+        Expanded(child: Divider(color: palette.surfaceVariant)),
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: 16),
           child: Text(
@@ -571,7 +570,7 @@ class _EnhancedLoginScreenState extends State<EnhancedLoginScreen> {
             style: AppTheme.caption(color: palette.textTertiary),
           ),
         ),
-        Expanded(child: Divider(color: palette.divider)),
+        Expanded(child: Divider(color: palette.surfaceVariant)),
       ],
     );
   }
@@ -585,7 +584,7 @@ class _EnhancedLoginScreenState extends State<EnhancedLoginScreen> {
       onPressed: _isLoading ? null : _loginWithGoogle,
       style: OutlinedButton.styleFrom(
         padding: const EdgeInsets.symmetric(vertical: 16),
-        side: BorderSide(color: palette.border, width: 1.5),
+        side: BorderSide(color: palette.surfaceVariant, width: 1.5),
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(12),
         ),
@@ -622,7 +621,7 @@ class _EnhancedLoginScreenState extends State<EnhancedLoginScreen> {
             },
       style: OutlinedButton.styleFrom(
         padding: const EdgeInsets.symmetric(vertical: 16),
-        side: BorderSide(color: palette.border, width: 1.5),
+        side: BorderSide(color: palette.surfaceVariant, width: 1.5),
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(12),
         ),

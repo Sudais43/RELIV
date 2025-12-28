@@ -53,7 +53,7 @@ class MedicationListView extends StatelessWidget {
                   Container(
                     padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
                     decoration: BoxDecoration(
-                      color: palette.accent.withValues(alpha: 0.2),
+                      color: palette.primary.withValues(alpha: 0.2),
                       borderRadius: BorderRadius.circular(12),
                     ),
                     child: Text(
@@ -87,7 +87,7 @@ class MedicationListView extends StatelessWidget {
                   ),
                   // Delete button
                   IconButton(
-                    icon: const Icon(Icons.delete_outline, color: Colors.red),
+                    icon: Icon(Icons.delete_outline, color: palette.error),
                     onPressed: () async {
                       await NotificationService().cancelNotification(med.key as int);
                       await med.delete();

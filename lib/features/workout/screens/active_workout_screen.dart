@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:animate_do/animate_do.dart';
+import 'package:hive/hive.dart';
+import 'package:uuid/uuid.dart';
 import '../../../core/theme/app_theme.dart';
+import '../models/workout_log_model.dart';
 import '../models/workout_model.dart';
 
 class ActiveWorkoutScreen extends StatefulWidget {
@@ -14,6 +17,7 @@ class ActiveWorkoutScreen extends StatefulWidget {
 
 class _ActiveWorkoutScreenState extends State<ActiveWorkoutScreen> {
   late List<bool> _completedStatus;
+  bool _logsSaved = false;
 
   @override
   void initState() {
@@ -30,12 +34,43 @@ class _ActiveWorkoutScreenState extends State<ActiveWorkoutScreen> {
     });
   }
 
-  void _finishWorkout() {
+  Future<void> _logCompletedExercises() async {
+    final box = Hive.box<WorkoutLog>('workout_logs');
+    final now = DateTime.now();
+    final exerciseCount = widget.plan.exercises.length;
+
+    if (exerciseCount == 0) return;
+
+    final perExerciseDuration = (widget.plan.durationMinutes / exerciseCount).ceil();
+    final perExerciseCalories = (widget.plan.caloriesBurned / exerciseCount).ceil();
+
+    for (final exercise in widget.plan.exercises) {
+      final log = WorkoutLog(
+        id: const Uuid().v4(),
+        exerciseName: exercise.name,
+        timestamp: now,
+        durationMinutes: perExerciseDuration,
+        caloriesBurned: perExerciseCalories,
+        sets: exercise.sets,
+        reps: exercise.reps,
+        weight: null,
+      );
+
+      await box.add(log);
+    }
+  }
+
+  Future<void> _finishWorkout() async {
     if (_completedCount < widget.plan.exercises.length) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(content: Text('You haven\'t completed all exercises yet!')),
       );
       return;
+    }
+
+    if (!_logsSaved) {
+      await _logCompletedExercises();
+      _logsSaved = true;
     }
 
     showDialog(
@@ -49,8 +84,9 @@ class _ActiveWorkoutScreenState extends State<ActiveWorkoutScreen> {
             Container(
               padding: const EdgeInsets.all(24),
               decoration: BoxDecoration(
-                color: Colors.white,
+                color: AppTheme.colors(context).surface,
                 borderRadius: BorderRadius.circular(24),
+                border: Border.all(color: AppTheme.colors(context).surfaceVariant),
               ),
               child: Column(
                 mainAxisSize: MainAxisSize.min,
@@ -59,21 +95,25 @@ class _ActiveWorkoutScreenState extends State<ActiveWorkoutScreen> {
                     child: Container(
                       padding: const EdgeInsets.all(20),
                       decoration: BoxDecoration(
-                        color: Colors.green.withValues(alpha: 0.1),
+                        color: AppTheme.colors(context).success.withValues(alpha: 0.1),
                         shape: BoxShape.circle,
                       ),
-                      child: const Icon(Icons.emoji_events_rounded, color: Colors.green, size: 64),
+                      child: Icon(
+                        Icons.emoji_events_rounded,
+                        color: AppTheme.colors(context).success,
+                        size: 64,
+                      ),
                     ),
                   ),
                   const SizedBox(height: 24),
                   FadeInUp(
                     delay: const Duration(milliseconds: 200),
-                    child: const Text(
+                    child: Text(
                       'Workout Complete!',
                       style: TextStyle(
                         fontSize: 24,
                         fontWeight: FontWeight.bold,
-                        color: Colors.black87,
+                        color: AppTheme.colors(context).textPrimary,
                       ),
                     ),
                   ),
@@ -83,7 +123,10 @@ class _ActiveWorkoutScreenState extends State<ActiveWorkoutScreen> {
                     child: Text(
                       'Great job! You\'ve completed all exercises.\n${widget.plan.caloriesBurned} kcal burned.',
                       textAlign: TextAlign.center,
-                      style: TextStyle(color: Colors.grey[600], fontSize: 16),
+                      style: TextStyle(
+                        color: AppTheme.colors(context).textSecondary,
+                        fontSize: 16,
+                      ),
                     ),
                   ),
                   const SizedBox(height: 32),
@@ -97,8 +140,8 @@ class _ActiveWorkoutScreenState extends State<ActiveWorkoutScreen> {
                           Navigator.pop(context); // Close screen
                         },
                         style: ElevatedButton.styleFrom(
-                          backgroundColor: const Color(0xFF00A86B),
-                          foregroundColor: Colors.white,
+                          backgroundColor: AppTheme.colors(context).primary,
+                          foregroundColor: AppTheme.colors(context).surface,
                           padding: const EdgeInsets.symmetric(vertical: 16),
                           shape: RoundedRectangleBorder(
                             borderRadius: BorderRadius.circular(16),
@@ -121,7 +164,7 @@ class _ActiveWorkoutScreenState extends State<ActiveWorkoutScreen> {
               left: 20,
               child: ElasticIn(
                 delay: const Duration(milliseconds: 100),
-                child: const Icon(Icons.star, color: Colors.amber, size: 40),
+                child: Icon(Icons.star, color: AppTheme.colors(context).warning, size: 40),
               ),
             ),
             Positioned(
@@ -129,7 +172,7 @@ class _ActiveWorkoutScreenState extends State<ActiveWorkoutScreen> {
               right: 40,
               child: ElasticIn(
                 delay: const Duration(milliseconds: 300),
-                child: const Icon(Icons.celebration, color: Colors.blue, size: 40),
+                child: Icon(Icons.celebration, color: AppTheme.colors(context).primary, size: 40),
               ),
             ),
             Positioned(
@@ -137,7 +180,7 @@ class _ActiveWorkoutScreenState extends State<ActiveWorkoutScreen> {
               left: 40,
               child: ElasticIn(
                 delay: const Duration(milliseconds: 500),
-                child: const Icon(Icons.favorite, color: Colors.red, size: 30),
+                child: Icon(Icons.favorite, color: AppTheme.colors(context).error, size: 30),
               ),
             ),
           ],
@@ -149,7 +192,6 @@ class _ActiveWorkoutScreenState extends State<ActiveWorkoutScreen> {
   @override
   Widget build(BuildContext context) {
     final palette = AppTheme.colors(context);
-    final isDark = Theme.of(context).brightness == Brightness.dark;
 
     return Scaffold(
       backgroundColor: palette.background,
@@ -162,7 +204,7 @@ class _ActiveWorkoutScreenState extends State<ActiveWorkoutScreen> {
         ),
         title: Text(
           'Back to Workouts',
-          style: TextStyle(color: const Color(0xFF2962FF), fontSize: 14),
+          style: TextStyle(color: palette.primary, fontSize: 14),
         ),
         titleSpacing: 0,
       ),
@@ -186,7 +228,7 @@ class _ActiveWorkoutScreenState extends State<ActiveWorkoutScreen> {
                 const SizedBox(width: 4),
                 Text('${widget.plan.durationMinutes} min', style: AppTheme.caption(context: context)),
                 const SizedBox(width: 16),
-                Icon(Icons.local_fire_department, size: 16, color: Colors.orange),
+                Icon(Icons.local_fire_department, size: 16, color: palette.warning),
                 const SizedBox(width: 4),
                 Text('${widget.plan.caloriesBurned} kcal', style: AppTheme.caption(context: context)),
               ],
@@ -208,15 +250,15 @@ class _ActiveWorkoutScreenState extends State<ActiveWorkoutScreen> {
                       Text('Progress', style: AppTheme.subHeader(context: context)),
                       Text(
                         '$_completedCount / ${widget.plan.exercises.length}',
-                        style: TextStyle(color: const Color(0xFF2962FF), fontWeight: FontWeight.bold),
+                        style: TextStyle(color: AppTheme.colors(context).primary, fontWeight: FontWeight.bold),
                       ),
                     ],
                   ),
                   const SizedBox(height: 12),
                   LinearProgressIndicator(
                     value: _progress,
-                    backgroundColor: Colors.grey.withValues(alpha: 0.1),
-                    color: const Color(0xFF2962FF),
+                    backgroundColor: AppTheme.colors(context).surfaceVariant,
+                    color: AppTheme.colors(context).primary,
                     minHeight: 8,
                     borderRadius: BorderRadius.circular(4),
                   ),
@@ -238,24 +280,24 @@ class _ActiveWorkoutScreenState extends State<ActiveWorkoutScreen> {
                               child: Container(
                                 padding: const EdgeInsets.all(20),
                                 decoration: BoxDecoration(
-                                  color: const Color(0xFFE8F5E9),
+                                  color: AppTheme.colors(context).success.withValues(alpha: 0.1),
                                   borderRadius: BorderRadius.circular(20),
-                                  border: Border.all(color: const Color(0xFF00A86B)),
+                                  border: Border.all(color: AppTheme.colors(context).success),
                                 ),
                                 child: Column(
                                   children: [
-                                    const Text(
+                                    Text(
                                       'Workout Complete! 🎉',
                                       style: TextStyle(
-                                        color: Color(0xFF00A86B),
+                                        color: AppTheme.colors(context).success,
                                         fontWeight: FontWeight.bold,
                                         fontSize: 18,
                                       ),
                                     ),
                                     const SizedBox(height: 8),
-                                    const Text(
+                                    Text(
                                       'Great job! You\'ve completed all exercises.',
-                                      style: TextStyle(color: Color(0xFF2E7D32)),
+                                      style: TextStyle(color: AppTheme.colors(context).textSecondary),
                                     ),
                                     const SizedBox(height: 16),
                                     SizedBox(
@@ -263,8 +305,8 @@ class _ActiveWorkoutScreenState extends State<ActiveWorkoutScreen> {
                                       child: ElevatedButton(
                                         onPressed: _finishWorkout,
                                         style: ElevatedButton.styleFrom(
-                                          backgroundColor: const Color(0xFF00A86B),
-                                          foregroundColor: Colors.white,
+                                          backgroundColor: AppTheme.colors(context).success,
+                                          foregroundColor: AppTheme.colors(context).surface,
                                           padding: const EdgeInsets.symmetric(vertical: 12),
                                           shape: RoundedRectangleBorder(
                                             borderRadius: BorderRadius.circular(12),
@@ -294,7 +336,7 @@ class _ActiveWorkoutScreenState extends State<ActiveWorkoutScreen> {
                         color: palette.surface,
                         borderRadius: BorderRadius.circular(20),
                         border: isCompleted
-                            ? Border.all(color: const Color(0xFF00A86B), width: 1.5)
+                            ? Border.all(color: palette.success, width: 1.5)
                             : Border.all(color: Colors.transparent),
                       ),
                       child: Row(
@@ -304,14 +346,14 @@ class _ActiveWorkoutScreenState extends State<ActiveWorkoutScreen> {
                             height: 24,
                             decoration: BoxDecoration(
                               shape: BoxShape.circle,
-                              color: isCompleted ? const Color(0xFF00A86B) : Colors.transparent,
+                              color: isCompleted ? palette.success : Colors.transparent,
                               border: Border.all(
-                                color: isCompleted ? const Color(0xFF00A86B) : Colors.grey.withValues(alpha: 0.3),
+                                color: isCompleted ? palette.success : palette.surfaceVariant,
                                 width: 2,
                               ),
                             ),
                             child: isCompleted
-                                ? const Icon(Icons.check, size: 16, color: Colors.white)
+                                ? Icon(Icons.check, size: 16, color: palette.surface)
                                 : null,
                           ),
                           const SizedBox(width: 16),
@@ -325,7 +367,7 @@ class _ActiveWorkoutScreenState extends State<ActiveWorkoutScreen> {
                                     fontSize: 16,
                                     fontWeight: FontWeight.w600,
                                     decoration: isCompleted ? TextDecoration.lineThrough : null,
-                                    color: isCompleted ? Colors.grey : palette.textPrimary,
+                                    color: isCompleted ? palette.textSecondary : palette.textPrimary,
                                   ),
                                 ),
                                 const SizedBox(height: 4),

@@ -216,12 +216,12 @@ class _AddExerciseSheetState extends State<AddExerciseSheet> {
                         decoration: BoxDecoration(
                           color: palette.surface,
                           borderRadius: BorderRadius.circular(12),
-                          border: Border.all(color: palette.border),
+                          border: Border.all(color: palette.surfaceVariant),
                         ),
                         child: ListView.separated(
                           shrinkWrap: true,
                           itemCount: _filteredExercises.length,
-                          separatorBuilder: (context, index) => Divider(height: 1, color: palette.border),
+                          separatorBuilder: (context, index) => Divider(height: 1, color: palette.surfaceVariant),
                           itemBuilder: (context, index) {
                             final exercise = _filteredExercises[index];
                             return ListTile(

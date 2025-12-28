@@ -63,17 +63,22 @@ class AuthGate extends StatelessWidget {
           );
         } else {
           // STATE 2: Unauthenticated - Check onboarding status
-          final settingsBox = Hive.box('settings');
-          final onboardingComplete = settingsBox.get(
-            'onboarding_complete',
-            defaultValue: false,
-          );
+          // Listen to settings box to switch to Login screen automatically
+          return ValueListenableBuilder(
+            valueListenable: Hive.box('settings').listenable(keys: ['onboarding_complete']),
+            builder: (context, Box box, _) {
+              final onboardingComplete = box.get(
+                'onboarding_complete',
+                defaultValue: false,
+              );
 
-          if (onboardingComplete) {
-            return const EnhancedLoginScreen();
-          } else {
-            return const OnboardingScreen();
-          }
+              if (onboardingComplete) {
+                return const EnhancedLoginScreen();
+              } else {
+                return const OnboardingScreen();
+              }
+            },
+          );
         }
       },
     );

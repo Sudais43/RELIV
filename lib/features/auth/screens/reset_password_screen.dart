@@ -78,7 +78,6 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
 
     return Scaffold(
       backgroundColor: palette.background,
@@ -122,11 +121,11 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
                 fillColor: palette.surface,
                 border: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(12),
-                  borderSide: BorderSide(color: palette.border),
+                  borderSide: BorderSide(color: palette.surfaceVariant),
                 ),
                 enabledBorder: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(12),
-                  borderSide: BorderSide(color: palette.border),
+                  borderSide: BorderSide(color: palette.surfaceVariant),
                 ),
                 focusedBorder: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(12),
@@ -162,11 +161,11 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
                 fillColor: palette.surface,
                 border: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(12),
-                  borderSide: BorderSide(color: palette.border),
+                  borderSide: BorderSide(color: palette.surfaceVariant),
                 ),
                 enabledBorder: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(12),
-                  borderSide: BorderSide(color: palette.border),
+                  borderSide: BorderSide(color: palette.surfaceVariant),
                 ),
                 focusedBorder: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(12),

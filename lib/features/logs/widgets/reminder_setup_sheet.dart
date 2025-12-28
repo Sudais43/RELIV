@@ -110,7 +110,7 @@ class _ReminderSetupSheetState extends State<ReminderSetupSheet> {
               width: 40,
               height: 4,
               decoration: BoxDecoration(
-                color: Colors.grey.withValues(alpha: 0.3),
+                color: palette.surfaceVariant,
                 borderRadius: BorderRadius.circular(2),
               ),
             ),
@@ -141,10 +141,10 @@ class _ReminderSetupSheetState extends State<ReminderSetupSheet> {
                 Container(
                   padding: const EdgeInsets.all(10),
                   decoration: BoxDecoration(
-                    color: Colors.orange.withValues(alpha: 0.1),
+                    color: palette.warning.withValues(alpha: 0.1),
                     shape: BoxShape.circle,
                   ),
-                  child: const Icon(Icons.notifications_active, color: Colors.orange),
+                  child: Icon(Icons.notifications_active, color: palette.warning),
                 ),
                 const SizedBox(width: 16),
                 Expanded(
@@ -210,7 +210,7 @@ class _ReminderSetupSheetState extends State<ReminderSetupSheet> {
                             padding: const EdgeInsets.all(12),
                             decoration: BoxDecoration(
                               border: Border.all(
-                                color: isSelected ? palette.primary : palette.border,
+                                color: isSelected ? palette.primary : palette.surfaceVariant,
                                 width: isSelected ? 2 : 1,
                               ),
                               borderRadius: BorderRadius.circular(16),
@@ -270,7 +270,7 @@ class _ReminderSetupSheetState extends State<ReminderSetupSheet> {
               onPressed: _saveReminders,
               style: ElevatedButton.styleFrom(
                 backgroundColor: palette.primary,
-                foregroundColor: Colors.white,
+                foregroundColor: palette.surface,
                 padding: const EdgeInsets.symmetric(vertical: 16),
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(16),

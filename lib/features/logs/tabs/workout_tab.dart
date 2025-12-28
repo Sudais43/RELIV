@@ -233,11 +233,11 @@ class _WorkoutTabState extends State<WorkoutTab> {
                   // Summary Cards
                   Row(
                     children: [
-                      Expanded(child: _buildSummaryCard(context, Icons.timer, 'Duration', '${totalDuration}m', Colors.blue)),
+                      Expanded(child: _buildSummaryCard(context, Icons.timer, 'Duration', '${totalDuration}m', palette.primary)),
                       const SizedBox(width: 12),
-                      Expanded(child: _buildSummaryCard(context, Icons.local_fire_department, 'Calories', '$totalCalories', Colors.orange)),
+                      Expanded(child: _buildSummaryCard(context, Icons.local_fire_department, 'Calories', '$totalCalories', palette.warning)),
                       const SizedBox(width: 12),
-                      Expanded(child: _buildSummaryCard(context, Icons.fitness_center, 'Exercises', '${logs.length}', Colors.green)),
+                      Expanded(child: _buildSummaryCard(context, Icons.fitness_center, 'Exercises', '${logs.length}', palette.success)),
                     ],
                   ),
                   const SizedBox(height: 24),
@@ -291,10 +291,10 @@ class _WorkoutTabState extends State<WorkoutTab> {
                       Container(
                         padding: const EdgeInsets.all(12),
                         decoration: BoxDecoration(
-                          color: Colors.blue.withValues(alpha: 0.1),
+                          color: palette.primary.withValues(alpha: 0.1),
                           borderRadius: BorderRadius.circular(12),
                         ),
-                        child: const Icon(Icons.fitness_center, color: Colors.blue),
+                        child: Icon(Icons.fitness_center, color: palette.primary),
                       ),
                       const SizedBox(width: 16),
                       Expanded(
