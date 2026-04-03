@@ -11,7 +11,6 @@
 //     required this.timestamp,
 //   });
 // }
-
 class ChatMessage {
   final String text;
   final bool isUser; // true if user sent it, false if AI sent it
