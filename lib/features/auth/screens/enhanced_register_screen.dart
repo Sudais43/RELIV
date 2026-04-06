@@ -10,7 +10,7 @@
 /// - Smooth animations
 
 import 'package:flutter/material.dart';
-import 'package:supabase_flutter/supabase_flutter.dart';
+// import 'package:supabase_flutter/supabase_flutter.dart';
 import '../../../core/theme/color_system.dart';
 import '../../../core/theme/app_theme.dart';
 import '../services/auth_service.dart';
@@ -171,7 +171,7 @@ class _EnhancedRegisterScreenState extends State<EnhancedRegisterScreen> {
       // Success! Show confirmation message
       _showSuccessDialog();
       
-    } on AuthException catch (e) {
+    } on Exception catch (e) {
       if (!mounted) return;
       
       final errorMessage = AuthErrorHandler.getErrorMessage(e);
@@ -198,7 +198,7 @@ class _EnhancedRegisterScreenState extends State<EnhancedRegisterScreen> {
     try {
       await _authService.signInWithGoogle();
       // Success! AuthGate will handle navigation
-    } on AuthException catch (e) {
+    } on Exception catch (e) {
       if (!mounted) return;
       _showErrorSnackbar(AuthErrorHandler.getErrorMessage(e));
     } catch (e) {

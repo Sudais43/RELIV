@@ -12,7 +12,20 @@
           "package_name": "com.example.reliv"
         }
       },
-      "oauth_client": [],
+      "oauth_client": [
+        {
+          "client_id": "684615191407-aak7iuqs65k4aqujn6u550ptb75lmfvs.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.example.reliv",
+            "certificate_hash": "90ae5885656b5d56ee1c40d4959fd696a53513aa"
+          }
+        },
+        {
+          "client_id": "684615191407-giu8h58fhvm11cqf8eu6ic8cimbhjlo4.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
       "api_key": [
         {
           "current_key": "AIzaSyCOGiDghrFwoWjQN0gNrLNWMyv2S8X9daI"
@@ -20,7 +33,19 @@
       ],
       "services": {
         "appinvite_service": {
-          "other_platform_oauth_client": []
+          "other_platform_oauth_client": [
+            {
+              "client_id": "684615191407-giu8h58fhvm11cqf8eu6ic8cimbhjlo4.apps.googleusercontent.com",
+              "client_type": 3
+            },
+            {
+              "client_id": "684615191407-cbo1rohngd6e5s35b2vunctk69j8empt.apps.googleusercontent.com",
+              "client_type": 2,
+              "ios_info": {
+                "bundle_id": "com.example.reliv"
+              }
+            }
+          ]
         }
       }
     }
