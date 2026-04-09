@@ -1,0 +1,46 @@
+import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:flutter/material.dart';
+import 'package:hive_flutter/hive_flutter.dart';
+import '../../nutrition/models/food_model.dart';
+
+class NutritionRepository {
+  final FirebaseFirestore _firestore = FirebaseFirestore.instance;
+  final Box<FoodLog> _foodBox = Hive.box<FoodLog>('food_logs');
+
+  List<FoodLog> getAllFoodLogs() {
+    return _foodBox.values.toList();
+  }
+
+  Future<void> saveFoodLogLocally(FoodLog log) async {
+    await _foodBox.put(log.id, log);
+  }
+
+  Future<void> syncFoodLog(FoodLog log, String userId) async {
+    try {
+      await _firestore
+          .collection('users')
+          .doc(userId)
+          .collection('food_logs')
+          .doc(log.id)
+          .set(log.toMap());
+
+      log.isSynced = true;
+      await log.save();
+    } catch (e) {
+      debugPrint("Nutrition sync failed: $e");
+    }
+  }
+
+  Future<void> deleteFoodLogFromSync(String logId, String userId) async {
+    try {
+      await _firestore
+          .collection('users')
+          .doc(userId)
+          .collection('food_logs')
+          .doc(logId)
+          .delete();
+    } catch (e) {
+      debugPrint("Failed to delete food log from firestore: $e");
+    }
+  }
+}

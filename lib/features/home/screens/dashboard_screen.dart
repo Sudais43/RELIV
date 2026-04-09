@@ -6,7 +6,7 @@ import '../../../core/theme/color_system.dart';
 import '../../../core/services/notification_service.dart';
 import '../../medication/models/medication_model.dart';
 import '../../nutrition/models/food_model.dart';
-import '../../activity/models/activity_model.dart';
+import '../../workout/models/workout_log_model.dart';
 import '../../profile/models/user_profile_model.dart';
 import '../../ocr/screens/camera_screen.dart';
 import '../../analytics/screens/analytics_screen.dart';
@@ -87,8 +87,8 @@ class _DashboardScreenState extends State<DashboardScreen> {
                     valueListenable: Hive.box<Medication>('medications').listenable(),
                     builder: (context, Box<Medication> medBox, _) {
                       return ValueListenableBuilder(
-                        valueListenable: Hive.box<ActivityLog>('activity_logs').listenable(),
-                        builder: (context, Box<ActivityLog> actBox, _) {
+                        valueListenable: Hive.box<WorkoutLog>('workout_logs').listenable(),
+                        builder: (context, Box<WorkoutLog> workoutBox, _) {
                           return ValueListenableBuilder(
                             valueListenable: Hive.box<FoodLog>('food_logs').listenable(),
                             builder: (context, Box<FoodLog> foodBox, _) {
@@ -139,8 +139,8 @@ class _DashboardScreenState extends State<DashboardScreen> {
     final medCount = medBox.length;
     
     // Exercise logs
-    final activityBox = Hive.box<ActivityLog>('activity_logs');
-    final exerciseCount = activityBox.values.where((log) => 
+    final workoutBox = Hive.box<WorkoutLog>('workout_logs');
+    final exerciseCount = workoutBox.values.where((log) => 
       log.timestamp.year == today.year && 
       log.timestamp.month == today.month && 
       log.timestamp.day == today.day
@@ -254,8 +254,8 @@ class _DashboardScreenState extends State<DashboardScreen> {
         
         // Exercise Progress
         ValueListenableBuilder(
-          valueListenable: Hive.box<ActivityLog>('activity_logs').listenable(),
-          builder: (context, Box<ActivityLog> box, _) {
+          valueListenable: Hive.box<WorkoutLog>('workout_logs').listenable(),
+          builder: (context, Box<WorkoutLog> box, _) {
             final today = DateTime.now();
             final todayLogs = box.values.where((log) => 
               log.timestamp.year == today.year && 

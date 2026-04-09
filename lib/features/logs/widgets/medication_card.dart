@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../medication/models/medication_model.dart';
 import '../../medication/screens/add_medication_screen.dart';
+import '../provider/meds_provider.dart';
 
 class MedicationCard extends StatelessWidget {
   final Medication medication;
@@ -71,7 +73,7 @@ class MedicationCard extends StatelessWidget {
                     ],
                   ),
                 ),
-                _buildStatusPill(context, 'Active', palette),
+                _buildStatusPill(context, medication.isSynced ? 'Synced' : 'Local', palette),
                 const SizedBox(width: 8),
                 PopupMenuButton<String>(
                   icon: Icon(Icons.more_vert, color: palette.textSecondary),
@@ -251,15 +253,17 @@ class MedicationCard extends StatelessWidget {
             child: Text('Cancel', style: TextStyle(color: palette.textSecondary)),
           ),
           TextButton(
-            onPressed: () {
-              medication.delete();
-              Navigator.pop(context);
-              ScaffoldMessenger.of(context).showSnackBar(
-                SnackBar(
-                  content: Text('${medication.name} deleted'),
-                  backgroundColor: palette.error,
-                ),
-              );
+            onPressed: () async {
+              await context.read<MedsProvider>().deleteMedication(medication);
+              if (context.mounted) {
+                Navigator.pop(context);
+                ScaffoldMessenger.of(context).showSnackBar(
+                  SnackBar(
+                    content: Text('${medication.name} deleted'),
+                    backgroundColor: palette.error,
+                  ),
+                );
+              }
             },
             child: const Text('Delete', style: TextStyle(color: Colors.red)),
           ),
@@ -356,16 +360,17 @@ class MedicationCard extends StatelessWidget {
   }
 
   Widget _buildStatusPill(BuildContext context, String status, dynamic palette) {
+    final bool isSynced = status == 'Synced';
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
       decoration: BoxDecoration(
-        color: Colors.green.withValues(alpha: 0.1),
+        color: (isSynced ? Colors.green : Colors.orange).withValues(alpha: 0.1),
         borderRadius: BorderRadius.circular(12),
       ),
       child: Text(
         status,
         style: AppTheme.overline(context: context).copyWith(
-          color: Colors.green,
+          color: isSynced ? Colors.green : Colors.orange,
           fontWeight: FontWeight.bold,
         ),
       ),

@@ -1,10 +1,9 @@
 import 'package:flutter/material.dart';
-import 'package:hive/hive.dart';
-import 'dart:convert';
-import 'package:flutter/services.dart';
-import 'package:uuid/uuid.dart';
+import 'package:provider/provider.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../workout/models/workout_log_model.dart';
+import '../provider/workout_provider.dart';
+import '../../../core/services/data_reference_service.dart';
 
 class AddExerciseSheet extends StatefulWidget {
   const AddExerciseSheet({super.key});
@@ -22,28 +21,14 @@ class _AddExerciseSheetState extends State<AddExerciseSheet> {
   final _repsController = TextEditingController();
   final _weightController = TextEditingController();
 
-  List<dynamic> _allExercises = [];
-  List<dynamic> _filteredExercises = [];
+  List<Map<String, dynamic>> _filteredExercises = [];
   bool _isSearching = false;
-  int _caloriesPerMinute = 0;
 
   @override
   void initState() {
     super.initState();
-    _loadExercisesData();
     _durationController.addListener(_updateCalories);
-  }
-
-  Future<void> _loadExercisesData() async {
-    try {
-      final String response = await rootBundle.loadString('lib/sample_data/exercises.json');
-      final data = json.decode(response);
-      setState(() {
-        _allExercises = data;
-      });
-    } catch (e) {
-      debugPrint('Error loading exercises.json: $e');
-    }
+    _weightController.addListener(_updateCalories);
   }
 
   void _filterExercises(String query) {
@@ -56,23 +41,14 @@ class _AddExerciseSheetState extends State<AddExerciseSheet> {
     }
     setState(() {
       _isSearching = true;
-      _filteredExercises = _allExercises.where((exercise) {
-        final name = exercise['name'].toString().toLowerCase();
-        return name.contains(query.toLowerCase());
-      }).toList();
+      _filteredExercises = DataReferenceService.searchActivities(query);
     });
   }
 
-  void _selectExercise(dynamic exercise) {
+  void _selectExercise(Map<String, dynamic> exercise) {
     _nameController.text = exercise['name'];
-    _caloriesPerMinute = exercise['calories_per_minute'] ?? 5;
     
-    // Reset other fields
-    _durationController.clear();
-    _caloriesController.clear();
-    _setsController.clear();
-    _repsController.clear();
-    _weightController.clear();
+    _updateCalories();
     
     setState(() {
       _isSearching = false;
@@ -82,9 +58,15 @@ class _AddExerciseSheetState extends State<AddExerciseSheet> {
   }
 
   void _updateCalories() {
-    if (_durationController.text.isNotEmpty && _caloriesPerMinute > 0) {
+    if (_durationController.text.isNotEmpty && _nameController.text.isNotEmpty) {
       final duration = int.tryParse(_durationController.text) ?? 0;
-      final calories = duration * _caloriesPerMinute;
+      final weight = double.tryParse(_weightController.text);
+      
+      final calories = DataReferenceService.calculateCaloriesBurned(
+        activityName: _nameController.text,
+        durationMinutes: duration,
+        weightKg: weight,
+      );
       _caloriesController.text = calories.toString();
     }
   }
@@ -103,7 +85,6 @@ class _AddExerciseSheetState extends State<AddExerciseSheet> {
   Future<void> _saveExercise() async {
     if (_formKey.currentState!.validate()) {
       final newLog = WorkoutLog(
-        id: const Uuid().v4(),
         exerciseName: _nameController.text,
         timestamp: DateTime.now(),
         durationMinutes: int.tryParse(_durationController.text) ?? 0,
@@ -113,14 +94,21 @@ class _AddExerciseSheetState extends State<AddExerciseSheet> {
         weight: double.tryParse(_weightController.text),
       );
 
-      final box = Hive.box<WorkoutLog>('workout_logs');
-      await box.add(newLog);
+      try {
+        await context.read<WorkoutProvider>().addWorkoutLog(newLog);
 
-      if (mounted) {
-        Navigator.pop(context);
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Exercise logged successfully!')),
-        );
+        if (mounted) {
+          Navigator.pop(context);
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(content: Text('Exercise logged successfully!')),
+          );
+        }
+      } catch (e) {
+        if (mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(content: Text('Error logging exercise: $e')),
+          );
+        }
       }
     }
   }
@@ -140,7 +128,6 @@ class _AddExerciseSheetState extends State<AddExerciseSheet> {
       ),
       child: Column(
         children: [
-          // Handle bar
           Center(
             child: Container(
               margin: const EdgeInsets.only(top: 12, bottom: 12),
@@ -161,7 +148,6 @@ class _AddExerciseSheetState extends State<AddExerciseSheet> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    // Title
                     Text(
                       'Log Exercise',
                       style: TextStyle(
@@ -180,7 +166,6 @@ class _AddExerciseSheetState extends State<AddExerciseSheet> {
                     ),
                     const SizedBox(height: 24),
 
-                    // Exercise Name Input with Search
                     TextFormField(
                       controller: _nameController,
                       onChanged: _filterExercises,
@@ -208,7 +193,6 @@ class _AddExerciseSheetState extends State<AddExerciseSheet> {
                           value == null || value.isEmpty ? 'Please enter an exercise name' : null,
                     ),
                     
-                    // Search Results List
                     if (_isSearching && _filteredExercises.isNotEmpty)
                       Container(
                         constraints: const BoxConstraints(maxHeight: 200),
@@ -227,7 +211,7 @@ class _AddExerciseSheetState extends State<AddExerciseSheet> {
                             return ListTile(
                               title: Text(exercise['name'], style: TextStyle(color: palette.textPrimary)),
                               subtitle: Text(
-                                '${exercise['category']} • ${exercise['muscle_group']}',
+                                'MET: ${exercise['met']}',
                                 style: TextStyle(color: palette.textSecondary, fontSize: 12),
                               ),
                               onTap: () => _selectExercise(exercise),
@@ -238,7 +222,6 @@ class _AddExerciseSheetState extends State<AddExerciseSheet> {
                     
                     const SizedBox(height: 16),
 
-                    // Duration and Calories Row
                     Row(
                       children: [
                         Expanded(
@@ -281,7 +264,6 @@ class _AddExerciseSheetState extends State<AddExerciseSheet> {
 
                     const SizedBox(height: 16),
 
-                    // Sets, Reps, Weight Row
                     Row(
                       children: [
                         Expanded(
@@ -336,7 +318,6 @@ class _AddExerciseSheetState extends State<AddExerciseSheet> {
 
                     const SizedBox(height: 32),
 
-                    // Save Button
                     SizedBox(
                       width: double.infinity,
                       child: ElevatedButton(

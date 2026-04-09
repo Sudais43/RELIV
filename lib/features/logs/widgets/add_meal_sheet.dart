@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
-import 'package:hive/hive.dart';
-import 'dart:convert';
-import 'package:flutter/services.dart';
+import 'package:provider/provider.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../nutrition/models/food_model.dart';
+import '../provider/nutrition_provider.dart';
+import '../../../core/services/data_reference_service.dart';
 
 class AddMealSheet extends StatefulWidget {
   const AddMealSheet({super.key});
@@ -20,29 +20,12 @@ class _AddMealSheetState extends State<AddMealSheet> {
   final _proteinController = TextEditingController();
   final _carbsController = TextEditingController();
   final _fatController = TextEditingController();
+  final _quantityController = TextEditingController(text: '1');
 
   final List<String> _mealTypes = ['Breakfast', 'Lunch', 'Dinner', 'Snack'];
-  List<dynamic> _allMeals = [];
-  List<dynamic> _filteredMeals = [];
+  List<Map<String, dynamic>> _filteredMeals = [];
   bool _isSearching = false;
-
-  @override
-  void initState() {
-    super.initState();
-    _loadMealsData();
-  }
-
-  Future<void> _loadMealsData() async {
-    try {
-      final String response = await rootBundle.loadString('lib/sample_data/meals.json');
-      final data = json.decode(response);
-      setState(() {
-        _allMeals = data;
-      });
-    } catch (e) {
-      debugPrint('Error loading meals.json: $e');
-    }
-  }
+  double _baseCalories = 0;
 
   void _filterMeals(String query) {
     if (query.isEmpty) {
@@ -54,25 +37,32 @@ class _AddMealSheetState extends State<AddMealSheet> {
     }
     setState(() {
       _isSearching = true;
-      _filteredMeals = _allMeals.where((meal) {
-        final name = meal['name'].toString().toLowerCase();
-        return name.contains(query.toLowerCase());
-      }).toList();
+      _filteredMeals = DataReferenceService.searchFoods(query);
     });
   }
 
-  void _selectMeal(dynamic meal) {
+  void _selectMeal(Map<String, dynamic> meal) {
     _nameController.text = meal['name'];
-    _caloriesController.text = meal['calories_kcal'].toString();
-    _proteinController.text = meal['protein_g'].toString();
-    _carbsController.text = meal['carbs_g'].toString();
-    _fatController.text = meal['fat_g'].toString();
+    _baseCalories = (meal['calories'] as num).toDouble();
+    _updateCalculatedCalories();
+    
+    // Reset macros as DataReferenceService only provides calories currently
+    _proteinController.clear();
+    _carbsController.clear();
+    _fatController.clear();
     
     setState(() {
       _isSearching = false;
       _filteredMeals = [];
     });
     FocusScope.of(context).unfocus(); // Hide keyboard
+  }
+
+  void _updateCalculatedCalories() {
+    final qty = double.tryParse(_quantityController.text) ?? 1.0;
+    if (_baseCalories > 0) {
+      _caloriesController.text = (_baseCalories * qty).round().toString();
+    }
   }
 
   @override
@@ -82,6 +72,7 @@ class _AddMealSheetState extends State<AddMealSheet> {
     _proteinController.dispose();
     _carbsController.dispose();
     _fatController.dispose();
+    _quantityController.dispose();
     super.dispose();
   }
 
@@ -95,19 +86,27 @@ class _AddMealSheetState extends State<AddMealSheet> {
         protein: int.tryParse(_proteinController.text),
         carbs: int.tryParse(_carbsController.text),
         fat: int.tryParse(_fatController.text),
+        quantity: double.tryParse(_quantityController.text) ?? 1.0,
       );
 
-      final box = Hive.box<FoodLog>('food_logs');
-      await box.add(newMeal);
+      try {
+        await context.read<NutritionProvider>().addFoodLog(newMeal);
 
-      if (mounted) {
-        Navigator.pop(context);
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text('Meal logged successfully!'),
-            backgroundColor: Colors.green,
-          ),
-        );
+        if (mounted) {
+          Navigator.pop(context);
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(
+              content: Text('Meal logged successfully!'),
+              backgroundColor: Colors.green,
+            ),
+          );
+        }
+      } catch (e) {
+        if (mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(content: Text('Error logging meal: $e')),
+          );
+        }
       }
     }
   }
@@ -127,235 +126,226 @@ class _AddMealSheetState extends State<AddMealSheet> {
         color: palette.surface,
         borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
       ),
-      child: Form(
-        key: _formKey,
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            // Handle
-            Center(
-              child: Container(
-                width: 40,
-                height: 4,
-                decoration: BoxDecoration(
-                  color: palette.textTertiary.withValues(alpha: 0.2),
-                  borderRadius: BorderRadius.circular(2),
+      child: SingleChildScrollView(
+        child: Form(
+          key: _formKey,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              // Handle
+              Center(
+                child: Container(
+                  width: 40,
+                  height: 4,
+                  decoration: BoxDecoration(
+                    color: palette.textTertiary.withValues(alpha: 0.2),
+                    borderRadius: BorderRadius.circular(2),
+                  ),
                 ),
               ),
-            ),
-            const SizedBox(height: 24),
+              const SizedBox(height: 24),
 
-            // Title
-            Text(
-              'Log a Meal',
-              style: TextStyle(
-                fontSize: 20,
-                fontWeight: FontWeight.bold,
-                color: palette.textPrimary,
-              ),
-            ),
-            const SizedBox(height: 4),
-            Text(
-              'Add your meal to track nutrition',
-              style: TextStyle(
-                fontSize: 14,
-                color: palette.textSecondary,
-              ),
-            ),
-            const SizedBox(height: 24),
-
-            // Meal Name Input with Search
-            TextFormField(
-              controller: _nameController,
-              onChanged: _filterMeals,
-              decoration: InputDecoration(
-                labelText: 'Meal Name',
-                hintText: 'e.g., Oatmeal & Banana',
-                prefixIcon: Icon(Icons.restaurant_menu, color: palette.textTertiary),
-                filled: true,
-                fillColor: palette.background,
-                border: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(12),
-                  borderSide: BorderSide.none,
+              // Title
+              Text(
+                'Log a Meal',
+                style: TextStyle(
+                  fontSize: 20,
+                  fontWeight: FontWeight.bold,
+                  color: palette.textPrimary,
                 ),
-                suffixIcon: _isSearching 
-                  ? IconButton(
-                      icon: const Icon(Icons.close),
-                      onPressed: () {
-                        _nameController.clear();
-                        _filterMeals('');
-                      },
-                    )
-                  : null,
               ),
-              validator: (value) =>
-                  value == null || value.isEmpty ? 'Please enter a meal name' : null,
-            ),
-            
-            // Search Results List
-            if (_isSearching && _filteredMeals.isNotEmpty)
+              const SizedBox(height: 4),
+              Text(
+                'Add your meal to track nutrition',
+                style: TextStyle(
+                  fontSize: 14,
+                  color: palette.textSecondary,
+                ),
+              ),
+              const SizedBox(height: 24),
+
+              // Meal Name Input with Search
+              TextFormField(
+                controller: _nameController,
+                onChanged: _filterMeals,
+                decoration: InputDecoration(
+                  labelText: 'Meal Name',
+                  hintText: 'e.g., Oatmeal & Banana',
+                  prefixIcon: Icon(Icons.restaurant_menu, color: palette.textTertiary),
+                  filled: true,
+                  fillColor: palette.background,
+                  border: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(12),
+                    borderSide: BorderSide.none,
+                  ),
+                  suffixIcon: _isSearching 
+                    ? IconButton(
+                        icon: const Icon(Icons.close),
+                        onPressed: () {
+                          _nameController.clear();
+                          _filterMeals('');
+                        },
+                      )
+                    : null,
+                ),
+                validator: (value) =>
+                    value == null || value.isEmpty ? 'Please enter a meal name' : null,
+              ),
+              
+              // Search Results List
+              if (_isSearching && _filteredMeals.isNotEmpty)
+                Container(
+                  constraints: const BoxConstraints(maxHeight: 200),
+                  margin: const EdgeInsets.only(top: 8),
+                  decoration: BoxDecoration(
+                    color: palette.surface,
+                    borderRadius: BorderRadius.circular(12),
+                    border: Border.all(color: palette.border),
+                  ),
+                  child: ListView.separated(
+                    shrinkWrap: true,
+                    itemCount: _filteredMeals.length,
+                    separatorBuilder: (context, index) => Divider(height: 1, color: palette.border),
+                    itemBuilder: (context, index) {
+                      final meal = _filteredMeals[index];
+                      return ListTile(
+                        title: Text(meal['name'], style: TextStyle(color: palette.textPrimary)),
+                        subtitle: Text(
+                          '${meal['calories']} kcal',
+                          style: TextStyle(color: palette.textSecondary, fontSize: 12),
+                        ),
+                        onTap: () => _selectMeal(meal),
+                      );
+                    },
+                  ),
+                ),
+              
+              const SizedBox(height: 16),
+
+              // Meal Type Dropdown
+              Text('Meal Type', style: AppTheme.caption(context: context)),
+              const SizedBox(height: 8),
               Container(
-                constraints: const BoxConstraints(maxHeight: 200),
-                margin: const EdgeInsets.only(top: 8),
+                padding: const EdgeInsets.symmetric(horizontal: 16),
                 decoration: BoxDecoration(
-                  color: palette.surface,
+                  border: Border.all(color: palette.textTertiary.withValues(alpha: 0.3)),
                   borderRadius: BorderRadius.circular(12),
-                  border: Border.all(color: palette.border),
                 ),
-                child: ListView.separated(
-                  shrinkWrap: true,
-                  itemCount: _filteredMeals.length,
-                  separatorBuilder: (context, index) => Divider(height: 1, color: palette.border),
-                  itemBuilder: (context, index) {
-                    final meal = _filteredMeals[index];
-                    return ListTile(
-                      title: Text(meal['name'], style: TextStyle(color: palette.textPrimary)),
-                      subtitle: Text(
-                        '${meal['calories_kcal']} kcal • ${meal['serving_size_grams']}g',
-                        style: TextStyle(color: palette.textSecondary, fontSize: 12),
-                      ),
-                      onTap: () => _selectMeal(meal),
-                    );
-                  },
-                ),
-              ),
-            
-            const SizedBox(height: 16),
-
-            // Meal Type Dropdown
-            Text('Meal Type', style: AppTheme.caption(context: context)),
-            const SizedBox(height: 8),
-            Container(
-              padding: const EdgeInsets.symmetric(horizontal: 16),
-              decoration: BoxDecoration(
-                border: Border.all(color: palette.textTertiary.withValues(alpha: 0.3)),
-                borderRadius: BorderRadius.circular(12),
-              ),
-              child: DropdownButtonHideUnderline(
-                child: DropdownButton<String>(
-                  value: _mealType,
-                  isExpanded: true,
-                  icon: Icon(Icons.keyboard_arrow_down, color: palette.textPrimary),
-                  dropdownColor: palette.surface,
-                  items: _mealTypes.map((String type) {
-                    return DropdownMenuItem<String>(
-                      value: type,
-                      child: Text(type, style: TextStyle(color: palette.textPrimary)),
-                    );
-                  }).toList(),
-                  onChanged: (String? newValue) {
-                    setState(() {
-                      _mealType = newValue!;
-                    });
-                  },
-                ),
-              ),
-            ),
-            const SizedBox(height: 16),
-
-            // Meal Name
-            Text('Meal Name', style: AppTheme.caption(context: context)),
-            const SizedBox(height: 8),
-            TextFormField(
-              controller: _nameController,
-              style: TextStyle(color: palette.textPrimary),
-              decoration: InputDecoration(
-                hintText: 'e.g., Greek Yogurt',
-                hintStyle: TextStyle(color: palette.textTertiary.withValues(alpha: 0.5)),
-                border: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(12),
-                  borderSide: BorderSide(color: palette.textTertiary.withValues(alpha: 0.3)),
-                ),
-                enabledBorder: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(12),
-                  borderSide: BorderSide(color: palette.textTertiary.withValues(alpha: 0.3)),
-                ),
-                focusedBorder: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(12),
-                  borderSide: BorderSide(color: palette.primary),
-                ),
-                contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-              ),
-              validator: (value) {
-                if (value == null || value.isEmpty) {
-                  return 'Please enter a meal name';
-                }
-                return null;
-              },
-            ),
-            const SizedBox(height: 16),
-
-            // Calories & Macros Row 1
-            Row(
-              children: [
-                Expanded(
-                  child: _buildNumberInput(context, 'Calories', _caloriesController, 'kcal'),
-                ),
-                const SizedBox(width: 16),
-                Expanded(
-                  child: _buildNumberInput(context, 'Protein (g)', _proteinController, 'g'),
-                ),
-              ],
-            ),
-            const SizedBox(height: 16),
-
-            // Macros Row 2
-            Row(
-              children: [
-                Expanded(
-                  child: _buildNumberInput(context, 'Carbs (g)', _carbsController, 'g'),
-                ),
-                const SizedBox(width: 16),
-                Expanded(
-                  child: _buildNumberInput(context, 'Fat (g)', _fatController, 'g'),
-                ),
-              ],
-            ),
-            const SizedBox(height: 32),
-
-            // Buttons
-            Row(
-              children: [
-                Expanded(
-                  child: OutlinedButton(
-                    onPressed: () => Navigator.pop(context),
-                    style: OutlinedButton.styleFrom(
-                      foregroundColor: palette.textPrimary,
-                      side: BorderSide(color: palette.textTertiary.withValues(alpha: 0.3)),
-                      padding: const EdgeInsets.symmetric(vertical: 16),
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(12),
-                      ),
-                    ),
-                    child: const Text('Cancel'),
+                child: DropdownButtonHideUnderline(
+                  child: DropdownButton<String>(
+                    value: _mealType,
+                    isExpanded: true,
+                    icon: Icon(Icons.keyboard_arrow_down, color: palette.textPrimary),
+                    dropdownColor: palette.surface,
+                    items: _mealTypes.map((String type) {
+                      return DropdownMenuItem<String>(
+                        value: type,
+                        child: Text(type, style: TextStyle(color: palette.textPrimary)),
+                      );
+                    }).toList(),
+                    onChanged: (String? newValue) {
+                      setState(() {
+                        _mealType = newValue!;
+                      });
+                    },
                   ),
                 ),
-                const SizedBox(width: 16),
-                Expanded(
-                  child: ElevatedButton(
-                    onPressed: _saveMeal,
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: palette.primary,
-                      foregroundColor: Colors.white,
-                      padding: const EdgeInsets.symmetric(vertical: 16),
-                      elevation: 0,
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(12),
-                      ),
+              ),
+              const SizedBox(height: 16),
+
+              // Quantity Input
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.end,
+                children: [
+                  Expanded(
+                    flex: 2,
+                    child: _buildNumberInput(
+                      context, 
+                      'Quantity (Servings)', 
+                      _quantityController, 
+                      'x',
+                      onChanged: (val) => setState(() => _updateCalculatedCalories()),
                     ),
-                    child: const Text('Add Meal', style: TextStyle(fontWeight: FontWeight.bold)),
                   ),
-                ),
-              ],
-            ),
-          ],
+                  const SizedBox(width: 16),
+                  Expanded(
+                    flex: 3,
+                    child: _buildNumberInput(context, 'Total Calories', _caloriesController, 'kcal'),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 16),
+
+              // Macros Row 1
+              Row(
+                children: [
+                  Expanded(
+                    child: _buildNumberInput(context, 'Protein (g)', _proteinController, 'g'),
+                  ),
+                  const SizedBox(width: 16),
+                  Expanded(
+                    child: _buildNumberInput(context, 'Carbs (g)', _carbsController, 'g'),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 16),
+
+              // Macros Row 2
+              Row(
+                children: [
+                  Expanded(
+                    child: _buildNumberInput(context, 'Fat (g)', _fatController, 'g'),
+                  ),
+                  const SizedBox(width: 16),
+                  const Spacer(),
+                ],
+              ),
+              const SizedBox(height: 32),
+
+              // Buttons
+              Row(
+                children: [
+                  Expanded(
+                    child: OutlinedButton(
+                      onPressed: () => Navigator.pop(context),
+                      style: OutlinedButton.styleFrom(
+                        foregroundColor: palette.textPrimary,
+                        side: BorderSide(color: palette.textTertiary.withValues(alpha: 0.3)),
+                        padding: const EdgeInsets.symmetric(vertical: 16),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(12),
+                        ),
+                      ),
+                      child: const Text('Cancel'),
+                    ),
+                  ),
+                  const SizedBox(width: 16),
+                  Expanded(
+                    child: ElevatedButton(
+                      onPressed: _saveMeal,
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: palette.primary,
+                        foregroundColor: Colors.white,
+                        padding: const EdgeInsets.symmetric(vertical: 16),
+                        elevation: 0,
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(12),
+                        ),
+                      ),
+                      child: const Text('Add Meal', style: TextStyle(fontWeight: FontWeight.bold)),
+                    ),
+                  ),
+                ],
+              ),
+            ],
+          ),
         ),
       ),
     );
   }
 
-  Widget _buildNumberInput(BuildContext context, String label, TextEditingController controller, String suffix) {
+  Widget _buildNumberInput(BuildContext context, String label, TextEditingController controller, String suffix, {Function(String)? onChanged}) {
     final palette = AppTheme.colors(context);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -364,11 +354,14 @@ class _AddMealSheetState extends State<AddMealSheet> {
         const SizedBox(height: 8),
         TextFormField(
           controller: controller,
-          keyboardType: TextInputType.number,
+          keyboardType: const TextInputType.numberWithOptions(decimal: true),
+          onChanged: onChanged,
           style: TextStyle(color: palette.textPrimary),
           decoration: InputDecoration(
             hintText: '0',
             hintStyle: TextStyle(color: palette.textTertiary.withValues(alpha: 0.5)),
+            suffixText: suffix,
+            suffixStyle: TextStyle(color: palette.textTertiary, fontSize: 12),
             border: OutlineInputBorder(
               borderRadius: BorderRadius.circular(12),
               borderSide: BorderSide(color: palette.textTertiary.withValues(alpha: 0.3)),

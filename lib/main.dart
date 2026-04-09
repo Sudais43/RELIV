@@ -5,7 +5,10 @@ import 'package:google_sign_in/google_sign_in.dart';
 import 'package:hive_flutter/hive_flutter.dart';
 import 'package:reliv/auth_gate.dart';
 import 'package:reliv/firebase_options.dart';
-import 'package:supabase_flutter/supabase_flutter.dart';
+import 'package:provider/provider.dart';
+import 'features/logs/provider/meds_provider.dart';
+import 'features/logs/provider/nutrition_provider.dart';
+import 'features/logs/provider/workout_provider.dart';
 import 'features/medication/models/medication_model.dart'; // Import the model
 import 'features/nutrition/models/food_model.dart';
 import 'features/activity/models/activity_model.dart';
@@ -19,48 +22,68 @@ import 'package:firebase_app_check/firebase_app_check.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  await Firebase.initializeApp(
-    options: DefaultFirebaseOptions.currentPlatform,
-  );
 
-  await FirebaseAppCheck.instance.activate(
-    androidProvider: AndroidProvider.debug,
-  );
+  try {
+    await Firebase.initializeApp(
+      options: DefaultFirebaseOptions.currentPlatform,
+    );
 
-  await GoogleSignIn.instance.initialize();
-  
-  // Initialize Notification Service
-  await NotificationService().init();
-  
-  await Hive.initFlutter();
+    FirebaseAppCheck.instance.activate(androidProvider: AndroidProvider.debug);
 
-  // 1. Register the Adapter (BEFORE opening the box)
-  Hive.registerAdapter(MedicationAdapter());
-  Hive.registerAdapter(FoodLogAdapter());
-  Hive.registerAdapter(ActivityLogAdapter());
-  Hive.registerAdapter(UserProfileAdapter());
-  Hive.registerAdapter(WorkoutPlanAdapter());
-  Hive.registerAdapter(ExerciseAdapter());
-  Hive.registerAdapter(MealPlanAdapter());
-  Hive.registerAdapter(WorkoutLogAdapter());
+    await GoogleSignIn.instance.initialize().catchError((e) {
+      debugPrint("GoogleSignIn init error: $e");
+    });
 
-  // 2. Open the boxes
-  await Hive.openBox<UserProfile>('user_profile');
-  await Hive.openBox('settings');
-  await Hive.openBox<Medication>('medications'); // Typed box
-  await Hive.openBox<FoodLog>('food_logs'); // Typed box for food logs
-  await Hive.openBox<ActivityLog>('activity_logs'); // Typed box for activity logs
-  await Hive.openBox<WorkoutPlan>('workout_plans'); // Typed box for workout plans
-  await Hive.openBox<MealPlan>('meal_plans'); // Typed box for meal plans
-  await Hive.openBox<WorkoutLog>('workout_logs'); // Typed box for workout logs
+    await NotificationService().init();
 
-  // Initialize Supabase (replace with your actual URL and anon key)
-  await Supabase.initialize(
-    url: 'https://urtssfqhrzpfezrfpwnr.supabase.co',
-    anonKey: 'sb_publishable_Kg6ZaoccWDW2BEealbciBQ_MfNNWyLR',
-  );
+    await Hive.initFlutter();
 
-  runApp(const MyApp());
+    Hive.registerAdapter(MedicationAdapter());
+    Hive.registerAdapter(FoodLogAdapter());
+    Hive.registerAdapter(ActivityLogAdapter());
+    Hive.registerAdapter(UserProfileAdapter());
+    Hive.registerAdapter(WorkoutPlanAdapter());
+    Hive.registerAdapter(ExerciseAdapter());
+    Hive.registerAdapter(MealPlanAdapter());
+    Hive.registerAdapter(WorkoutLogAdapter());
+
+    await Hive.openBox<UserProfile>('user_profile');
+    await Hive.openBox('settings');
+    await Hive.openBox<Medication>('medications');
+    await Hive.openBox<FoodLog>('food_logs');
+    await Hive.openBox<ActivityLog>('activity_logs');
+    await Hive.openBox<WorkoutPlan>('workout_plans');
+    await Hive.openBox<MealPlan>('meal_plans');
+    await Hive.openBox<WorkoutLog>('workout_logs');
+
+    runApp(
+      MultiProvider(
+        providers: [
+          ChangeNotifierProvider(create: (_) => MedsProvider()),
+          ChangeNotifierProvider(create: (_) => NutritionProvider()),
+          ChangeNotifierProvider(create: (_) => WorkoutProvider()),
+        ],
+        child: const MyApp(),
+      ),
+    );
+  } catch (e, stackTrace) {
+    debugPrint('Initialization error: $e');
+    runApp(
+      MaterialApp(
+        home: Scaffold(
+          body: SafeArea(
+            child: SingleChildScrollView(
+              padding: const EdgeInsets.all(24),
+              child: Text(
+                'App Initialization Failed:\n\n$e\n\n$stackTrace',
+                style: const TextStyle(color: Colors.red, fontSize: 14),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
 }
 
 class MyApp extends StatelessWidget {
@@ -73,7 +96,7 @@ class MyApp extends StatelessWidget {
       title: 'Reliv — AI Health Companion',
       theme: AppTheme.lightTheme,
       darkTheme: AppTheme.darkTheme,
-      themeMode: ThemeMode.system, // Respects device brightness setting
+      themeMode: ThemeMode.system,
       home: const AuthGate(),
     );
   }
