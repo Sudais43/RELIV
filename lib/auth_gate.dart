@@ -1,64 +1,104 @@
 import 'package:flutter/material.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:hive_flutter/hive_flutter.dart';
+import 'package:provider/provider.dart';
 import 'features/auth/screens/enhanced_login_screen.dart';
 import 'features/home/screens/main_scaffold.dart';
 import 'features/onboarding/screens/onboarding_screen.dart';
 import 'features/profile/screens/profile_setup_screen.dart';
 import 'features/profile/models/user_profile_model.dart';
+import 'features/profile/provider/profile_provider.dart';
 
-class AuthGate extends StatelessWidget {
+class AuthGate extends StatefulWidget {
   const AuthGate({super.key});
 
   @override
+  State<AuthGate> createState() => _AuthGateState();
+}
+
+class _AuthGateState extends State<AuthGate> {
+  bool _isSyncing = false;
+  String? _lastUserId;
+
+  @override
   Widget build(BuildContext context) {
-    // 1. Listen to the Firebase Auth State stream
     return StreamBuilder<User?>(
       stream: FirebaseAuth.instance.authStateChanges(),
-      initialData: FirebaseAuth.instance.currentUser,
       builder: (context, snapshot) {
-        // Use the stream's data, or fallback to the synchronous currentUser
-        final user = snapshot.data ?? FirebaseAuth.instance.currentUser;
+        final user = snapshot.data;
 
-        // STATE 1: Loading
-        if (user == null &&
-            snapshot.connectionState == ConnectionState.waiting) {
-          return const Scaffold(
-            body: Center(child: CircularProgressIndicator()),
-          );
+        // Reset sync state if user changes
+        if (user?.uid != _lastUserId) {
+          _lastUserId = user?.uid;
+          _isSyncing = false;
         }
 
         if (user != null) {
-          // STATE 3: Authenticated - Check if profile exists
-          // We use ValueListenableBuilder to listen to changes in the profile box
-          // This ensures that if the profile is added, we switch to MainScaffold immediately
-          return ValueListenableBuilder(
-            valueListenable: Hive.box<UserProfile>('user_profile').listenable(),
-            builder: (context, Box<UserProfile> box, _) {
-              if (box.isEmpty) {
-                // User has no profile - Force profile creation
+          return Consumer<ProfileProvider>(
+            builder: (context, profileProvider, _) {
+              final profile = profileProvider.profile;
+
+              if (profile == null) {
+                // If we haven't tried syncing yet, do it now
+                if (!_isSyncing) {
+                  _syncProfile(context);
+                  return const Scaffold(
+                    body: Center(
+                      child: Column(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          CircularProgressIndicator(),
+                          SizedBox(height: 16),
+                          Text('Checking for existing profile...'),
+                        ],
+                      ),
+                    ),
+                  );
+                }
+                
+                // If syncing finished and profile is still null, show setup
                 return const ProfileSetupScreen();
-              } else {
-                // User has profile - Go to Main Hub
-                return const MainScaffold();
               }
+
+              // Profile exists
+              return const MainScaffold();
             },
           );
-        } else {
-          // STATE 2: Unauthenticated - Check onboarding status
-          final settingsBox = Hive.box('settings');
-          final onboardingComplete = settingsBox.get(
-            'onboarding_complete',
-            defaultValue: false,
-          );
+        }
 
-          if (onboardingComplete) {
-            return const EnhancedLoginScreen();
-          } else {
-            return const OnboardingScreen();
-          }
+        // Unauthenticated State
+        final settingsBox = Hive.box('settings');
+        final onboardingComplete = settingsBox.get(
+          'onboarding_complete',
+          defaultValue: false,
+        );
+
+        if (onboardingComplete) {
+          return const EnhancedLoginScreen();
+        } else {
+          return const OnboardingScreen();
         }
       },
     );
   }
+
+  Future<void> _syncProfile(BuildContext context) async {
+    setState(() {
+      _isSyncing = true;
+    });
+    
+    try {
+      await context.read<ProfileProvider>().fetchAndSaveProfile();
+    } catch (e) {
+      debugPrint("AuthGate: Profile sync failed: $e");
+    } finally {
+      if (mounted) {
+        setState(() {
+          // We keep _isSyncing true so we don't re-trigger, 
+          // but the builder will now see the profile status correctly.
+        });
+      }
+    }
+  }
 }
+

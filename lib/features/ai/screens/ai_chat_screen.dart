@@ -1,3 +1,5 @@
+import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:animate_do/animate_do.dart';
@@ -234,6 +236,9 @@ class ChatService {
   late final GenerativeModel _model;
   late final ChatSession _chatSession;
 
+  final FirebaseFirestore _firestore = FirebaseFirestore.instance;
+  final FirebaseAuth _auth = FirebaseAuth.instance;
+
   // ⚠️ REPLACE WITH YOUR NEW KEY AFTER REVOKING THE OLD ONE
   static const String _apiKey = 'AIzaSyAncpo9IS2ZIcQuc1kCCC0jK6GVKLIMdZU';
 
@@ -243,18 +248,146 @@ class ChatService {
           'gemini-3.1-pro-preview', // Removed "models/" prefix as it's cleaner
       apiKey: _apiKey,
       systemInstruction: Content.system(
-        "You are a helpful AI medical assistant. "
-        "Answer health queries clearly and politely. "
-        "If a user mentions severe symptoms (chest pain, difficulty breathing, etc.), tell them to go to the ER immediately."
-        "If a user ask question not related to healthcare, tell them to ask question only about healthcare.",
+        "You are the Reliv AI medical assistant. "
+            "Answer health queries clearly and politely. "
+            "You will receive the user's background health data in the prompt. Use it to personalize your advice. "
+            "If a user mentions severe symptoms, tell them to go to the ER immediately."
+            "Do not answer non-healthcare related questions."
+            "if the user ask fo detail give the details answer, otherwise give the answer in short to the point only",
       ),
     );
     _chatSession = _model.startChat();
   }
 
+  Future<String> _getUserHealthContext() async {
+    final userId = _auth.currentUser?.uid;
+    if (userId == null) return "No longer logged in.";
+
+    StringBuffer contextBuilder = StringBuffer();
+
+    try {
+      final userDoc = await _firestore.collection('users').doc(userId).get();
+
+      if (userDoc.exists) {
+        final data = userDoc.data()!;
+        contextBuilder.writeln("--- USER DEMOGRAPHICS & BIOMETRICS ---");
+
+        // Explicitly ONLY pulling health-related metrics.
+        // Ignoring email, password, uid, and photoUrl.
+        if (data.containsKey('age')) {
+          contextBuilder.writeln("Age: ${data['age']}");
+        }
+        if (data.containsKey('gender')) {
+          contextBuilder.writeln("Gender: ${data['gender']}");
+        }
+        if (data.containsKey('height')) {
+          contextBuilder.writeln("Height: ${data['height']} cm");
+        }
+        if (data.containsKey('weight')) {
+          contextBuilder.writeln("Weight: ${data['weight']} kg");
+        }
+        if (data.containsKey('goal')) {
+          contextBuilder.writeln("Primary Goal: ${data['goal']}");
+        }
+        if (data.containsKey('medicalConditions')) {
+          contextBuilder.writeln(
+            "Known Conditions: ${data['medicalConditions']}",
+          );
+        }
+        contextBuilder.writeln(""); // Blank line for readability
+      }
+
+      final medsSnapshot = await _firestore
+          .collection('users')
+          .doc(userId)
+          .collection('medications')
+          .get();
+
+      if (medsSnapshot.docs.isNotEmpty) {
+        contextBuilder.writeln("USER'S CURRENT MEDICATIONS:");
+        for (var doc in medsSnapshot.docs) {
+          contextBuilder.writeln(
+            "- ${doc['name']} (${doc['dosage']}) at ${doc['time']}",
+          );
+        }
+      } else {
+        contextBuilder.writeln("USER HAS NO CURRENT MEDICATIONS.");
+      }
+      contextBuilder.writeln("");
+
+      // ════════════════════════════════════════════════════════════════════════
+      // 3. FETCH RECENT NUTRITION (Last 10 meals to save tokens)
+      // ════════════════════════════════════════════════════════════════════════
+      final foodSnapshot = await _firestore
+          .collection('users')
+          .doc(userId)
+          .collection(
+            'food_logs',
+          ) // Adjust to your actual Firestore collection name
+          .orderBy('timestamp', descending: true)
+          .limit(10) // Only get recent data so we don't overload the AI
+          .get();
+
+      contextBuilder.writeln("--- RECENT NUTRITION LOGS ---");
+      if (foodSnapshot.docs.isNotEmpty) {
+        for (var doc in foodSnapshot.docs) {
+          // Format the date if you have one, or just list the macros
+          contextBuilder.writeln(
+            "- ${doc['mealName']} (${doc['mealType']}): ${doc['calories']} kcal "
+            "(P: ${doc['protein']}g, C: ${doc['carbs']}g, F: ${doc['fat']}g)",
+          );
+        }
+      } else {
+        contextBuilder.writeln("No recent meals logged.");
+      }
+      contextBuilder.writeln("");
+
+      // ════════════════════════════════════════════════════════════════════════
+      // 4. FETCH RECENT WORKOUTS (Last 5 workouts)
+      // ════════════════════════════════════════════════════════════════════════
+      final workoutSnapshot = await _firestore
+          .collection('users')
+          .doc(userId)
+          .collection(
+            'workout_logs',
+          ) // Adjust to your actual Firestore collection name
+          .orderBy('timestamp', descending: true)
+          .limit(5)
+          .get();
+
+      contextBuilder.writeln("--- RECENT WORKOUT ACTIVITY ---");
+      if (workoutSnapshot.docs.isNotEmpty) {
+        for (var doc in workoutSnapshot.docs) {
+          contextBuilder.writeln(
+            "- ${doc['exerciseName']}: ${doc['durationMinutes']} mins, "
+            "burned ${doc['caloriesBurned']} kcal.",
+          );
+        }
+      } else {
+        contextBuilder.writeln("No recent workouts logged.");
+      }
+    } catch (e) {
+      debugPrint("❌ Error fetching user medications: $e");
+    }
+    return contextBuilder.toString();
+  }
+
   Future<String> sendMessage(String message) async {
     try {
-      final response = await _chatSession.sendMessage(Content.text(message));
+      final contextData = await _getUserHealthContext();
+
+      final augmentedPrompt =
+          '''
+      [BACKGROUND DATA - DO NOT READ THIS OUT LOUD]
+      $contextData
+      -----------------------------------------
+      [USER'S MESSAGE]
+      $message
+      ''';
+
+      final response = await _chatSession.sendMessage(
+        Content.text(augmentedPrompt),
+      );
       return response.text ??
           "I'm having trouble understanding. Please try again.";
     } catch (e) {

@@ -6,9 +6,9 @@
 /// 
 /// ⚠️ IMPORTANT: Remove this file before production deployment
 
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/foundation.dart';
 import 'package:hive_flutter/hive_flutter.dart';
-import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import '../../features/medication/models/medication_model.dart';
 import '../../features/nutrition/models/food_model.dart';
@@ -68,7 +68,7 @@ class SystemDiagnostics {
       final profileBox = Hive.box<UserProfile>('user_profile');
       debugPrint("👤 User Profile Box: ${profileBox.length} items");
       if (profileBox.isNotEmpty) {
-        final profile = profileBox.getAt(0);
+        final profile = profileBox.get('current_user');
         debugPrint("   Name: ${profile?.name ?? 'Not Set'}");
         debugPrint("   Age: ${profile?.age ?? 'Not Set'}");
         debugPrint("   Height: ${profile?.heightCm ?? 0} cm");
@@ -90,33 +90,28 @@ class SystemDiagnostics {
     }
 
     // ════════════════════════════════════════════════════════════════
-    // PART 2: SUPABASE AUTH STATUS
+    // PART 2: FIREBASE AUTH STATUS
     // ════════════════════════════════════════════════════════════════
-    debugPrint("🔐 SUPABASE AUTH STATUS:");
+    debugPrint("🔐 FIREBASE AUTH STATUS:");
     debugPrint("═" * 55);
 
     try {
-      final session = Supabase.instance.client.auth.currentSession;
-      final user = Supabase.instance.client.auth.currentUser;
+      final user = FirebaseAuth.instance.currentUser;
 
-      if (session == null || user == null) {
+      if (user == null) {
         debugPrint("❌ NOT AUTHENTICATED");
-        debugPrint("   No active session found");
+        debugPrint("   No active user found");
       } else {
         debugPrint("✅ AUTHENTICATED");
-        debugPrint("   User ID: ${user.id}");
+        debugPrint("   User ID: ${user.uid}");
         debugPrint("   Email: ${user.email ?? 'No email'}");
-        debugPrint("   Created: ${user.createdAt}");
-        debugPrint("   Last Sign In: ${user.lastSignInAt ?? 'Unknown'}");
-        
-        // Check email confirmation
-        final emailConfirmed = user.emailConfirmedAt != null;
-        debugPrint("   Email Confirmed: ${emailConfirmed ? '✅' : '❌'} ${user.emailConfirmedAt ?? ''}");
+        debugPrint("   Is Email Verified: ${user.emailVerified}");
+        debugPrint("   Metadata: ${user.metadata}");
       }
 
       debugPrint("");
     } catch (e) {
-      debugPrint("❌ ERROR checking Supabase auth: $e");
+      debugPrint("❌ ERROR checking Firebase auth: $e");
     }
 
     // ════════════════════════════════════════════════════════════════
@@ -233,9 +228,9 @@ class SystemDiagnostics {
       // Check 2: Can read from boxes
       final _ = Hive.box<Medication>('medications').length;
 
-      // Check 3: Supabase is initialized
-      final _ = Supabase.instance.client.auth.currentSession;
-      // Session can be null if not logged in, that's OK
+      // Check 3: Firebase is initialized
+      final _ = FirebaseAuth.instance.currentUser;
+      // User can be null if not logged in, that's OK
 
       return true;
     } catch (e) {

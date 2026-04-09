@@ -9,7 +9,8 @@ import 'package:provider/provider.dart';
 import 'features/logs/provider/meds_provider.dart';
 import 'features/logs/provider/nutrition_provider.dart';
 import 'features/logs/provider/workout_provider.dart';
-import 'features/medication/models/medication_model.dart'; // Import the model
+import 'features/profile/provider/profile_provider.dart';
+import 'features/medication/models/medication_model.dart';
 import 'features/nutrition/models/food_model.dart';
 import 'features/activity/models/activity_model.dart';
 import 'core/services/notification_service.dart';
@@ -62,6 +63,7 @@ void main() async {
           ChangeNotifierProvider(create: (_) => MedsProvider()),
           ChangeNotifierProvider(create: (_) => NutritionProvider()),
           ChangeNotifierProvider(create: (_) => WorkoutProvider()),
+          ChangeNotifierProvider(create: (_) => ProfileProvider()),
         ],
         child: const MyApp(),
       ),

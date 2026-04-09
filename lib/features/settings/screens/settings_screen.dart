@@ -1,11 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:hive_flutter/hive_flutter.dart';
 import 'package:animate_do/animate_do.dart';
+import 'package:provider/provider.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/widgets/glass_card.dart';
 import '../../auth/services/auth_service.dart';
 import '../../profile/screens/profile_setup_screen.dart';
 import '../../profile/models/user_profile_model.dart';
+import '../../profile/provider/profile_provider.dart';
 import '../../../auth_gate.dart';
 
 class SettingsScreen extends StatefulWidget {
@@ -126,9 +128,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
   @override
   Widget build(BuildContext context) {
     // Get user profile data
-    final profileBox = Hive.box<UserProfile>('user_profile');
+    final profileProvider = context.watch<ProfileProvider>();
+    final profile = profileProvider.profile;
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    final profile = profileBox.isNotEmpty ? profileBox.getAt(0) : null;
 
     final userName = profile?.name ?? "User";
     final userAge = profile?.age;
@@ -225,8 +227,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                           context,
                           MaterialPageRoute(
                             builder: (_) {
-                              final box = Hive.box<UserProfile>('user_profile');
-                              final profile = box.get('current_user');
+                              final profile = context.read<ProfileProvider>().profile;
                               return ProfileSetupScreen(existingProfile: profile);
                             },
                           ),

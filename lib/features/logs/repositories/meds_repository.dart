@@ -21,7 +21,7 @@ class MedsRepository {
       await _firestore
           .collection('users')
           .doc(userId)
-          .collection('medication_logs')
+          .collection('medications')
           .doc(med.id)
           .set(med.toMap());
 
@@ -37,7 +37,7 @@ class MedsRepository {
       await _firestore
           .collection('users')
           .doc(userId)
-          .collection('medication_logs')
+          .collection('medications')
           .doc(medId)
           .delete();
     } catch (e) {

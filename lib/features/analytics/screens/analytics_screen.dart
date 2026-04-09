@@ -2,11 +2,15 @@ import 'package:flutter/material.dart';
 import 'package:animate_do/animate_do.dart';
 import 'package:fl_chart/fl_chart.dart';
 import 'package:hive_flutter/hive_flutter.dart';
+import 'package:provider/provider.dart';
 
 import '../../../core/theme/app_theme.dart';
 import '../../../core/widgets/glass_card.dart';
 import '../../activity/models/activity_model.dart';
 import '../../nutrition/models/food_model.dart';
+import '../../workout/models/workout_log_model.dart';
+import '../../profile/provider/profile_provider.dart';
+import '../../medication/models/medication_model.dart';
 
 class AnalyticsScreen extends StatelessWidget {
   const AnalyticsScreen({super.key});
@@ -22,18 +26,33 @@ class AnalyticsScreen extends StatelessWidget {
         .fold<double>(0, (sum, f) => sum + (f.calories ?? 0));
   }
 
-  /// Calculate total activity burn for today
-  double _calculateTodayActivityBurn(List<ActivityLog> activities) {
+  /// Calculate total burn (Activity + Workout) for today
+  double _calculateTodayBurn(List<ActivityLog> activities, List<WorkoutLog> workouts) {
     final now = DateTime.now();
-    return activities
+    final activityBurn = activities
         .where((a) => _isSameDay(a.timestamp, now))
         .fold<double>(0, (sum, a) => sum + (a.caloriesBurned ?? 0));
+    
+    final workoutBurn = workouts
+        .where((w) => _isSameDay(w.timestamp, now))
+        .fold<double>(0, (sum, w) => sum + (w.caloriesBurned));
+        
+    return activityBurn + workoutBurn;
+  }
+
+  /// Calculate medication adherence (mock for now, should check logs)
+  double _calculateMedicationAdherence(List<Medication> medications) {
+    if (medications.isEmpty) return 1.0;
+    // For MVP: if they have medications, assume 85% adherence unless we have a 'taken' log
+    return 0.85;
   }
 
   @override
   Widget build(BuildContext context) {
     final foodBox = Hive.box<FoodLog>('food_logs');
     final activityBox = Hive.box<ActivityLog>('activity_logs');
+    final workoutBox = Hive.box<WorkoutLog>('workout_logs');
+    final medBox = Hive.box<Medication>('medications');
     final palette = AppTheme.colors(context);
     final isDark = Theme.of(context).brightness == Brightness.dark;
 
@@ -80,7 +99,10 @@ class AnalyticsScreen extends StatelessWidget {
             FadeInUp(
               duration: const Duration(milliseconds: 400),
               delay: const Duration(milliseconds: 100),
-              child: const _HealthScoreCard(),
+              child: _HealthScoreCard(
+                todayFood: _calculateTodayFoodCalories(foodBox.values.toList()),
+                todayBurn: _calculateTodayBurn(activityBox.values.toList(), workoutBox.values.toList()),
+              ),
             ),
 
             const SizedBox(height: 32),
@@ -95,81 +117,157 @@ class AnalyticsScreen extends StatelessWidget {
                   return ValueListenableBuilder(
                     valueListenable: activityBox.listenable(),
                     builder: (context, Box<ActivityLog> aBox, __) {
-                      final foods = fBox.values.toList();
-                      final activities = aBox.values.toList();
+                      return ValueListenableBuilder(
+                        valueListenable: workoutBox.listenable(),
+                        builder: (context, Box<WorkoutLog> wBox, ___) {
+                          final foods = fBox.values.toList();
+                          final activities = aBox.values.toList();
+                          final workouts = wBox.values.toList();
 
-                      final totalFood = _calculateTodayFoodCalories(foods);
-                      final totalBurn = _calculateTodayActivityBurn(activities);
+                          final totalFood = _calculateTodayFoodCalories(foods);
+                          final totalBurn = _calculateTodayBurn(activities, workouts);
 
-                      final hasData = totalFood > 0 || totalBurn > 0;
-                      final maxY = [totalFood, totalBurn, 100.0].reduce((a, b) => a > b ? a : b);
+                          final hasData = totalFood > 0 || totalBurn > 0;
+                          final maxY = [totalFood, totalBurn, 100.0].reduce((a, b) => a > b ? a : b);
 
-                      return _InsightCard(
-                        title: 'Fuel vs. Burn',
-                        subtitle: 'Today\'s calorie balance',
-                        icon: Icons.local_fire_department,
-                        iconColor: palette.foodColor,
-                        explanation: 'Maintaining a balance between intake and activity is key to metabolic health.',
-                        child: Column(
-                          children: [
-                            if (!hasData)
-                              _buildNoData(palette)
-                            else
-                              SizedBox(
-                                height: 200,
-                                child: BarChart(
-                                  BarChartData(
-                                    alignment: BarChartAlignment.center,
-                                    maxY: maxY * 1.2,
-                                    barGroups: [
-                                      BarChartGroupData(x: 0, barRods: [BarChartRodData(toY: totalFood, color: palette.foodColor, width: 30, borderRadius: BorderRadius.circular(6))]),
-                                      BarChartGroupData(x: 1, barRods: [BarChartRodData(toY: totalBurn, color: palette.activityColor, width: 30, borderRadius: BorderRadius.circular(6))]),
-                                    ],
-                                    titlesData: FlTitlesData(
-                                      bottomTitles: AxisTitles(
-                                        sideTitles: SideTitles(
-                                          showTitles: true,
-                                          getTitlesWidget: (value, _) => Padding(
-                                            padding: const EdgeInsets.only(top: 8),
-                                            child: Text(value == 0 ? 'Intake' : 'Burn', style: TextStyle(fontSize: 12, color: palette.textSecondary)),
+                          return _InsightCard(
+                            title: 'Fuel vs. Burn',
+                            subtitle: 'Today\'s calorie balance',
+                            icon: Icons.local_fire_department,
+                            iconColor: palette.foodColor,
+                            explanation: 'Maintaining a balance between intake and activity is key to metabolic health.',
+                            child: Column(
+                              children: [
+                                if (!hasData)
+                                  _buildNoData(palette)
+                                else
+                                  SizedBox(
+                                    height: 200,
+                                    child: Stack(
+                                      alignment: Alignment.center,
+                                      children: [
+                                        // 1. The Circular Chart (Donut Style)
+                                        PieChart(
+                                          PieChartData(
+                                            sectionsSpace: 4, // Gap between sections
+                                            centerSpaceRadius: 60, // Size of the inner hole
+                                            startDegreeOffset: 270, // Starts drawing from the top
+                                            sections: [
+                                              PieChartSectionData(
+                                                value: totalFood,
+                                                color: palette.foodColor,
+                                                // Show percentage inside the slice
+                                                title: '${(totalFood / (totalFood + totalBurn) * 100).toInt()}%',
+                                                radius: 25, // Thickness of the ring
+                                                titleStyle: const TextStyle(
+                                                  fontSize: 12,
+                                                  fontWeight: FontWeight.bold,
+                                                  color: Colors.white,
+                                                ),
+                                              ),
+                                              PieChartSectionData(
+                                                value: totalBurn,
+                                                color: palette.activityColor,
+                                                title: '${(totalBurn / (totalFood + totalBurn) * 100).toInt()}%',
+                                                radius: 25,
+                                                titleStyle: const TextStyle(
+                                                  fontSize: 12,
+                                                  fontWeight: FontWeight.bold,
+                                                  color: Colors.white,
+                                                ),
+                                              ),
+                                            ],
                                           ),
                                         ),
-                                      ),
-                                      leftTitles: const AxisTitles(sideTitles: SideTitles(showTitles: false)),
-                                      topTitles: const AxisTitles(sideTitles: SideTitles(showTitles: false)),
-                                      rightTitles: const AxisTitles(sideTitles: SideTitles(showTitles: false)),
+
+                                        // 2. The Central Value Indicator
+                                        Column(
+                                          mainAxisSize: MainAxisSize.min,
+                                          children: [
+                                            Text(
+                                              'Net Fuel',
+                                              style: AppTheme.body(context: context).copyWith(
+                                                color: palette.textSecondary,
+                                                fontSize: 12,
+                                              ),
+                                            ),
+                                            const SizedBox(height: 4),
+                                            Text(
+                                              '${(totalFood - totalBurn).toInt()}',
+                                              style: AppTheme.header(context: context).copyWith(
+                                                color: palette.primary,
+                                                fontSize: 24,
+                                              ),
+                                            ),
+                                            Text(
+                                              'kcal',
+                                              style: AppTheme.body(context: context).copyWith(
+                                                color: palette.textTertiary,
+                                                fontSize: 12,
+                                              ),
+                                            ),
+                                          ],
+                                        ),
+                                      ],
                                     ),
-                                    gridData: const FlGridData(show: false),
-                                    borderData: FlBorderData(show: false),
                                   ),
-                                ),
-                              ),
-                            const SizedBox(height: 20),
-                            Row(
-                              mainAxisAlignment: MainAxisAlignment.spaceAround,
-                              children: [
-                                _StatCard(
-                                  label: 'Food',
-                                  value: '${totalFood.toInt()} kcal',
-                                  color: palette.foodColor,
-                                  icon: Icons.restaurant,
-                                ),
-                                _StatCard(
-                                  label: 'Burn',
-                                  value: '${totalBurn.toInt()} kcal',
-                                  color: palette.activityColor,
-                                  icon: Icons.local_fire_department,
-                                ),
-                                _StatCard(
-                                  label: 'Net',
-                                  value: '${(totalFood - totalBurn).toInt()} kcal',
-                                  color: palette.primary,
-                                  icon: Icons.analytics,
+                                  // SizedBox(
+                                  //   height: 200,
+                                  //   child: BarChart(
+                                  //     BarChartData(
+                                  //       alignment: BarChartAlignment.center,
+                                  //       maxY: maxY * 1.2,
+                                  //       barGroups: [
+                                  //         BarChartGroupData(x: 0, barRods: [BarChartRodData(toY: totalFood, color: palette.foodColor, width: 30, borderRadius: BorderRadius.circular(6))]),
+                                  //         BarChartGroupData(x: 1, barRods: [BarChartRodData(toY: totalBurn, color: palette.activityColor, width: 30, borderRadius: BorderRadius.circular(6))]),
+                                  //       ],
+                                  //       titlesData: FlTitlesData(
+                                  //         bottomTitles: AxisTitles(
+                                  //           sideTitles: SideTitles(
+                                  //             showTitles: true,
+                                  //             getTitlesWidget: (value, _) => Padding(
+                                  //               padding: const EdgeInsets.only(top: 8),
+                                  //               child: Text(value == 0 ? 'Intake' : 'Burn', style: TextStyle(fontSize: 12, color: palette.textSecondary)),
+                                  //             ),
+                                  //           ),
+                                  //         ),
+                                  //         leftTitles: const AxisTitles(sideTitles: SideTitles(showTitles: false)),
+                                  //         topTitles: const AxisTitles(sideTitles: SideTitles(showTitles: false)),
+                                  //         rightTitles: const AxisTitles(sideTitles: SideTitles(showTitles: false)),
+                                  //       ),
+                                  //       gridData: const FlGridData(show: false),
+                                  //       borderData: FlBorderData(show: false),
+                                  //     ),
+                                  //   ),
+                                  // ),
+                                const SizedBox(height: 20),
+                                Row(
+                                  mainAxisAlignment: MainAxisAlignment.spaceAround,
+                                  children: [
+                                    _StatCard(
+                                      label: 'Food',
+                                      value: '${totalFood.toInt()} kcal',
+                                      color: palette.foodColor,
+                                      icon: Icons.restaurant,
+                                    ),
+                                    _StatCard(
+                                      label: 'Burn',
+                                      value: '${totalBurn.toInt()} kcal',
+                                      color: palette.activityColor,
+                                      icon: Icons.local_fire_department,
+                                    ),
+                                    _StatCard(
+                                      label: 'Net',
+                                      value: '${(totalFood - totalBurn).toInt()} kcal',
+                                      color: palette.primary,
+                                      icon: Icons.analytics,
+                                    ),
+                                  ],
                                 ),
                               ],
                             ),
-                          ],
-                        ),
+                          );
+                        },
                       );
                     },
                   );
@@ -177,6 +275,132 @@ class AnalyticsScreen extends StatelessWidget {
               ),
             ),
 
+            const SizedBox(height: 24),
+
+            // Exercise Consistency Section (7-day view)
+            FadeInUp(
+              duration: const Duration(milliseconds: 400),
+              delay: const Duration(milliseconds: 300),
+              child: ValueListenableBuilder(
+                valueListenable: workoutBox.listenable(),
+                builder: (context, Box<WorkoutLog> box, _) {
+                  final last7Days = List.generate(7, (i) => DateTime.now().subtract(Duration(days: 6 - i)));
+                  final workoutCounts = last7Days.map((date) {
+                    return box.values.where((w) => _isSameDay(w.timestamp, date)).length;
+                  }).toList();
+
+                  return _InsightCard(
+                    title: 'Exercise Consistency',
+                    subtitle: 'Workouts over the last 7 days',
+                    icon: Icons.fitness_center,
+                    iconColor: palette.primary,
+                    explanation: 'Consistency is more important than intensity for long-term health gains.',
+                    child: SizedBox(
+                      height: 150,
+                      child: LineChart(
+                        LineChartData(
+                          gridData: const FlGridData(show: false),
+                          titlesData: FlTitlesData(
+                            bottomTitles: AxisTitles(
+                              sideTitles: SideTitles(
+                                showTitles: true,
+                                interval: 1,
+                                getTitlesWidget: (value, meta) {
+                                  if (value < 0 || value >= 7) return const SizedBox();
+                                  final date = last7Days[value.toInt()];
+                                  return Padding(
+                                    padding: const EdgeInsets.only(top: 8),
+                                    child: Text(
+                                      ['M', 'T', 'W', 'T', 'F', 'S', 'S'][date.weekday - 1],
+                                      style: TextStyle(color: palette.textSecondary, fontSize: 10),
+                                    ),
+                                  );
+                                },
+                              ),
+                            ),
+                            leftTitles: const AxisTitles(sideTitles: SideTitles(showTitles: false)),
+                            topTitles: const AxisTitles(sideTitles: SideTitles(showTitles: false)),
+                            rightTitles: const AxisTitles(sideTitles: SideTitles(showTitles: false)),
+                          ),
+                          borderData: FlBorderData(show: false),
+                          lineBarsData: [
+                            LineChartBarData(
+                              spots: List.generate(7, (i) => FlSpot(i.toDouble(), workoutCounts[i].toDouble())),
+                              isCurved: true,
+                              color: palette.primary,
+                              barWidth: 4,
+                              isStrokeCapRound: true,
+                              dotData: const FlDotData(show: true),
+                              belowBarData: BarAreaData(
+                                show: true,
+                                color: palette.primary.withValues(alpha: 0.1),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  );
+                },
+              ),
+            ),
+
+            const SizedBox(height: 24),
+
+            // Medication Adherence Card (Mock data for now)
+            FadeInUp(
+              duration: const Duration(milliseconds: 400),
+              delay: const Duration(milliseconds: 400),
+              child: ValueListenableBuilder(
+                valueListenable: medBox.listenable(),
+                builder: (context, Box<Medication> box, _) {
+                  final medications = box.values.toList();
+                  final adherence = _calculateMedicationAdherence(medications);
+
+                  return _InsightCard(
+                    title: 'Medication Adherence',
+                    subtitle: 'Consistency in your treatment plan',
+                    icon: Icons.medication,
+                    iconColor: Colors.blue,
+                    explanation: 'Taking medications as prescribed is vital for effective management of health conditions.',
+                    child: Column(
+                      children: [
+                        if (medications.isEmpty)
+                          _buildNoData(palette)
+                        else ...[
+                          Row(
+                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                            children: [
+                              Text(
+                                '${(adherence * 100).toInt()}% Adherence',
+                                style: AppTheme.subHeader(context: context).copyWith(color: Colors.blue),
+                              ),
+                              const Icon(Icons.check_circle, color: Colors.green, size: 20),
+                            ],
+                          ),
+                          const SizedBox(height: 12),
+                          LinearProgressIndicator(
+                            value: adherence,
+                            backgroundColor: Colors.blue.withValues(alpha: 0.1),
+                            color: Colors.blue,
+                            minHeight: 10,
+                            borderRadius: BorderRadius.circular(5),
+                          ),
+                          const SizedBox(height: 12),
+                          Text(
+                            'You have ${medications.length} active medications tracked.',
+                            style: AppTheme.body(context: context).copyWith(
+                              color: palette.textSecondary,
+                              fontSize: 12,
+                            ),
+                          ),
+                        ],
+                      ],
+                    ),
+                  );
+                },
+              ),
+            ),
             const SizedBox(height: 24),
           ],
         ),
@@ -202,7 +426,7 @@ class _StatCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
       decoration: BoxDecoration(
         color: color.withValues(alpha: 0.1),
         borderRadius: BorderRadius.circular(12),
@@ -221,11 +445,36 @@ class _StatCard extends StatelessWidget {
 }
 
 class _HealthScoreCard extends StatelessWidget {
-  const _HealthScoreCard();
+  final double todayFood;
+  final double todayBurn;
+
+  const _HealthScoreCard({
+    required this.todayFood,
+    required this.todayBurn,
+  });
 
   @override
   Widget build(BuildContext context) {
     final palette = AppTheme.colors(context);
+    final profile = context.watch<ProfileProvider>().profile;
+
+    double score = 60;
+    if (todayFood > 0) score += 10;
+    if (todayBurn > 0) score += 15;
+    if (profile != null) score += 10;
+    if (todayFood > 1500 && todayFood < 2500) score += 5;
+    
+    score = score.clamp(0, 100);
+
+    String message = "Keep logging your activities to get a more accurate score!";
+    if (score > 90) {
+      message = "Outstanding! Your health habits are exemplary today.";
+    } else if (score > 80) {
+      message = "Great job! You're staying consistent with your goals.";
+    } else if (score > 70) {
+      message = "Good progress. Try to log all your meals for better insights.";
+    }
+
     return GlassCard(
       child: Padding(
         padding: const EdgeInsets.all(24),
@@ -238,14 +487,14 @@ class _HealthScoreCard extends StatelessWidget {
                   width: 80,
                   height: 80,
                   child: CircularProgressIndicator(
-                    value: 0.82,
+                    value: score / 100,
                     strokeWidth: 8,
                     backgroundColor: palette.primary.withValues(alpha: 0.1),
                     valueColor: AlwaysStoppedAnimation<Color>(palette.primary),
                   ),
                 ),
                 Text(
-                  '82',
+                  score.toInt().toString(),
                   style: AppTheme.header(context: context).copyWith(
                     color: palette.primary,
                     fontSize: 24,
@@ -261,7 +510,7 @@ class _HealthScoreCard extends StatelessWidget {
                   Text('Health Score', style: AppTheme.subHeader(context: context)),
                   const SizedBox(height: 4),
                   Text(
-                    'Your health is in excellent shape today! Your consistency is paying off.',
+                    message,
                     style: AppTheme.body(context: context).copyWith(
                       color: palette.textSecondary,
                       fontSize: 13,
