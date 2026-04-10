@@ -7,7 +7,8 @@ import 'package:google_generative_ai/google_generative_ai.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/theme/color_system.dart';
 import 'package:hive_flutter/hive_flutter.dart';
-import '../models/chat_message.dart'; // Ensure this file exists
+import '../models/chat_message.dart';
+import '../widgets/date_divider.dart'; // Ensure this file exists
 
 class AIChatScreen extends StatefulWidget {
   const AIChatScreen({super.key});
@@ -37,6 +38,27 @@ class _AIChatScreenState extends State<AIChatScreen> {
   Future<void> _initHive() async {
     _chatBox = await Hive.openBox('chat_history');
     _loadMessages();
+  }
+
+  bool _isSameDay(DateTime date1, DateTime date2) {
+    return date1.year == date2.year &&
+        date1.month == date2.month &&
+        date1.day == date2.day;
+  }
+
+  String _formatDateLabel(DateTime date){
+    final now = DateTime.now();
+    final today = DateTime(now.year, now.month, now.day);
+    final yesterday = today.subtract(const Duration(days: 1));
+    final messageDate = DateTime(date.year, date.month, date.day);
+
+    if(messageDate == today){
+      return "Today";
+    }else if(messageDate == yesterday){
+      return "Yesterday";
+    }else{
+      return "${date.day}/${date.month}/${date.year}";
+    }
   }
 
   void _loadMessages() {
@@ -181,16 +203,37 @@ class _AIChatScreenState extends State<AIChatScreen> {
                       }
 
                       final message = _messages[index];
+                      bool showDateHeader = false;
 
-                      return FadeInUp(
-                        duration: const Duration(milliseconds: 400),
-                        from: 20,
-                        child: _ChatBubble(
-                          message: message.text,
-                          isUser: message.isUser,
-                          isDark: isDark,
-                          palette: palette,
-                        ),
+                      if(index == 0){
+                        showDateHeader = true;
+                      }else{
+                        final prevMessage = _messages[index - 1];
+                        if (!_isSameDay(message.timestamp, prevMessage.timestamp)) {
+                          showDateHeader = true; // The day changed! Show the header.
+                        }
+                      }
+
+                      return Column(
+                        children: [
+
+                          if (showDateHeader)
+                            DateDivider(
+                              dateText: _formatDateLabel(message.timestamp),
+                              palette: palette,
+                            ),
+
+                          FadeInUp(
+                            duration: const Duration(milliseconds: 400),
+                            from: 20,
+                            child: _ChatBubble(
+                              message: message.text,
+                              isUser: message.isUser,
+                              isDark: isDark,
+                              palette: palette,
+                            ),
+                          ),
+                        ],
                       );
                     },
                   ),
@@ -239,7 +282,6 @@ class ChatService {
   final FirebaseFirestore _firestore = FirebaseFirestore.instance;
   final FirebaseAuth _auth = FirebaseAuth.instance;
 
-  // ⚠️ REPLACE WITH YOUR NEW KEY AFTER REVOKING THE OLD ONE
   static const String _apiKey = 'AIzaSyAncpo9IS2ZIcQuc1kCCC0jK6GVKLIMdZU';
 
   ChatService() {
@@ -248,12 +290,13 @@ class ChatService {
           'gemini-3.1-pro-preview', // Removed "models/" prefix as it's cleaner
       apiKey: _apiKey,
       systemInstruction: Content.system(
-        "You are the Reliv AI medical assistant. "
-            "Answer health queries clearly and politely. "
-            "You will receive the user's background health data in the prompt. Use it to personalize your advice. "
-            "If a user mentions severe symptoms, tell them to go to the ER immediately."
-            "Do not answer non-healthcare related questions."
-            "if the user ask fo detail give the details answer, otherwise give the answer in short to the point only",
+        "You are the Reliv AI medical assistant."
+        "if someone ask for your model or ask who are you, tell them you are Reliv AI medical assistant."
+        "Answer health queries clearly and politely. "
+        "You will receive the user's background health data in the prompt. Use it to personalize your advice. "
+        "If a user mentions severe symptoms, tell them to go to the ER immediately."
+        "Do not answer non-healthcare related questions."
+        "if the user ask fo detail give the details answer, otherwise give the answer in short to the point only",
       ),
     );
     _chatSession = _model.startChat();
