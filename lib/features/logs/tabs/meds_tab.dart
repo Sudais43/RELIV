@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:hive_flutter/hive_flutter.dart';
+import 'package:provider/provider.dart';
+import 'package:reliv/features/logs/provider/meds_provider.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../medication/models/medication_model.dart';
 import '../widgets/medication_card.dart';
@@ -16,7 +17,6 @@ class MedsTab extends StatelessWidget {
 
     return Scaffold(
       backgroundColor: palette.background,
-      // Removed FAB as per screenshot design (Add button is in header)
       body: CustomScrollView(
         slivers: [
           // 1. Header Section
@@ -32,21 +32,19 @@ class MedsTab extends StatelessWidget {
                     children: [
                       Text(
                         'Prescriptions',
-                        style: AppTheme.header(context: context).copyWith(
-                          fontSize: 22,
-                          fontWeight: FontWeight.bold,
-                        ),
+                        style: AppTheme.header(
+                          context: context,
+                        ).copyWith(fontSize: 22, fontWeight: FontWeight.bold),
                       ),
                       const SizedBox(height: 4),
                       Text(
                         'Manage your medications',
-                        style: AppTheme.body(context: context).copyWith(
-                          color: palette.textSecondary,
-                        ),
+                        style: AppTheme.body(
+                          context: context,
+                        ).copyWith(color: palette.textSecondary),
                       ),
                     ],
                   ),
-                  // Add Button (Blue Circle)
                   InkWell(
                     onTap: () => _showAddOptions(context, palette),
                     borderRadius: BorderRadius.circular(30),
@@ -57,7 +55,11 @@ class MedsTab extends StatelessWidget {
                         color: palette.primary,
                         shape: BoxShape.circle,
                       ),
-                      child: const Icon(Icons.add, color: Colors.white, size: 28),
+                      child: const Icon(
+                        Icons.add,
+                        color: Colors.white,
+                        size: 28,
+                      ),
                     ),
                   ),
                 ],
@@ -66,72 +68,55 @@ class MedsTab extends StatelessWidget {
           ),
 
           // 2. Medication List
-          ValueListenableBuilder(
-            valueListenable: Hive.box<Medication>('medications').listenable(),
-            builder: (context, Box<Medication> box, _) {
-              // Mock Data for Demo if Empty
-              if (box.isEmpty) {
-                return SliverList(
-                  delegate: SliverChildListDelegate([
-                    Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 8),
-                      child: MedicationCard(
-                        medication: Medication(name: 'Amoxicillin', dosage: '500mg', time: '08:00'),
-                        prescriber: 'Dr. Emily Chen',
-                        startDate: '2025-12-20',
-                        refills: '1',
-                        instructions: 'Take with food every 8 hours',
-                      ),
+          Consumer<MedsProvider>(
+            builder: (context, provider, child) {
+              final medications = provider.medications;
+              
+              if (medications.isEmpty) {
+                return SliverFillRemaining(
+                  hasScrollBody: false,
+                  child: Center(
+                    child: Column(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        Icon(Icons.medication_outlined, size: 64, color: palette.textTertiary.withValues(alpha: 0.5)),
+                        const SizedBox(height: 16),
+                        Text(
+                          'No medications added yet',
+                          style: TextStyle(color: palette.textSecondary, fontSize: 16),
+                        ),
+                        const SizedBox(height: 24),
+                        // Still show the reminder card as a CTA
+                        Padding(
+                          padding: const EdgeInsets.symmetric(horizontal: 20),
+                          child: _buildReminderCard(context, palette),
+                        ),
+                      ],
                     ),
-                    Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 8),
-                      child: MedicationCard(
-                        medication: Medication(name: 'Lisinopril', dosage: '10mg', time: '09:00'),
-                        prescriber: 'Dr. Mark Smith',
-                        startDate: '2025-11-15',
-                        refills: '3',
-                        instructions: 'Take once daily in the morning',
-                      ),
-                    ),
-                    Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 8),
-                      child: MedicationCard(
-                        medication: Medication(name: 'Atorvastatin', dosage: '20mg', time: '20:00'),
-                        prescriber: 'Dr. Sarah Johnson',
-                        startDate: '2025-10-01',
-                        refills: '2',
-                        instructions: 'Take once daily at bedtime',
-                      ),
-                    ),
-                    // Reminder Card at the bottom
-                    Padding(
-                      padding: const EdgeInsets.all(20.0),
-                      child: _buildReminderCard(context, palette),
-                    ),
-                  ]),
+                  ),
                 );
               }
-
-              final medications = box.values.toList();
 
               return SliverList(
                 delegate: SliverChildBuilderDelegate(
                   (context, index) {
                     if (index == medications.length) {
-                      // 3. Bottom CTA - Reminder Card
                       return Padding(
                         padding: const EdgeInsets.all(20.0),
                         child: _buildReminderCard(context, palette),
                       );
                     }
-                    
+
                     final med = medications[index];
                     return Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 8),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 20,
+                        vertical: 8,
+                      ),
                       child: MedicationCard(medication: med),
                     );
                   },
-                  childCount: medications.length + 1, // +1 for the reminder card
+                  childCount: medications.length + 1,
                 ),
               );
             },
@@ -147,8 +132,8 @@ class MedsTab extends StatelessWidget {
       decoration: BoxDecoration(
         gradient: LinearGradient(
           colors: [
-            const Color(0xFF2962FF), // Strong Blue
-            const Color(0xFF448AFF), // Lighter Blue
+            const Color(0xFF2962FF),
+            const Color(0xFF448AFF),
           ],
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
@@ -297,14 +282,15 @@ class MedsTab extends StatelessWidget {
                 children: [
                   Text(
                     title,
-                    style: AppTheme.subHeader(context: context).copyWith(fontSize: 16),
+                    style: AppTheme.subHeader(
+                      context: context,
+                    ).copyWith(fontSize: 16),
                   ),
                   Text(
                     subtitle,
-                    style: AppTheme.body(context: context).copyWith(
-                      color: palette.textSecondary,
-                      fontSize: 13,
-                    ),
+                    style: AppTheme.body(
+                      context: context,
+                    ).copyWith(color: palette.textSecondary, fontSize: 13),
                   ),
                 ],
               ),

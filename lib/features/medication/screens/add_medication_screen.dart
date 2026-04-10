@@ -1,10 +1,11 @@
 import 'package:flutter/material.dart';
-import 'package:hive_flutter/hive_flutter.dart';
+import 'package:provider/provider.dart';
 import 'package:animate_do/animate_do.dart';
 
 import '../../../core/theme/app_theme.dart';
 import '../../../core/widgets/glass_card.dart';
 import '../../../core/services/notification_service.dart';
+import '../../logs/provider/meds_provider.dart';
 import '../models/medication_model.dart';
 
 class AddMedicationScreen extends StatefulWidget {
@@ -76,45 +77,48 @@ class _AddMedicationScreenState extends State<AddMedicationScreen> {
 			return;
 		}
 
-		final box = Hive.box<Medication>('medications');
+		final medsProvider = context.read<MedsProvider>();
 		
-		// Check if we're editing or adding new
-		if (widget.existingMedication != null) {
-			// For editing, delete the old entry and create a new one
-			// (because Medication fields are final)
-			final oldIndex = widget.existingMedication!.key;
-			await widget.existingMedication!.delete();
-			
-			final updatedMedication = Medication(
-				name: _nameController.text,
-				dosage: _dosageController.text.isEmpty ? '1 pill' : _dosageController.text,
-				time: _selectedTime.format(context),
-			);
-			
-			// Try to add at the same index if possible, otherwise just add
-			if (oldIndex is int) {
-				await box.put(oldIndex, updatedMedication);
-			} else {
-				await box.add(updatedMedication);
-			}
-			
-			// Schedule notification for updated medication
+		// Create/Update medication object
+		final medToSave = Medication(
+			id: widget.existingMedication?.id, // Keep same ID if editing
+			name: _nameController.text,
+			dosage: _dosageController.text.isEmpty ? '1 pill' : _dosageController.text,
+			time: _selectedTime.format(context),
+			isSynced: widget.existingMedication?.isSynced ?? false,
+		);
+
+		try {
+			// Use MedsProvider for both adding and updating
+			// addMedication in our provider uses _repository.saveMedicationLocally(med) which is put(med.id, med)
+			// This works for both new (new UUID) and existing (same ID)
+			await medsProvider.addMedication(medToSave);
+
+			// Schedule Notification
+			bool notificationScheduled = true;
 			try {
 				await NotificationService().scheduleNotification(
-					id: widget.existingMedication!.key as int? ?? 0,
+					id: medToSave.id.hashCode,
 					title: "Time for your meds!",
-					body: "Take ${updatedMedication.name} (${updatedMedication.dosage})",
+					body: "Take ${medToSave.name} (${medToSave.dosage})",
 					scheduledTime: _selectedTime,
 				);
 			} catch (e) {
+				notificationScheduled = false;
 				debugPrint('⚠️ Failed to schedule notification: $e');
 			}
-			
-			if (context.mounted) {
+
+			if (mounted) {
 				ScaffoldMessenger.of(context).showSnackBar(
 					SnackBar(
-						content: const Text("✅ Medication updated!"),
-						backgroundColor: AppTheme.colors(context).success,
+						content: Text(
+							widget.existingMedication != null 
+								? "✅ Medication updated!" 
+								: (notificationScheduled 
+									? "✅ Medication added & Reminder set!" 
+									: "✅ Medication added (Check alarm permissions)")
+						),
+						backgroundColor: Colors.green,
 						duration: const Duration(seconds: 2),
 						behavior: SnackBarBehavior.floating,
 						shape: RoundedRectangleBorder(
@@ -124,58 +128,11 @@ class _AddMedicationScreenState extends State<AddMedicationScreen> {
 				);
 				Navigator.pop(context);
 			}
-		} else {
-			// Add new medication
-			final newMed = Medication(
-				name: _nameController.text,
-				dosage: _dosageController.text.isEmpty ? '1 pill' : _dosageController.text,
-				time: _selectedTime.format(context),
-			);
-
-			final id = await box.add(newMed);
-
-			// Schedule Notification (with error handling)
-			bool notificationScheduled = true;
-			try {
-				await NotificationService().scheduleNotification(
-					id: id,
-					title: "Time for your meds!",
-					body: "Take ${newMed.name} (${newMed.dosage})",
-					scheduledTime: _selectedTime,
-				);
-			} catch (e) {
-				notificationScheduled = false;
-				debugPrint('⚠️ Failed to schedule notification: $e');
-			}
-
-			if (context.mounted) {
+		} catch (e) {
+			if (mounted) {
 				ScaffoldMessenger.of(context).showSnackBar(
-					SnackBar(
-						content: Text(
-							notificationScheduled
-								? "✅ Medication added & Reminder set!"
-								: "✅ Medication added (Enable exact alarms in Settings for reminders)",
-						),
-						backgroundColor: notificationScheduled ? AppTheme.colors(context).success : AppTheme.colors(context).warning,
-						duration: const Duration(seconds: 3),
-						behavior: SnackBarBehavior.floating,
-						action: notificationScheduled ? null : SnackBarAction(
-							label: 'Settings',
-							textColor: Colors.white,
-							onPressed: () {
-								// TODO: Open app settings
-							},
-						),
-					),
+					SnackBar(content: Text('Error saving medication: $e')),
 				);
-			}
-
-			// Wait a moment for user to see the message
-			await Future.delayed(const Duration(milliseconds: 500));
-
-			// Then close screen
-			if (context.mounted) {
-				Navigator.pop(context);
 			}
 		}
 	}
@@ -212,11 +169,7 @@ class _AddMedicationScreenState extends State<AddMedicationScreen> {
 				backgroundColor: Colors.transparent,
 				elevation: 0,
 			),
-			body: Container(
-				decoration: BoxDecoration(
-
-				),
-				child: SingleChildScrollView(
+			body: SingleChildScrollView(
 				padding: const EdgeInsets.all(24.0),
 				child: Column(
 					crossAxisAlignment: CrossAxisAlignment.start,
@@ -242,7 +195,7 @@ class _AddMedicationScreenState extends State<AddMedicationScreen> {
 										const SizedBox(height: 16),
 										Text(
 											widget.existingMedication != null ? 'Edit Medication' : 'Add Medication',
-											style: AppTheme.header().copyWith(
+											style: AppTheme.header(context: context).copyWith(
 												fontSize: 28,
 												color: palette.textPrimary,
 											),
@@ -252,7 +205,7 @@ class _AddMedicationScreenState extends State<AddMedicationScreen> {
 											widget.existingMedication != null 
 												? 'Update your medication details'
 												: 'Set a reminder to never miss a dose',
-											style: AppTheme.body().copyWith(
+											style: AppTheme.body(context: context).copyWith(
 												color: palette.textSecondary,
 												fontSize: 14,
 											),
@@ -277,7 +230,7 @@ class _AddMedicationScreenState extends State<AddMedicationScreen> {
 											// Medication Name Input
 											Text(
 												'Medication Name',
-												style: AppTheme.subHeader().copyWith(
+												style: AppTheme.subHeader(context: context).copyWith(
 													fontSize: 16,
 													color: palette.textPrimary,
 												),
@@ -311,7 +264,7 @@ class _AddMedicationScreenState extends State<AddMedicationScreen> {
 														vertical: 16,
 													),
 												),
-												style: AppTheme.body().copyWith(
+												style: AppTheme.body(context: context).copyWith(
 													fontSize: 16,
 													color: palette.textPrimary,
 												),
@@ -322,7 +275,7 @@ class _AddMedicationScreenState extends State<AddMedicationScreen> {
 											// Dosage Input
 											Text(
 												'Dosage',
-												style: AppTheme.subHeader().copyWith(
+												style: AppTheme.subHeader(context: context).copyWith(
 													fontSize: 16,
 													color: palette.textPrimary,
 												),
@@ -355,7 +308,7 @@ class _AddMedicationScreenState extends State<AddMedicationScreen> {
 														vertical: 16,
 													),
 												),
-												style: AppTheme.body().copyWith(
+												style: AppTheme.body(context: context).copyWith(
 													fontSize: 16,
 													color: palette.textPrimary,
 												),
@@ -366,7 +319,7 @@ class _AddMedicationScreenState extends State<AddMedicationScreen> {
 											// Time Picker Row
 											Text(
 												'Reminder Time',
-												style: AppTheme.subHeader().copyWith(
+												style: AppTheme.subHeader(context: context).copyWith(
 													fontSize: 16,
 													color: palette.textPrimary,
 												),
@@ -406,7 +359,7 @@ class _AddMedicationScreenState extends State<AddMedicationScreen> {
 																	children: [
 																		Text(
 																			'Daily Reminder',
-																			style: AppTheme.body().copyWith(
+																			style: AppTheme.body(context: context).copyWith(
 																				fontSize: 13,
 																				color: palette.textSecondary,
 																			),
@@ -414,7 +367,7 @@ class _AddMedicationScreenState extends State<AddMedicationScreen> {
 																		const SizedBox(height: 4),
 																		Text(
 																			_formatTimeOfDay(_selectedTime),
-																			style: AppTheme.subHeader().copyWith(
+																			style: AppTheme.subHeader(context: context).copyWith(
 																				fontSize: 20,
 																				color: palette.primary,
 																			),
@@ -477,7 +430,6 @@ class _AddMedicationScreenState extends State<AddMedicationScreen> {
 						const SizedBox(height: 24),
 					],
 				),
-			),
 			),
 		);
 	}

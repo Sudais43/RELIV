@@ -1,0 +1,47 @@
+import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:flutter/material.dart';
+import 'package:hive_flutter/hive_flutter.dart';
+import 'package:reliv/features/medication/models/medication_model.dart';
+
+class MedsRepository {
+  final FirebaseFirestore _firestore = FirebaseFirestore.instance;
+  final Box<Medication> _medBox = Hive.box<Medication>('medications');
+
+  List<Medication> getAllMeds() {
+    return _medBox.values.toList();
+  }
+
+  Future<void> saveMedicationLocally(Medication med) async {
+    // Use the medication's unique ID as the key in Hive
+    await _medBox.put(med.id, med);
+  }
+
+  Future<void> syncMedication(Medication med, String userId) async {
+    try {
+      await _firestore
+          .collection('users')
+          .doc(userId)
+          .collection('medication_logs')
+          .doc(med.id)
+          .set(med.toMap());
+
+      med.isSynced = true;
+      await med.save(); // HiveObject.save() updates the entry in the box
+    } catch (e) {
+      debugPrint("sync failed, will try later: $e");
+    }
+  }
+
+  Future<void> deleteMedicationFromSync(String medId, String userId) async {
+    try {
+      await _firestore
+          .collection('users')
+          .doc(userId)
+          .collection('medication_logs')
+          .doc(medId)
+          .delete();
+    } catch (e) {
+      debugPrint("failed to delete from firestore: $e");
+    }
+  }
+}

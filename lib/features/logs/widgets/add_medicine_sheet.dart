@@ -1,9 +1,10 @@
 import 'package:flutter/material.dart';
-import 'package:hive/hive.dart';
 import 'dart:convert';
 import 'package:flutter/services.dart';
+import 'package:provider/provider.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../medication/models/medication_model.dart';
+import '../provider/meds_provider.dart';
 
 class AddMedicineSheet extends StatefulWidget {
   const AddMedicineSheet({super.key});
@@ -111,14 +112,21 @@ class _AddMedicineSheetState extends State<AddMedicineSheet> {
         instructions: _instructionsController.text,
       );
 
-      final box = Hive.box<Medication>('medications');
-      await box.add(newMed);
+      try {
+        await context.read<MedsProvider>().addMedication(newMed);
 
-      if (mounted) {
-        Navigator.pop(context);
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Medicine added successfully!')),
-        );
+        if (mounted) {
+          Navigator.pop(context);
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(content: Text('Medicine added successfully!')),
+          );
+        }
+      } catch (e) {
+        if (mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(content: Text('Error adding medicine: $e')),
+          );
+        }
       }
     }
   }

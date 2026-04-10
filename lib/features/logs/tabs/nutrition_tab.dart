@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
-import 'package:hive_flutter/hive_flutter.dart';
 import 'package:intl/intl.dart';
-import 'package:uuid/uuid.dart';
+import 'package:provider/provider.dart';
+import 'package:reliv/features/logs/provider/nutrition_provider.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../nutrition/models/food_model.dart';
 import '../../nutrition/models/meal_plan_model.dart';
@@ -20,7 +20,6 @@ class NutritionTab extends StatefulWidget {
 
 class _NutritionTabState extends State<NutritionTab> {
   int _selectedIndex = 0; // 0 = Today, 1 = Meal Plans
-  bool _isLoading = true;
 
   final List<MealPlan> _defaultPlans = [
     MealPlan(
@@ -79,125 +78,12 @@ class _NutritionTabState extends State<NutritionTab> {
     ),
   ];
 
-  @override
-  void initState() {
-    super.initState();
-    _initBoxes();
-  }
-
-  Future<void> _initBoxes() async {
-    if (!Hive.isBoxOpen('meal_plans'))
-      await Hive.openBox<MealPlan>('meal_plans');
-    if (!Hive.isBoxOpen('food_logs')) await Hive.openBox<FoodLog>('food_logs');
-    if (mounted) {
-      setState(() {
-        _isLoading = false;
-      });
-    }
-  }
-
   void _showAddMealSheet() {
     showModalBottomSheet(
       context: context,
       isScrollControlled: true,
       backgroundColor: Colors.transparent,
       builder: (context) => const AddMealSheet(),
-    );
-  }
-
-  void _showAddMealPlanDialog() {
-    final titleController = TextEditingController();
-    final descController = TextEditingController();
-    final tagController = TextEditingController();
-    final caloriesController = TextEditingController();
-    final mealsCountController = TextEditingController();
-
-    showDialog(
-      context: context,
-      builder: (context) {
-        final palette = AppTheme.colors(context);
-        return AlertDialog(
-          backgroundColor: palette.surface,
-          title: Text(
-            'Create Meal Plan',
-            style: TextStyle(color: palette.textPrimary),
-          ),
-          content: SingleChildScrollView(
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                TextField(
-                  controller: titleController,
-                  decoration: InputDecoration(
-                    labelText: 'Plan Title',
-                    labelStyle: TextStyle(color: palette.textSecondary),
-                  ),
-                  style: TextStyle(color: palette.textPrimary),
-                ),
-                TextField(
-                  controller: descController,
-                  decoration: InputDecoration(
-                    labelText: 'Description',
-                    labelStyle: TextStyle(color: palette.textSecondary),
-                  ),
-                  style: TextStyle(color: palette.textPrimary),
-                ),
-                TextField(
-                  controller: tagController,
-                  decoration: InputDecoration(
-                    labelText: 'Tag (e.g., Weight Loss)',
-                    labelStyle: TextStyle(color: palette.textSecondary),
-                  ),
-                  style: TextStyle(color: palette.textPrimary),
-                ),
-                TextField(
-                  controller: caloriesController,
-                  decoration: InputDecoration(
-                    labelText: 'Calories (e.g., 1800-2000)',
-                    labelStyle: TextStyle(color: palette.textSecondary),
-                  ),
-                  style: TextStyle(color: palette.textPrimary),
-                ),
-                TextField(
-                  controller: mealsCountController,
-                  decoration: InputDecoration(
-                    labelText: 'Meals per day',
-                    labelStyle: TextStyle(color: palette.textSecondary),
-                  ),
-                  keyboardType: TextInputType.number,
-                  style: TextStyle(color: palette.textPrimary),
-                ),
-              ],
-            ),
-          ),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.pop(context),
-              child: const Text('Cancel'),
-            ),
-            ElevatedButton(
-              onPressed: () {
-                if (titleController.text.isNotEmpty) {
-                  final newPlan = MealPlan(
-                    id: const Uuid().v4(),
-                    title: titleController.text,
-                    description: descController.text,
-                    tag: tagController.text,
-                    calories: caloriesController.text,
-                    mealsCount: int.tryParse(mealsCountController.text) ?? 3,
-                    iconCode: Icons.restaurant_menu.codePoint,
-                    colorValue: AppTheme.colors(context).primary.value,
-                  );
-
-                  Hive.box<MealPlan>('meal_plans').add(newPlan);
-                  Navigator.pop(context);
-                }
-              },
-              child: const Text('Create'),
-            ),
-          ],
-        );
-      },
     );
   }
 
@@ -278,16 +164,7 @@ class _NutritionTabState extends State<NutritionTab> {
           ),
 
           // 2. Content
-          if (_isLoading)
-            const SliverToBoxAdapter(
-              child: Center(
-                child: Padding(
-                  padding: EdgeInsets.all(32.0),
-                  child: CircularProgressIndicator(),
-                ),
-              ),
-            )
-          else if (_selectedIndex == 0)
+          if (_selectedIndex == 0)
             _buildTodayView(context, palette)
           else
             _buildMealPlansView(context, palette),
@@ -326,12 +203,10 @@ class _NutritionTabState extends State<NutritionTab> {
 
   Widget _buildTodayView(BuildContext context, dynamic palette) {
     return SliverToBoxAdapter(
-      child: ValueListenableBuilder(
-        valueListenable: Hive.box<FoodLog>('food_logs').listenable(),
-        builder: (context, Box<FoodLog> box, _) {
-          // Filter for today
+      child: Consumer<NutritionProvider>(
+        builder: (context, provider, _) {
           final today = DateTime.now();
-          final meals = box.values
+          final meals = provider.foodLogs
               .where(
                 (log) =>
                     log.timestamp.year == today.year &&
@@ -340,7 +215,6 @@ class _NutritionTabState extends State<NutritionTab> {
               )
               .toList();
 
-          // Calculate totals
           int totalCalories = 0;
           int totalProtein = 0;
           int totalCarbs = 0;
@@ -359,23 +233,16 @@ class _NutritionTabState extends State<NutritionTab> {
                 padding: const EdgeInsets.symmetric(horizontal: 20),
                 child: Column(
                   children: [
-                    // Macro Summary Card
                     MacroSummaryCard(
                       consumedCalories: totalCalories,
-                      goalCalories: 2000, // TODO: Get from user settings
+                      goalCalories: 2000, 
                       protein: totalProtein,
                       carbs: totalCarbs,
                       fat: totalFat,
                     ),
-
                     const SizedBox(height: 16),
-
-                    // Water Intake Widget
                     const WaterIntakeWidget(),
-
                     const SizedBox(height: 24),
-
-                    // Today's Meals Header
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
@@ -407,7 +274,6 @@ class _NutritionTabState extends State<NutritionTab> {
                 ),
               ),
 
-              // Meals List
               if (meals.isEmpty)
                 Padding(
                   padding: const EdgeInsets.symmetric(horizontal: 20),
@@ -445,25 +311,17 @@ class _NutritionTabState extends State<NutritionTab> {
                     child: _buildMealCard(
                       context,
                       meal: meal,
-                      label: meal.mealType,
-                      time: DateFormat('h:mm a').format(meal.timestamp),
-                      name: meal.mealName,
-                      calories: meal.calories ?? 0,
-                      protein: meal.protein ?? 0,
-                      carbs: meal.carbs ?? 0,
-                      fat: meal.fat ?? 0,
                       palette: palette,
                     ),
                   ),
                 ),
 
-              // Daily Tip
               Padding(
                 padding: const EdgeInsets.all(20),
                 child: Container(
                   padding: const EdgeInsets.all(20),
                   decoration: BoxDecoration(
-                    color: palette.success, // Green
+                    color: palette.success, 
                     borderRadius: BorderRadius.circular(16),
                   ),
                   child: Row(
@@ -507,7 +365,7 @@ class _NutritionTabState extends State<NutritionTab> {
                   ),
                 ),
               ),
-              const SizedBox(height: 80), // Bottom padding
+              const SizedBox(height: 80), 
             ],
           );
         },
@@ -518,13 +376,6 @@ class _NutritionTabState extends State<NutritionTab> {
   Widget _buildMealCard(
     BuildContext context, {
     required FoodLog meal,
-    required String label,
-    required String time,
-    required String name,
-    required int calories,
-    required int protein,
-    required int carbs,
-    required int fat,
     required dynamic palette,
   }) {
     return Container(
@@ -551,7 +402,7 @@ class _NutritionTabState extends State<NutritionTab> {
                       borderRadius: BorderRadius.circular(8),
                     ),
                     child: Text(
-                      label,
+                      meal.mealType,
                       style: TextStyle(
                         color: palette.primary,
                         fontWeight: FontWeight.bold,
@@ -566,7 +417,12 @@ class _NutritionTabState extends State<NutritionTab> {
                     color: palette.textTertiary,
                   ),
                   const SizedBox(width: 4),
-                  Text(time, style: AppTheme.caption(context: context)),
+                  Text(DateFormat('h:mm a').format(meal.timestamp), style: AppTheme.caption(context: context)),
+                  const SizedBox(width: 8),
+                  if (meal.isSynced)
+                    Icon(Icons.cloud_done, size: 14, color: palette.success)
+                  else
+                    Icon(Icons.cloud_off, size: 14, color: palette.warning),
                 ],
               ),
               Row(
@@ -575,7 +431,7 @@ class _NutritionTabState extends State<NutritionTab> {
                     crossAxisAlignment: CrossAxisAlignment.end,
                     children: [
                       Text(
-                        '$calories',
+                        '${meal.calories ?? 0}',
                         style: TextStyle(
                           color: palette.success,
                           fontWeight: FontWeight.bold,
@@ -598,26 +454,11 @@ class _NutritionTabState extends State<NutritionTab> {
                     ),
                     color: palette.surface,
                     onSelected: (value) {
-                      if (value == 'edit') {
-                        _editMeal(meal);
-                      } else if (value == 'delete') {
+                      if (value == 'delete') {
                         _deleteMeal(meal);
                       }
                     },
                     itemBuilder: (context) => [
-                      PopupMenuItem(
-                        value: 'edit',
-                        child: Row(
-                          children: [
-                            Icon(Icons.edit, size: 18, color: palette.primary),
-                            const SizedBox(width: 8),
-                            Text(
-                              'Edit',
-                              style: TextStyle(color: palette.textPrimary),
-                            ),
-                          ],
-                        ),
-                      ),
                       PopupMenuItem(
                         value: 'delete',
                         child: Row(
@@ -639,22 +480,17 @@ class _NutritionTabState extends State<NutritionTab> {
           ),
           const SizedBox(height: 8),
           Text(
-            name,
+            meal.mealName,
             style: AppTheme.subHeader(context: context).copyWith(fontSize: 16),
           ),
           const SizedBox(height: 12),
           Row(
             children: [
-              _buildMealMacro(
-                'Protein',
-                '${protein}g',
-                palette.primary,
-                palette,
-              ),
+              _buildMealMacro('Protein', '${meal.protein ?? 0}g', palette.primary, palette),
               const SizedBox(width: 16),
-              _buildMealMacro('Carbs', '${carbs}g', palette.success, palette),
+              _buildMealMacro('Carbs', '${meal.carbs ?? 0}g', palette.success, palette),
               const SizedBox(width: 16),
-              _buildMealMacro('Fat', '${fat}g', palette.warning, palette),
+              _buildMealMacro('Fat', '${meal.fat ?? 0}g', palette.warning, palette),
             ],
           ),
         ],
@@ -662,145 +498,52 @@ class _NutritionTabState extends State<NutritionTab> {
     );
   }
 
-  Widget _buildMealMacro(
-    String label,
-    String value,
-    Color color,
-    dynamic palette,
-  ) {
+  Widget _buildMealMacro(String label, String value, Color color, dynamic palette) {
     return Row(
       children: [
-        Text(
-          '$label: ',
-          style: TextStyle(color: palette.textSecondary, fontSize: 12),
-        ),
-        Text(
-          value,
-          style: TextStyle(
-            color: color,
-            fontWeight: FontWeight.bold,
-            fontSize: 12,
-          ),
-        ),
+        Text('$label: ', style: TextStyle(color: palette.textSecondary, fontSize: 12)),
+        Text(value, style: TextStyle(color: color, fontWeight: FontWeight.bold, fontSize: 12)),
       ],
     );
   }
 
   Widget _buildMealPlansView(BuildContext context, dynamic palette) {
     return SliverToBoxAdapter(
-      child: ValueListenableBuilder(
-        valueListenable: Hive.box<MealPlan>('meal_plans').listenable(),
-        builder: (context, Box<MealPlan> box, _) {
-          final customPlans = box.values.toList();
-          final allPlans = [..._defaultPlans, ...customPlans];
-
-          return Column(
-            children: [
-              for (var plan in allPlans)
-                Padding(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 20,
-                    vertical: 8,
-                  ),
-                  child: MealPlanCard(
-                    title: plan.title,
-                    description: plan.description,
-                    tag: plan.tag,
-                    calories: plan.calories,
-                    meals: plan.mealsCount,
-                    icon: plan.icon,
-                    color: plan.color,
-                    onTap: () {
-                      Navigator.push(
-                        context,
-                        MaterialPageRoute(
-                          builder: (context) => MealPlanDetailsScreen(
-                            title: plan.title,
-                            description: plan.description,
-                            tag: plan.tag,
-                            calories: plan.calories,
-                            meals: plan.mealsCount,
-                            icon: plan.icon,
-                            color: plan.color,
-                            sampleMeals: plan.sampleMeals,
-                          ),
-                        ),
-                      );
-                    },
-                  ),
-                ),
-              // Custom Plan CTA
-              Padding(
-                padding: const EdgeInsets.all(20),
-                child: Container(
-                  padding: const EdgeInsets.all(24),
-                  decoration: BoxDecoration(
-                    gradient: LinearGradient(
-                      colors: [
-                        palette.primary,
-                        palette.primary.withValues(alpha: 0.8),
-                      ],
-                      begin: Alignment.topLeft,
-                      end: Alignment.bottomRight,
+      child: Column(
+        children: [
+          for (var plan in _defaultPlans)
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 8),
+              child: MealPlanCard(
+                title: plan.title,
+                description: plan.description,
+                tag: plan.tag,
+                calories: plan.calories,
+                meals: plan.mealsCount,
+                icon: plan.icon,
+                color: plan.color,
+                onTap: () {
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (context) => MealPlanDetailsScreen(
+                        title: plan.title,
+                        description: plan.description,
+                        tag: plan.tag,
+                        calories: plan.calories,
+                        meals: plan.mealsCount,
+                        icon: plan.icon,
+                        color: plan.color,
+                        sampleMeals: plan.sampleMeals,
+                      ),
                     ),
-                    borderRadius: BorderRadius.circular(20),
-                  ),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        'Need a Custom Plan?',
-                        style: TextStyle(
-                          color: palette.surface,
-                          fontWeight: FontWeight.bold,
-                          fontSize: 18,
-                        ),
-                      ),
-                      const SizedBox(height: 8),
-                      Text(
-                        'Create a personalized meal plan based on your health goals and preferences',
-                        style: TextStyle(
-                          color: palette.surface.withValues(alpha: 0.9),
-                          fontSize: 14,
-                        ),
-                      ),
-                      const SizedBox(height: 20),
-                      ElevatedButton(
-                        onPressed: _showAddMealPlanDialog,
-                        style: ElevatedButton.styleFrom(
-                          backgroundColor: palette.surface,
-                          foregroundColor: palette.primary,
-                          elevation: 0,
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(12),
-                          ),
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 24,
-                            vertical: 12,
-                          ),
-                        ),
-                        child: const Text(
-                          'Create Custom Plan',
-                          style: TextStyle(fontWeight: FontWeight.bold),
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
+                  );
+                },
               ),
-            ],
-          );
-        },
+            ),
+          const SizedBox(height: 20),
+        ],
       ),
-    );
-  }
-
-  void _editMeal(FoodLog meal) {
-    showModalBottomSheet(
-      context: context,
-      isScrollControlled: true,
-      backgroundColor: Colors.transparent,
-      builder: (context) => AddMealSheet(foodLog: meal),
     );
   }
 
@@ -811,33 +554,16 @@ class _NutritionTabState extends State<NutritionTab> {
       context: context,
       builder: (context) => AlertDialog(
         backgroundColor: palette.surface,
-        title: Text(
-          'Delete Meal',
-          style: TextStyle(color: palette.textPrimary),
-        ),
-        content: Text(
-          'Are you sure you want to delete "${meal.mealName}"?',
-          style: TextStyle(color: palette.textSecondary),
-        ),
+        title: Text('Delete Meal', style: TextStyle(color: palette.textPrimary)),
+        content: Text('Are you sure you want to delete "${meal.mealName}"?', style: TextStyle(color: palette.textSecondary)),
         actions: [
+          TextButton(onPressed: () => Navigator.pop(context), child: Text('Cancel', style: TextStyle(color: palette.textSecondary))),
           TextButton(
-            onPressed: () => Navigator.pop(context),
-            child: Text(
-              'Cancel',
-              style: TextStyle(color: palette.textSecondary),
-            ),
-          ),
-          TextButton(
-            onPressed: () {
-              meal.delete();
-              Navigator.pop(context);
+            onPressed: () async {
+              await context.read<NutritionProvider>().deleteFoodLog(meal);
+              if (mounted) Navigator.pop(context);
               ScaffoldMessenger.of(context).showSnackBar(
-                SnackBar(
-                  content: const Text('✅ Meal deleted'),
-                  backgroundColor: palette.error,
-                  behavior: SnackBarBehavior.floating,
-                  duration: const Duration(seconds: 2),
-                ),
+                SnackBar(content: const Text('✅ Meal deleted'), backgroundColor: palette.error),
               );
             },
             child: Text('Delete', style: TextStyle(color: palette.error)),
