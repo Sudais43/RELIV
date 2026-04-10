@@ -116,10 +116,10 @@ class AnalyticsScreen extends StatelessWidget {
                 builder: (context, Box<FoodLog> fBox, _) {
                   return ValueListenableBuilder(
                     valueListenable: activityBox.listenable(),
-                    builder: (context, Box<ActivityLog> aBox, __) {
+                    builder: (context, Box<ActivityLog> aBox, _) {
                       return ValueListenableBuilder(
                         valueListenable: workoutBox.listenable(),
-                        builder: (context, Box<WorkoutLog> wBox, ___) {
+                        builder: (context, Box<WorkoutLog> wBox, _) {
                           final foods = fBox.values.toList();
                           final activities = aBox.values.toList();
                           final workouts = wBox.values.toList();

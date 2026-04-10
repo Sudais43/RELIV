@@ -11,6 +11,8 @@ import '../../workout/models/workout_log_model.dart';
 import '../../profile/models/user_profile_model.dart';
 import '../../profile/provider/profile_provider.dart';
 import '../../ocr/screens/camera_screen.dart';
+import '../../activity/models/activity_model.dart';
+import '../../../core/services/health_service.dart';
 import '../../analytics/screens/analytics_screen.dart';
 import '../../logs/screens/logs_screen.dart';
 
@@ -22,11 +24,26 @@ class DashboardScreen extends StatefulWidget {
 }
 
 class _DashboardScreenState extends State<DashboardScreen> {
-  
+  final HealthService _healthService = HealthService();
+  int _steps = 0;
+  double _heartRate = 0.0;
+
   @override
   void initState() {
     super.initState();
     _requestNotificationPermission();
+    _fetchHealthData();
+  }
+
+  Future<void> _fetchHealthData() async {
+    final steps = await _healthService.getTodaySteps();
+    final hr = await _healthService.getLatestHeartRate();
+    if (mounted) {
+      setState(() {
+        _steps = steps;
+        _heartRate = hr;
+      });
+    }
   }
 
   Future<void> _requestNotificationPermission() async {
@@ -406,21 +423,56 @@ class _DashboardScreenState extends State<DashboardScreen> {
       final heightM = profile.heightCm / 100;
       final bmi = profile.weightKg / (heightM * heightM);
       bmiValue = bmi.toStringAsFixed(1);
-      if (bmi < 18.5) bmiColor = palette.info;
-      else if (bmi < 25) bmiColor = palette.success;
-      else if (bmi < 30) bmiColor = palette.warning;
-      else bmiColor = palette.error;
+      if (bmi < 18.5) {
+        bmiColor = palette.info;
+      } else if (bmi < 25) {
+        bmiColor = palette.success;
+      } else if (bmi < 30) {
+        bmiColor = palette.warning;
+      } else {
+        bmiColor = palette.error;
+      }
     }
 
-    // Calculate Calories
-    int calories = 0;
-    final foodBox = Hive.box<FoodLog>('food_logs');
+    // Calculate Calories Target (BMR based on Harris-Benedict Equation)
+    int targetCalories = 2000; // Default
+    if (profile != null && profile.heightCm > 0 && profile.weightKg > 0 && profile.age > 0) {
+      double bmr;
+      if (profile.gender.toLowerCase() == 'male') {
+        bmr = 88.362 + (13.397 * profile.weightKg) + (4.799 * profile.heightCm) - (5.677 * profile.age);
+      } else {
+        bmr = 447.593 + (9.247 * profile.weightKg) + (3.098 * profile.heightCm) - (4.330 * profile.age);
+      }
+
+      // Activity multiplier
+      double multiplier = 1.2; // Sedentary
+      switch (profile.activityLevel.toLowerCase()) {
+        case 'low': multiplier = 1.2; break;
+        case 'medium': multiplier = 1.55; break;
+        case 'high': multiplier = 1.9; break;
+      }
+      targetCalories = (bmr * multiplier).toInt();
+    }
+
+    // Calculate Calories (Burned)
+    int caloriesBurned = 0;
+    final workoutBox = Hive.box<WorkoutLog>('workout_logs');
+    final activityBox = Hive.box<ActivityLog>('activity_logs');
     final today = DateTime.now();
-    for (var log in foodBox.values) {
+    
+    for (var log in workoutBox.values) {
       if (log.timestamp.year == today.year && 
           log.timestamp.month == today.month && 
           log.timestamp.day == today.day) {
-        calories += log.calories ?? 0;
+        caloriesBurned += log.caloriesBurned.toInt();
+      }
+    }
+    
+    for (var log in activityBox.values) {
+      if (log.timestamp.year == today.year && 
+          log.timestamp.month == today.month && 
+          log.timestamp.day == today.day) {
+        caloriesBurned += (log.caloriesBurned ?? 0).toInt();
       }
     }
 
@@ -438,7 +490,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
           iconColor: palette.activityColor,
           iconBg: palette.activityColor.withValues(alpha: 0.1),
           label: "Heart Rate",
-          value: "72 bpm", // Mock
+          value: _heartRate > 0 ? "${_heartRate.toInt()} bpm" : "-- bpm",
           valueColor: palette.activityColor,
         ),
         _buildMetricCard(
@@ -447,7 +499,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
           iconColor: palette.info,
           iconBg: palette.info.withValues(alpha: 0.1),
           label: "Daily Steps",
-          value: "8,432", // Mock
+          value: _steps > 0 ? _steps.toString().replaceAllMapped(RegExp(r'(\d{1,3})(?=(\d{3})+(?!\d))'), (Match m) => '${m[1]},') : "0",
           valueColor: palette.info,
         ),
         _buildMetricCard(
@@ -455,8 +507,8 @@ class _DashboardScreenState extends State<DashboardScreen> {
           icon: Icons.local_fire_department_rounded,
           iconColor: palette.medicationColor,
           iconBg: palette.medicationColor.withValues(alpha: 0.1),
-          label: "Calories",
-          value: "$calories/2000",
+          label: "Burned/Target",
+          value: "$caloriesBurned kcal / $targetCalories",
           valueColor: palette.medicationColor,
         ),
         _buildMetricCard(
