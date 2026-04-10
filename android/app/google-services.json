@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "684615191407",
+    "project_id": "reliv-77023",
+    "storage_bucket": "reliv-77023.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:684615191407:android:4378e82829ce73d4dc369a",
+        "android_client_info": {
+          "package_name": "com.example.reliv"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCOGiDghrFwoWjQN0gNrLNWMyv2S8X9daI"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

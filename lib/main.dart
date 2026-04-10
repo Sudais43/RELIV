@@ -1,4 +1,5 @@
 // lib/main.dart
+import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
 import 'package:hive_flutter/hive_flutter.dart';
 import 'package:reliv/auth_gate.dart';
@@ -12,9 +13,15 @@ import 'features/profile/models/user_profile_model.dart';
 import 'features/workout/models/workout_model.dart';
 import 'features/nutrition/models/meal_plan_model.dart';
 import 'features/workout/models/workout_log_model.dart';
+import 'package:firebase_app_check/firebase_app_check.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  await Firebase.initializeApp();
+
+  await FirebaseAppCheck.instance.activate(
+    androidProvider: AndroidProvider.debug,
+  );
   
   // Initialize Notification Service
   await NotificationService().init();

@@ -1,5 +1,5 @@
 /// PRODUCTION-QUALITY LOGIN SCREEN
-/// 
+///
 /// UX Intent: Build trust, guide users, prevent errors
 /// Features:
 /// - Real-time email/password validation
@@ -11,7 +11,7 @@
 /// - Accessible, forgiving UX
 
 import 'package:flutter/material.dart';
-import 'package:supabase_flutter/supabase_flutter.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 import '../../../core/theme/color_system.dart';
 import '../../../core/theme/app_theme.dart';
 import '../services/auth_service.dart';
@@ -31,12 +31,12 @@ class _EnhancedLoginScreenState extends State<EnhancedLoginScreen> {
   // ════════════════════════════════════════════════════════════════════════════════
   // STATE MANAGEMENT
   // ════════════════════════════════════════════════════════════════════════════════
-  
+
   final _authService = AuthService();
   final _formKey = GlobalKey<FormState>();
   final _emailController = TextEditingController();
   final _passwordController = TextEditingController();
-  
+
   bool _isLoading = false;
   bool _obscurePassword = true;
   bool _emailTouched = false;
@@ -47,14 +47,14 @@ class _EnhancedLoginScreenState extends State<EnhancedLoginScreen> {
   // ════════════════════════════════════════════════════════════════════════════════
   // VALIDATION STATE
   // ════════════════════════════════════════════════════════════════════════════════
-  
+
   String? _emailError;
   String? _passwordError;
 
   @override
   void initState() {
     super.initState();
-    
+
     // Real-time validation listeners
     _emailController.addListener(_validateEmailRealtime);
     _passwordController.addListener(_validatePasswordRealtime);
@@ -70,10 +70,10 @@ class _EnhancedLoginScreenState extends State<EnhancedLoginScreen> {
   // ════════════════════════════════════════════════════════════════════════════════
   // REAL-TIME VALIDATION
   // ════════════════════════════════════════════════════════════════════════════════
-  
+
   void _validateEmailRealtime() {
     if (!_emailTouched) return; // Don't validate until user interacts
-    
+
     setState(() {
       _emailError = AuthValidators.validateEmail(_emailController.text.trim());
     });
@@ -81,9 +81,11 @@ class _EnhancedLoginScreenState extends State<EnhancedLoginScreen> {
 
   void _validatePasswordRealtime() {
     if (!_passwordTouched) return;
-    
+
     setState(() {
-      _passwordError = AuthValidators.validatePassword(_passwordController.text);
+      _passwordError = AuthValidators.validatePassword(
+        _passwordController.text,
+      );
     });
   }
 
@@ -104,7 +106,7 @@ class _EnhancedLoginScreenState extends State<EnhancedLoginScreen> {
   // ════════════════════════════════════════════════════════════════════════════════
   // CHECK IF FORM IS VALID
   // ════════════════════════════════════════════════════════════════════════════════
-  
+
   bool get _canSubmit {
     return _emailError == null &&
         _passwordError == null &&
@@ -116,7 +118,7 @@ class _EnhancedLoginScreenState extends State<EnhancedLoginScreen> {
   // ════════════════════════════════════════════════════════════════════════════════
   // LOGIN ACTION
   // ════════════════════════════════════════════════════════════════════════════════
-  
+
   Future<void> _login() async {
     // Final validation check
     setState(() {
@@ -135,22 +137,18 @@ class _EnhancedLoginScreenState extends State<EnhancedLoginScreen> {
         _emailController.text.trim(),
         _passwordController.text,
       );
-      
+
       // Success! AuthGate will handle navigation automatically
       // No manual navigation needed
-      
-    } on AuthException catch (e) {
+    } on FirebaseAuthException catch (e) {
       if (!mounted) return;
-      
-      final errorMessage = AuthErrorHandler.getErrorMessage(e);
-      _showErrorSnackbar(errorMessage);
-      
+
+      _showErrorSnackbar(e.message ?? 'Authentication failed');
     } catch (e) {
       if (!mounted) return;
-      
+
       final errorMessage = AuthErrorHandler.getErrorMessage(e);
       _showErrorSnackbar(errorMessage);
-      
     } finally {
       if (mounted) setState(() => _isLoading = false);
     }
@@ -159,16 +157,16 @@ class _EnhancedLoginScreenState extends State<EnhancedLoginScreen> {
   // ════════════════════════════════════════════════════════════════════════════════
   // GOOGLE LOGIN ACTION
   // ════════════════════════════════════════════════════════════════════════════════
-  
+
   Future<void> _loginWithGoogle() async {
     setState(() => _isLoading = true);
 
     try {
       await _authService.signInWithGoogle();
       // Success! AuthGate will handle navigation
-    } on AuthException catch (e) {
+    } on FirebaseAuthException catch (e) {
       if (!mounted) return;
-      _showErrorSnackbar(AuthErrorHandler.getErrorMessage(e));
+      _showErrorSnackbar(e.message ?? 'Google sign-in failed');
     } catch (e) {
       if (!mounted) return;
       _showErrorSnackbar(AuthErrorHandler.getErrorMessage(e));
@@ -180,7 +178,7 @@ class _EnhancedLoginScreenState extends State<EnhancedLoginScreen> {
   // ════════════════════════════════════════════════════════════════════════════════
   // UI HELPERS
   // ════════════════════════════════════════════════════════════════════════════════
-  
+
   void _showErrorSnackbar(String message) {
     final palette = AppTheme.colors(context);
     ScaffoldMessenger.of(context).showSnackBar(
@@ -207,67 +205,66 @@ class _EnhancedLoginScreenState extends State<EnhancedLoginScreen> {
   // ════════════════════════════════════════════════════════════════════════════════
   // BUILD UI
   // ════════════════════════════════════════════════════════════════════════════════
-  
+
   @override
   Widget build(BuildContext context) {
-    
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+
     return Scaffold(
       backgroundColor: palette.background,
       body: Container(
-        decoration: BoxDecoration(
-
-        ),
+        decoration: BoxDecoration(),
         child: SafeArea(
           child: SingleChildScrollView(
             padding: const EdgeInsets.all(24.0),
             child: Form(
-            key: _formKey,
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                const SizedBox(height: 40),
-                
-                // ════ HEADER ════
-                _buildHeader(),
-                
-                const SizedBox(height: 48),
-                
-                // ════ EMAIL INPUT ════
-                _buildEmailInput(),
-                
-                const SizedBox(height: 20),
-                
-                // ════ PASSWORD INPUT ════
-                _buildPasswordInput(),
-                
-                const SizedBox(height: 12),
-                
-                // ════ FORGOT PASSWORD ════
-                _buildForgotPasswordButton(),
-                
-                const SizedBox(height: 32),
-                
-                // ════ LOGIN BUTTON ════
-                _buildLoginButton(),
-                
-                const SizedBox(height: 24),
-                
-                // ════ DIVIDER ════
-                _buildDivider(),
-                
-                const SizedBox(height: 24),
+              key: _formKey,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  const SizedBox(height: 40),
 
-                // ════ GOOGLE BUTTON ════
-                _buildGoogleButton(),
+                  // ════ HEADER ════
+                  _buildHeader(),
 
-                const SizedBox(height: 24),
-                
-                // ════ REGISTER CTA ════
-                _buildRegisterButton(),
-              ],
+                  const SizedBox(height: 48),
+
+                  // ════ EMAIL INPUT ════
+                  _buildEmailInput(),
+
+                  const SizedBox(height: 20),
+
+                  // ════ PASSWORD INPUT ════
+                  _buildPasswordInput(),
+
+                  const SizedBox(height: 12),
+
+                  // ════ FORGOT PASSWORD ════
+                  _buildForgotPasswordButton(),
+
+                  const SizedBox(height: 32),
+
+                  // ════ LOGIN BUTTON ════
+                  _buildLoginButton(),
+
+                  const SizedBox(height: 24),
+
+                  // ════ DIVIDER ════
+                  _buildDivider(),
+
+                  const SizedBox(height: 24),
+
+                  // ════ GOOGLE BUTTON ════
+                  _buildGoogleButton(),
+
+                  const SizedBox(height: 24),
+
+                  // ════ REGISTER CTA ════
+                  _buildRegisterButton(),
+                ],
+              ),
             ),
           ),
-        ),
         ),
       ),
     );
@@ -276,7 +273,7 @@ class _EnhancedLoginScreenState extends State<EnhancedLoginScreen> {
   // ════════════════════════════════════════════════════════════════════════════════
   // HEADER
   // ════════════════════════════════════════════════════════════════════════════════
-  
+
   Widget _buildHeader() {
     return Column(
       children: [
@@ -287,24 +284,20 @@ class _EnhancedLoginScreenState extends State<EnhancedLoginScreen> {
             color: palette.primary.withValues(alpha: 0.1),
             shape: BoxShape.circle,
           ),
-          child: Icon(
-            Icons.lock_person,
-            size: 64,
-            color: palette.primary,
-          ),
+          child: Icon(Icons.lock_person, size: 64, color: palette.primary),
         ),
-        
+
         const SizedBox(height: 24),
-        
+
         // Welcome Text
         Text(
           'Welcome Back',
           style: AppTheme.header(color: palette.textPrimary),
           textAlign: TextAlign.center,
         ),
-        
+
         const SizedBox(height: 8),
-        
+
         Text(
           'Sign in to continue tracking your health',
           style: AppTheme.body(color: palette.textSecondary),
@@ -317,22 +310,25 @@ class _EnhancedLoginScreenState extends State<EnhancedLoginScreen> {
   // ════════════════════════════════════════════════════════════════════════════════
   // EMAIL INPUT
   // ════════════════════════════════════════════════════════════════════════════════
-  
+
   Widget _buildEmailInput() {
     final hasError = _emailError != null && _emailTouched;
-    final isValid = _emailTouched && _emailError == null && _emailController.text.isNotEmpty;
+    final isValid =
+        _emailTouched &&
+        _emailError == null &&
+        _emailController.text.isNotEmpty;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
           'Email Address',
-          style: AppTheme.body(color: palette.textPrimary).copyWith(
-            fontWeight: FontWeight.w600,
-          ),
+          style: AppTheme.body(
+            color: palette.textPrimary,
+          ).copyWith(fontWeight: FontWeight.w600),
         ),
         const SizedBox(height: 8),
-        
+
         AnimatedContainer(
           duration: const Duration(milliseconds: 200),
           decoration: BoxDecoration(
@@ -341,8 +337,8 @@ class _EnhancedLoginScreenState extends State<EnhancedLoginScreen> {
               color: hasError
                   ? palette.error
                   : isValid
-                      ? palette.success
-                      : palette.surfaceVariant,
+                  ? palette.success
+                  : palette.border,
               width: hasError || isValid ? 2 : 1,
             ),
           ),
@@ -359,18 +355,21 @@ class _EnhancedLoginScreenState extends State<EnhancedLoginScreen> {
                 color: hasError
                     ? palette.error
                     : isValid
-                        ? palette.success
-                        : palette.textSecondary,
+                    ? palette.success
+                    : palette.textSecondary,
               ),
               suffixIcon: isValid
                   ? Icon(Icons.check_circle, color: palette.success)
                   : null,
               border: InputBorder.none,
-              contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
+              contentPadding: const EdgeInsets.symmetric(
+                horizontal: 16,
+                vertical: 16,
+              ),
             ),
           ),
         ),
-        
+
         // Error/Helper Text
         AnimatedSize(
           duration: const Duration(milliseconds: 200),
@@ -399,22 +398,25 @@ class _EnhancedLoginScreenState extends State<EnhancedLoginScreen> {
   // ════════════════════════════════════════════════════════════════════════════════
   // PASSWORD INPUT
   // ════════════════════════════════════════════════════════════════════════════════
-  
+
   Widget _buildPasswordInput() {
     final hasError = _passwordError != null && _passwordTouched;
-    final isValid = _passwordTouched && _passwordError == null && _passwordController.text.isNotEmpty;
+    final isValid =
+        _passwordTouched &&
+        _passwordError == null &&
+        _passwordController.text.isNotEmpty;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
           'Password',
-          style: AppTheme.body(color: palette.textPrimary).copyWith(
-            fontWeight: FontWeight.w600,
-          ),
+          style: AppTheme.body(
+            color: palette.textPrimary,
+          ).copyWith(fontWeight: FontWeight.w600),
         ),
         const SizedBox(height: 8),
-        
+
         AnimatedContainer(
           duration: const Duration(milliseconds: 200),
           decoration: BoxDecoration(
@@ -423,8 +425,8 @@ class _EnhancedLoginScreenState extends State<EnhancedLoginScreen> {
               color: hasError
                   ? palette.error
                   : isValid
-                      ? palette.success
-                      : palette.surfaceVariant,
+                  ? palette.success
+                  : palette.border,
               width: hasError || isValid ? 2 : 1,
             ),
           ),
@@ -442,8 +444,8 @@ class _EnhancedLoginScreenState extends State<EnhancedLoginScreen> {
                 color: hasError
                     ? palette.error
                     : isValid
-                        ? palette.success
-                        : palette.textSecondary,
+                    ? palette.success
+                    : palette.textSecondary,
               ),
               suffixIcon: IconButton(
                 icon: Icon(
@@ -455,11 +457,14 @@ class _EnhancedLoginScreenState extends State<EnhancedLoginScreen> {
                 },
               ),
               border: InputBorder.none,
-              contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
+              contentPadding: const EdgeInsets.symmetric(
+                horizontal: 16,
+                vertical: 16,
+              ),
             ),
           ),
         ),
-        
+
         // Error Text
         AnimatedSize(
           duration: const Duration(milliseconds: 200),
@@ -488,7 +493,7 @@ class _EnhancedLoginScreenState extends State<EnhancedLoginScreen> {
   // ════════════════════════════════════════════════════════════════════════════════
   // FORGOT PASSWORD BUTTON
   // ════════════════════════════════════════════════════════════════════════════════
-  
+
   Widget _buildForgotPasswordButton() {
     return Align(
       alignment: Alignment.centerRight,
@@ -504,9 +509,9 @@ class _EnhancedLoginScreenState extends State<EnhancedLoginScreen> {
         ),
         child: Text(
           'Forgot password?',
-          style: AppTheme.body(color: palette.primary).copyWith(
-            fontWeight: FontWeight.w600,
-          ),
+          style: AppTheme.body(
+            color: palette.primary,
+          ).copyWith(fontWeight: FontWeight.w600),
         ),
       ),
     );
@@ -515,7 +520,7 @@ class _EnhancedLoginScreenState extends State<EnhancedLoginScreen> {
   // ════════════════════════════════════════════════════════════════════════════════
   // LOGIN BUTTON
   // ════════════════════════════════════════════════════════════════════════════════
-  
+
   Widget _buildLoginButton() {
     return AnimatedScale(
       scale: _isLoading ? 0.98 : 1.0,
@@ -525,10 +530,8 @@ class _EnhancedLoginScreenState extends State<EnhancedLoginScreen> {
         child: ElevatedButton(
           onPressed: _canSubmit ? _login : null,
           style: ElevatedButton.styleFrom(
-            backgroundColor: _canSubmit
-                ? palette.primary
-                : palette.textTertiary.withValues(alpha: 0.5),
-            disabledBackgroundColor: palette.textTertiary.withValues(alpha: 0.5),
+            backgroundColor: _canSubmit ? palette.primary : palette.disabled,
+            disabledBackgroundColor: palette.disabled,
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(12),
             ),
@@ -545,10 +548,9 @@ class _EnhancedLoginScreenState extends State<EnhancedLoginScreen> {
                 )
               : Text(
                   'Sign In',
-                  style: AppTheme.body(color: palette.surface).copyWith(
-                    fontSize: 16,
-                    fontWeight: FontWeight.w600,
-                  ),
+                  style: AppTheme.body(
+                    color: palette.surface,
+                  ).copyWith(fontSize: 16, fontWeight: FontWeight.w600),
                 ),
         ),
       ),
@@ -558,7 +560,7 @@ class _EnhancedLoginScreenState extends State<EnhancedLoginScreen> {
   // ════════════════════════════════════════════════════════════════════════════════
   // DIVIDER
   // ════════════════════════════════════════════════════════════════════════════════
-  
+
   Widget _buildDivider() {
     return Row(
       children: [
@@ -578,27 +580,29 @@ class _EnhancedLoginScreenState extends State<EnhancedLoginScreen> {
   // ════════════════════════════════════════════════════════════════════════════════
   // GOOGLE BUTTON
   // ════════════════════════════════════════════════════════════════════════════════
-  
+
   Widget _buildGoogleButton() {
     return OutlinedButton(
       onPressed: _isLoading ? null : _loginWithGoogle,
       style: OutlinedButton.styleFrom(
         padding: const EdgeInsets.symmetric(vertical: 16),
-        side: BorderSide(color: palette.surfaceVariant, width: 1.5),
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(12),
-        ),
+        side: BorderSide(color: palette.border, width: 1.5),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
       ),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          Icon(Icons.login, size: 20, color: palette.textPrimary), // Placeholder for Google Icon
+          Icon(
+            Icons.login,
+            size: 20,
+            color: palette.textPrimary,
+          ), // Placeholder for Google Icon
           const SizedBox(width: 12),
           Text(
             "Continue with Google",
-            style: AppTheme.body(color: palette.textPrimary).copyWith(
-              fontWeight: FontWeight.w600,
-            ),
+            style: AppTheme.body(
+              color: palette.textPrimary,
+            ).copyWith(fontWeight: FontWeight.w600),
           ),
         ],
       ),
@@ -608,7 +612,7 @@ class _EnhancedLoginScreenState extends State<EnhancedLoginScreen> {
   // ════════════════════════════════════════════════════════════════════════════════
   // REGISTER BUTTON
   // ════════════════════════════════════════════════════════════════════════════════
-  
+
   Widget _buildRegisterButton() {
     return OutlinedButton(
       onPressed: _isLoading
@@ -616,21 +620,21 @@ class _EnhancedLoginScreenState extends State<EnhancedLoginScreen> {
           : () {
               Navigator.push(
                 context,
-                MaterialPageRoute(builder: (_) => const EnhancedRegisterScreen()),
+                MaterialPageRoute(
+                  builder: (_) => const EnhancedRegisterScreen(),
+                ),
               );
             },
       style: OutlinedButton.styleFrom(
         padding: const EdgeInsets.symmetric(vertical: 16),
-        side: BorderSide(color: palette.surfaceVariant, width: 1.5),
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(12),
-        ),
+        side: BorderSide(color: palette.border, width: 1.5),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
       ),
       child: Text(
         "Don't have an account? Sign Up",
-        style: AppTheme.body(color: palette.primary).copyWith(
-          fontWeight: FontWeight.w600,
-        ),
+        style: AppTheme.body(
+          color: palette.primary,
+        ).copyWith(fontWeight: FontWeight.w600),
       ),
     );
   }
