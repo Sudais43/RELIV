@@ -54,4 +54,38 @@ class UserProfile extends HiveObject {
     this.mealTimings,
     this.stressLevel,
   });
+
+  Map<String, dynamic> toMap() {
+    return {
+      'name': name,
+      'age': age,
+      'gender': gender,
+      'weightKg': weightKg,
+      'heightCm': heightCm,
+      'allergies': allergies,
+      'conditions': conditions,
+      'ethnicity': ethnicity,
+      'activityLevel': activityLevel,
+      'sleepWindow': sleepWindow,
+      'mealTimings': mealTimings,
+      'stressLevel': stressLevel,
+    };
+  }
+
+  factory UserProfile.fromMap(Map<String, dynamic> map) {
+    return UserProfile(
+      name: map['name'] ?? '',
+      age: map['age'] ?? 0,
+      gender: map['gender'] ?? '',
+      weightKg: (map['weightKg'] as num?)?.toDouble() ?? 0.0,
+      heightCm: (map['heightCm'] as num?)?.toDouble() ?? 0.0,
+      allergies: List<String>.from(map['allergies'] ?? []),
+      conditions: List<String>.from(map['conditions'] ?? []),
+      ethnicity: map['ethnicity'],
+      activityLevel: map['activityLevel'] ?? 'Medium',
+      sleepWindow: map['sleepWindow'],
+      mealTimings: map['mealTimings'] != null ? List<String>.from(map['mealTimings']) : null,
+      stressLevel: map['stressLevel'],
+    );
+  }
 }

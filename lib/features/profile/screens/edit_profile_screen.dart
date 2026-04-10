@@ -1,10 +1,11 @@
 import 'package:flutter/material.dart';
-import 'package:hive_flutter/hive_flutter.dart';
+import 'package:provider/provider.dart';
 import 'package:animate_do/animate_do.dart';
 
 import '../../../core/theme/app_theme.dart';
 import '../../../core/widgets/glass_card.dart';
 import '../models/user_profile_model.dart';
+import '../provider/profile_provider.dart';
 
 class EditProfileScreen extends StatefulWidget {
   const EditProfileScreen({super.key});
@@ -49,21 +50,18 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
   }
 
   void _loadData() {
-    final box = Hive.box<UserProfile>('user_profile');
-    if (box.isNotEmpty) {
-      final profile = box.getAt(0);
-      if (profile != null) {
-        _nameController.text = profile.name;
-        _ageController.text = profile.age.toString();
-        _weightController.text = profile.weightKg.toString();
-        _heightController.text = profile.heightCm.toString();
-        _allergiesController.text = profile.allergies.join(', ');
-        _conditionsController.text = profile.conditions.join(', ');
-        setState(() {
-          _gender = profile.gender;
-          _activityLevel = 2.0; // Default to moderate
-        });
-      }
+    final profile = context.read<ProfileProvider>().profile;
+    if (profile != null) {
+      _nameController.text = profile.name;
+      _ageController.text = profile.age.toString();
+      _weightController.text = profile.weightKg.toString();
+      _heightController.text = profile.heightCm.toString();
+      _allergiesController.text = profile.allergies.join(', ');
+      _conditionsController.text = profile.conditions.join(', ');
+      setState(() {
+        _gender = profile.gender;
+        _activityLevel = 2.0; // Default to moderate
+      });
     }
   }
 
@@ -155,17 +153,17 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
       conditions: conditions,
     );
 
-    // Save to Hive
-    final box = Hive.box<UserProfile>('user_profile');
-    final wasEmpty = box.isEmpty; // Check before saving
-    await box.put(0, profile);
+    // Save using Provider
+    final profileProvider = context.read<ProfileProvider>();
+    final isNewProfile = profileProvider.profile == null;
+    await profileProvider.saveProfile(profile);
 
     // Show success message
     if (mounted) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(
-            wasEmpty 
+            isNewProfile 
               ? '✅ Profile created! Welcome to Reliv!' 
               : '✅ Profile updated successfully!',
           ),
@@ -177,22 +175,20 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
 
       // If profile was required (first-time setup), DON'T pop
       // Let AuthGate detect the new profile and navigate automatically
-      if (!wasEmpty) {
+      if (!isNewProfile) {
         // Only pop if editing existing profile
         await Future.delayed(const Duration(milliseconds: 500));
         if (mounted) {
           Navigator.pop(context);
         }
       }
-      // If wasEmpty=true, AuthGate will rebuild and navigate to MainScaffold automatically
     }
   }
 
   @override
   Widget build(BuildContext context) {
     // Check if profile is being forced (first-time setup after login)
-    final profileBox = Hive.box<UserProfile>('user_profile');
-    final isProfileRequired = profileBox.isEmpty;
+    final isProfileRequired = context.watch<ProfileProvider>().profile == null;
     final palette = AppTheme.colors(context);
 
     return Scaffold(

@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:hive_flutter/hive_flutter.dart';
+import 'package:provider/provider.dart';
+import '../provider/profile_provider.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/theme/color_system.dart';
 import '../../../core/widgets/glass_card.dart';
@@ -114,8 +116,6 @@ class _ProfileSetupScreenState extends State<ProfileSetupScreen> {
   }
 
   Future<void> _saveAndFinish() async {
-    final box = await Hive.openBox<UserProfile>('user_profile');
-    
     final profile = UserProfile(
       name: _name.isEmpty ? 'User' : _name,
       age: _age,
@@ -131,14 +131,22 @@ class _ProfileSetupScreenState extends State<ProfileSetupScreen> {
       stressLevel: _stressLevel,
     );
 
-    await box.put('current_user', profile);
+    try {
+      await context.read<ProfileProvider>().saveProfile(profile);
 
-    if (mounted) {
-      if (widget.existingProfile != null) {
-        Navigator.pop(context);
-      } else {
-        Navigator.of(context).pushReplacement(
-          MaterialPageRoute(builder: (_) => const MainScaffold()),
+      if (mounted) {
+        if (widget.existingProfile != null) {
+          Navigator.pop(context);
+        } else {
+          Navigator.of(context).pushReplacement(
+            MaterialPageRoute(builder: (_) => const MainScaffold()),
+          );
+        }
+      }
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('Failed to save profile: $e')),
         );
       }
     }

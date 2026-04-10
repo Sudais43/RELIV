@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:hive_flutter/hive_flutter.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:provider/provider.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/theme/color_system.dart';
 import '../../../core/services/notification_service.dart';
@@ -8,7 +9,7 @@ import '../../medication/models/medication_model.dart';
 import '../../nutrition/models/food_model.dart';
 import '../../workout/models/workout_log_model.dart';
 import '../../profile/models/user_profile_model.dart';
-import '../../workout/models/workout_log_model.dart';
+import '../../profile/provider/profile_provider.dart';
 import '../../ocr/screens/camera_screen.dart';
 import '../../analytics/screens/analytics_screen.dart';
 import '../../logs/screens/logs_screen.dart';
@@ -63,13 +64,12 @@ class _DashboardScreenState extends State<DashboardScreen> with AutomaticKeepAli
 
         ),
         child: SafeArea(
-          child: ValueListenableBuilder(
-          valueListenable: Hive.box<UserProfile>('user_profile').listenable(),
-          builder: (context, Box<UserProfile> profileBox, _) {
-            final profile = profileBox.get('current_user');
-            final userName = profile?.name ?? 'User';
+          child: Consumer<ProfileProvider>(
+            builder: (context, profileProvider, _) {
+              final profile = profileProvider.profile;
+              final userName = profile?.name ?? 'User';
 
-            return SingleChildScrollView(
+              return SingleChildScrollView(
                 padding: const EdgeInsets.all(24),
                 child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
