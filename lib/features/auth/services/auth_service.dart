@@ -1,4 +1,5 @@
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:flutter/widgets.dart';
 import 'package:google_sign_in/google_sign_in.dart';
 
 class AuthService {
@@ -29,23 +30,33 @@ class AuthService {
 
   // Google Sign In
   Future<UserCredential?> signInWithGoogle() async {
-    final GoogleSignInAccount? googleUser = await _googleSignIn.authenticate();
-    if (googleUser == null) return null;
+    try {
+      final GoogleSignIn googleSignIn = GoogleSignIn.instance;
 
-    final List<String> scopes = ['email', 'openid'];
+      final GoogleSignInAccount? googleUser = await googleSignIn.authenticate();
 
-    final clientAuth = await googleUser.authorizationClient.authorizeScopes(
-      scopes,
-    );
+      if (googleUser == null) {
+        // The user canceled the sign-in
+        return null;
+      }
+      final List<String> scopes = ['email', 'openid', 'profile'];
 
-    // final GoogleSignInAuthentication googleAuth =
-    //     await googleUser.authentication;
-    final AuthCredential credential = GoogleAuthProvider.credential(
-      accessToken: clientAuth.accessToken,
-      idToken: (await googleUser.authentication).idToken,
-    );
+      final clientAuth = await googleUser.authorizationClient.authorizeScopes(
+        scopes,
+      );
 
-    return await _firebaseAuth.signInWithCredential(credential);
+      // final GoogleSignInAuthentication googleAuth =
+      //     await googleUser.authentication;
+      final AuthCredential credential = GoogleAuthProvider.credential(
+        accessToken: clientAuth.accessToken,
+        idToken: (googleUser.authentication).idToken,
+      );
+
+      return await _firebaseAuth.signInWithCredential(credential);
+    } catch (e) {
+      debugPrint('Google Sign-In failed: $e');
+      rethrow;
+    }
   }
 
   // Password Recovery

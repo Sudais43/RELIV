@@ -1,5 +1,5 @@
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
-import 'package:supabase_flutter/supabase_flutter.dart';
 import '../../../core/theme/color_system.dart';
 import '../../../core/theme/app_theme.dart';
 import '../services/auth_service.dart';
@@ -25,17 +25,28 @@ class _LoginScreenState extends State<LoginScreen> {
         _emailController.text.trim(),
         _passwordController.text.trim(),
       );
-      // No need to navigate manually! 
+      // No need to navigate manually!
       // The AuthGate sees the session change and switches to Home automatically.
-    } on AuthException catch (e) {
-      // Specific Supabase errors
-      String message = e.message;
-      if (e.message.toLowerCase().contains('email') && e.message.toLowerCase().contains('confirm')) {
+    } on FirebaseAuthException catch (e) {
+      String message = e.message ?? 'Authentication failed';
+      if (message.toLowerCase().contains('email') &&
+          message.toLowerCase().contains('confirm')) {
         message = 'Please check your email to confirm your account first!';
       }
-      if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(message), duration: const Duration(seconds: 4)));
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(message),
+            duration: const Duration(seconds: 4),
+          ),
+        );
+      }
     } catch (e) {
-      if (mounted) ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text("Unexpected error occurred")));
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text("Unexpected error occurred")),
+        );
+      }
     } finally {
       if (mounted) setState(() => _isLoading = false);
     }
@@ -46,89 +57,99 @@ class _LoginScreenState extends State<LoginScreen> {
 
     return Scaffold(
       body: Container(
-        decoration: BoxDecoration(
-
-        ),
+        decoration: BoxDecoration(),
         child: SafeArea(
           child: SingleChildScrollView(
-          padding: const EdgeInsets.all(24.0),
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              Icon(Icons.lock_person, size: 80, color: ColorSystem.light.primary),
-              const SizedBox(height: 20),
-              Text("Welcome Back", style: AppTheme.header()),
-              const SizedBox(height: 30),
-              
-              // Inputs
-              TextField(
-                controller: _emailController,
-                decoration: InputDecoration(
-                  labelText: 'Email',
-                  hintText: 'you@example.com',
+            padding: const EdgeInsets.all(24.0),
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Icon(
+                  Icons.lock_person,
+                  size: 80,
+                  color: ColorSystem.light.primary,
                 ),
-                keyboardType: TextInputType.emailAddress,
-              ),
-              const SizedBox(height: 16),
-              TextField(
-                controller: _passwordController,
-                decoration: const InputDecoration(
-                  labelText: 'Password',
-                ),
-                obscureText: true,
-              ),
-              const SizedBox(height: 24),
+                const SizedBox(height: 20),
+                Text("Welcome Back", style: AppTheme.header()),
+                const SizedBox(height: 30),
 
-              // Button
-              _isLoading
-                  ? const CircularProgressIndicator()
-                  : Column(
-                      children: [
-                        SizedBox(
-                          width: double.infinity,
-                          child: ElevatedButton(
-                            onPressed: _login,
-                            child: const Text("Login"),
-                          ),
-                        ),
-                        const SizedBox(height: 16),
-                        SizedBox(
-                          width: double.infinity,
-                          child: OutlinedButton.icon(
-                            icon: const Icon(
-                              Icons.g_mobiledata_rounded,
-                              size: 32,
-                              color: Colors.red,
+                // Inputs
+                TextField(
+                  controller: _emailController,
+                  decoration: InputDecoration(
+                    labelText: 'Email',
+                    hintText: 'you@example.com',
+                  ),
+                  keyboardType: TextInputType.emailAddress,
+                ),
+                const SizedBox(height: 16),
+                TextField(
+                  controller: _passwordController,
+                  decoration: const InputDecoration(labelText: 'Password'),
+                  obscureText: true,
+                ),
+                const SizedBox(height: 24),
+
+                // Button
+                _isLoading
+                    ? const CircularProgressIndicator()
+                    : Column(
+                        children: [
+                          SizedBox(
+                            width: double.infinity,
+                            child: ElevatedButton(
+                              onPressed: _login,
+                              child: const Text("Login"),
                             ),
-                            label: const Text("Continue with Google"),
-                            onPressed: () async {
-                              setState(() => _isLoading = true);
-                              try {
-                                await _authService.signInWithGoogle();
-                              } catch (e) {
-                                if (mounted) {
-                                  ScaffoldMessenger.of(context).showSnackBar(
-                                    const SnackBar(content: Text("Google login failed")),
-                                  );
-                                }
-                              } finally {
-                                if (mounted) setState(() => _isLoading = false);
-                              }
-                            },
                           ),
-                        ),
-                      ],
-                    ),
+                          const SizedBox(height: 16),
+                          SizedBox(
+                            width: double.infinity,
+                            child: OutlinedButton.icon(
+                              icon: const Icon(
+                                Icons.g_mobiledata_rounded,
+                                size: 32,
+                                color: Colors.red,
+                              ),
+                              label: const Text("Continue with Google"),
+                              onPressed: () async {
+                                setState(() => _isLoading = true);
+                                try {
+                                  await _authService.signInWithGoogle();
+                                } catch (e) {
+                                  debugPrint("Google Sign-In error: $e");
+                                  if (mounted) {
+                                    ScaffoldMessenger.of(context).showSnackBar(
+                                      SnackBar(
+                                        content: Text(
+                                          "Google login failed: $e",
+                                        ),
+                                      ),
+                                    );
+                                  }
+                                } finally {
+                                  if (mounted) {
+                                    setState(() => _isLoading = false);
+                                  }
+                                }
+                              },
+                            ),
+                          ),
+                        ],
+                      ),
 
-              // Link to Register
-              TextButton(
-                onPressed: () {
-                  Navigator.push(context, MaterialPageRoute(builder: (_) => const RegisterScreen()));
-                },
-                child: const Text("Don't have an account? Register"),
-              ),
-            ],
-          ),
+                // Link to Register
+                TextButton(
+                  onPressed: () {
+                    Navigator.push(
+                      context,
+                      MaterialPageRoute(builder: (_) => const RegisterScreen()),
+                    );
+                  },
+                  child: const Text("Don't have an account? Register"),
+                ),
+              ],
+            ),
           ),
         ),
       ),

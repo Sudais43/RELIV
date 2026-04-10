@@ -35,15 +35,17 @@ class _RegisterScreenState extends State<RegisterScreen> {
         Navigator.pop(context); // Go back to login
       }
     } on FirebaseAuthException catch (e) {
-      if (mounted)
+      if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(content: Text(e.message ?? 'Authentication Error')),
         );
+      }
     } catch (e) {
-      if (mounted)
+      if (mounted) {
         ScaffoldMessenger.of(
           context,
         ).showSnackBar(const SnackBar(content: Text("Error creating account")));
+      }
     } finally {
       if (mounted) setState(() => _isLoading = false);
     }

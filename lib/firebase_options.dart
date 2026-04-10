@@ -63,6 +63,9 @@ class DefaultFirebaseOptions {
     messagingSenderId: '684615191407',
     projectId: 'reliv-77023',
     storageBucket: 'reliv-77023.firebasestorage.app',
+    androidClientId: '684615191407-aak7iuqs65k4aqujn6u550ptb75lmfvs.apps.googleusercontent.com',
+    iosClientId: '684615191407-cbo1rohngd6e5s35b2vunctk69j8empt.apps.googleusercontent.com',
     iosBundleId: 'com.example.reliv',
   );
+
 }

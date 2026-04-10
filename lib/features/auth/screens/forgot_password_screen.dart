@@ -8,8 +8,9 @@
 /// - Error handling
 /// - Back to login navigation
 
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
-import 'package:supabase_flutter/supabase_flutter.dart';
+// import 'package:supabase_flutter/supabase_flutter.dart';
 import '../../../core/theme/color_system.dart';
 import '../../../core/theme/app_theme.dart';
 import '../services/auth_service.dart';
@@ -107,7 +108,7 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
       // Success! Show confirmation
       setState(() => _emailSent = true);
       
-    } on AuthException catch (e) {
+    } on FirebaseAuthException catch (e) {
       if (!mounted) return;
       
       final errorMessage = AuthErrorHandler.getErrorMessage(e);

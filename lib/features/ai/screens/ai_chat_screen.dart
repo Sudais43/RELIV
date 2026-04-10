@@ -4,6 +4,7 @@ import 'package:animate_do/animate_do.dart';
 import 'package:google_generative_ai/google_generative_ai.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/theme/color_system.dart';
+import 'package:hive_flutter/hive_flutter.dart';
 import '../models/chat_message.dart'; // Ensure this file exists
 
 class AIChatScreen extends StatefulWidget {
@@ -17,17 +18,71 @@ class _AIChatScreenState extends State<AIChatScreen> {
   // 1. Initialize the Service here
   final ChatService _chatService = ChatService();
 
-  final List<ChatMessage> _messages = [
-    ChatMessage(
-      text: "Hello! I'm your Reliv AI health companion. How can I assist you with your health goals today?",
-      isUser: false,
-      timestamp: DateTime.now().subtract(const Duration(minutes: 1)),
-    ),
-  ];
+  final List<ChatMessage> _messages = [];
 
   final TextEditingController _controller = TextEditingController();
   final ScrollController _scrollController = ScrollController();
   bool _isTyping = false;
+  bool _isDbLoading = true;
+  Box? _chatBox;
+
+  @override
+  void initState() {
+    super.initState();
+    _initHive();
+  }
+
+  Future<void> _initHive() async {
+    _chatBox = await Hive.openBox('chat_history');
+    _loadMessages();
+  }
+
+  void _loadMessages() {
+    final storedMessages = _chatBox!.get('messages');
+    if (storedMessages == null || storedMessages.isEmpty) {
+      // Add default welcome message
+      _messages.add(
+        ChatMessage(
+          text:
+              "Hello! I'm your Reliv AI health companion. How can I assist you with your health goals today?",
+          isUser: false,
+          timestamp: DateTime.now().subtract(const Duration(minutes: 1)),
+        ),
+      );
+      _saveMessages();
+    } else {
+      final List<ChatMessage> loaded = [];
+      for (var msg in storedMessages) {
+        final map = Map<String, dynamic>.from(msg);
+        loaded.add(
+          ChatMessage(
+            text: map['text'] as String,
+            isUser: map['isUser'] as bool,
+            timestamp: DateTime.parse(map['timestamp'] as String),
+          ),
+        );
+      }
+      _messages.addAll(loaded);
+    }
+    setState(() {
+      _isDbLoading = false;
+    });
+    _scrollToBottom();
+  }
+
+  void _saveMessages() {
+    if (_chatBox == null) return;
+    final data = _messages
+        .map(
+          (m) => {
+            'text': m.text,
+            'isUser': m.isUser,
+            'timestamp': m.timestamp.toIso8601String(),
+          },
+        )
+        .toList();
+    _chatBox!.put('messages', data);
+  }
 
   void _handleSend() async {
     final text = _controller.text.trim();
@@ -38,15 +93,13 @@ class _AIChatScreenState extends State<AIChatScreen> {
     // 2. Update UI: Add User Message
     setState(() {
       _messages.add(
-        ChatMessage(
-          text: text,
-          isUser: true,
-          timestamp: DateTime.now(),
-        ),
+        ChatMessage(text: text, isUser: true, timestamp: DateTime.now()),
       );
       _controller.clear();
       _isTyping = true;
     });
+
+    _saveMessages();
 
     _scrollToBottom();
 
@@ -66,6 +119,7 @@ class _AIChatScreenState extends State<AIChatScreen> {
           ),
         );
       });
+      _saveMessages();
       _scrollToBottom();
     }
   }
@@ -100,48 +154,56 @@ class _AIChatScreenState extends State<AIChatScreen> {
           ),
         ],
       ),
-      body: Column(
-        children: [
-          // Chat Messages List
-          Expanded(
-            child: ListView.builder(
-              controller: _scrollController,
-              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-              itemCount: _messages.length + (_isTyping ? 1 : 0),
-              itemBuilder: (context, index) {
-                // Show Typing Indicator at the bottom if waiting
-                if (index == _messages.length) {
-                  return FadeIn(
-                    duration: const Duration(milliseconds: 300),
-                    child: _TypingIndicator(isDark: isDark, palette: palette),
-                  );
-                }
+      body: _isDbLoading
+          ? Center(child: CircularProgressIndicator(color: palette.primary))
+          : Column(
+              children: [
+                // Chat Messages List
+                Expanded(
+                  child: ListView.builder(
+                    controller: _scrollController,
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 16,
+                      vertical: 12,
+                    ),
+                    itemCount: _messages.length + (_isTyping ? 1 : 0),
+                    itemBuilder: (context, index) {
+                      // Show Typing Indicator at the bottom if waiting
+                      if (index == _messages.length) {
+                        return FadeIn(
+                          duration: const Duration(milliseconds: 300),
+                          child: _TypingIndicator(
+                            isDark: isDark,
+                            palette: palette,
+                          ),
+                        );
+                      }
 
-                final message = _messages[index];
+                      final message = _messages[index];
 
-                return FadeInUp(
-                  duration: const Duration(milliseconds: 400),
-                  from: 20,
-                  child: _ChatBubble(
-                    message: message.text,
-                    isUser: message.isUser,
-                    isDark: isDark,
-                    palette: palette,
+                      return FadeInUp(
+                        duration: const Duration(milliseconds: 400),
+                        from: 20,
+                        child: _ChatBubble(
+                          message: message.text,
+                          isUser: message.isUser,
+                          isDark: isDark,
+                          palette: palette,
+                        ),
+                      );
+                    },
                   ),
-                );
-              },
-            ),
-          ),
+                ),
 
-          // Input Bar
-          _ChatInputBar(
-            controller: _controller,
-            onSend: _handleSend,
-            isDark: isDark,
-            palette: palette,
-          ),
-        ],
-      ),
+                // Input Bar
+                _ChatInputBar(
+                  controller: _controller,
+                  onSend: _handleSend,
+                  isDark: isDark,
+                  palette: palette,
+                ),
+              ],
+            ),
     );
   }
 
@@ -152,7 +214,7 @@ class _AIChatScreenState extends State<AIChatScreen> {
         title: Text('About Reliv AI'),
         content: Text(
           'Reliv AI is your personal health companion. '
-              '\n\nNote: Always consult healthcare professionals for medical decisions.',
+          '\n\nNote: Always consult healthcare professionals for medical decisions.',
         ),
         actions: [
           TextButton(
@@ -174,17 +236,18 @@ class ChatService {
   late final ChatSession _chatSession;
 
   // ⚠️ REPLACE WITH YOUR NEW KEY AFTER REVOKING THE OLD ONE
-  static const String _apiKey = 'AIzaSyA3Z2G1n1oqBVHhORbMkUpVtNpiuy7RcCk';
+  static const String _apiKey = 'AIzaSyAncpo9IS2ZIcQuc1kCCC0jK6GVKLIMdZU';
 
   ChatService() {
     _model = GenerativeModel(
-      model: 'gemini-3-flash-preview', // Removed "models/" prefix as it's cleaner
+      model:
+          'gemini-3.1-pro-preview', // Removed "models/" prefix as it's cleaner
       apiKey: _apiKey,
       systemInstruction: Content.system(
-          "You are a helpful AI medical assistant. "
-              "Answer health queries clearly and politely. "
-              "If a user mentions severe symptoms (chest pain, difficulty breathing, etc.), tell them to go to the ER immediately."
-              "If a user ask question not related to healthcare, tell them to ask question only about healthcare."
+        "You are a helpful AI medical assistant. "
+        "Answer health queries clearly and politely. "
+        "If a user mentions severe symptoms (chest pain, difficulty breathing, etc.), tell them to go to the ER immediately."
+        "If a user ask question not related to healthcare, tell them to ask question only about healthcare.",
       ),
     );
     _chatSession = _model.startChat();
@@ -193,7 +256,8 @@ class ChatService {
   Future<String> sendMessage(String message) async {
     try {
       final response = await _chatSession.sendMessage(Content.text(message));
-      return response.text ?? "I'm having trouble understanding. Please try again.";
+      return response.text ??
+          "I'm having trouble understanding. Please try again.";
     } catch (e) {
       // Print the error to console so you can debug it (e.g., API Key issues)
       debugPrint("❌ Chat Service Error: $e");
@@ -261,12 +325,12 @@ class _ChatBubble extends StatelessWidget {
                 ),
                 boxShadow: isUser && isDark
                     ? [
-                  BoxShadow(
-                    color: AppColors.tealShimmer.withValues(alpha: 0.15),
-                    blurRadius: 12,
-                    offset: const Offset(0, 2),
-                  ),
-                ]
+                        BoxShadow(
+                          color: AppColors.tealShimmer.withValues(alpha: 0.15),
+                          blurRadius: 12,
+                          offset: const Offset(0, 2),
+                        ),
+                      ]
                     : null,
               ),
               padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
