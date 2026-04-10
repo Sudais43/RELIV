@@ -20,6 +20,7 @@ class NutritionTab extends StatefulWidget {
 
 class _NutritionTabState extends State<NutritionTab> {
   int _selectedIndex = 0; // 0 = Today, 1 = Meal Plans
+  bool _isLoading = true;
 
   final List<MealPlan> _defaultPlans = [
     MealPlan(
@@ -42,7 +43,12 @@ class _NutritionTabState extends State<NutritionTab> {
       mealsCount: 4,
       iconCode: Icons.local_fire_department.codePoint,
       colorValue: Colors.orange.toARGB32(),
-      sampleMeals: ['Chicken Karahi (No Naan)', 'Seekh Kebab', 'Palak Paneer', 'Salad'],
+      sampleMeals: [
+        'Chicken Karahi (No Naan)',
+        'Seekh Kebab',
+        'Palak Paneer',
+        'Salad',
+      ],
     ),
     MealPlan(
       id: 'default_3',
@@ -53,7 +59,12 @@ class _NutritionTabState extends State<NutritionTab> {
       mealsCount: 5,
       iconCode: Icons.fitness_center.codePoint,
       colorValue: Colors.blue.toARGB32(),
-      sampleMeals: ['Chicken Biryani', 'Haleem', 'Chapli Kebab', 'Mutton Korma'],
+      sampleMeals: [
+        'Chicken Biryani',
+        'Haleem',
+        'Chapli Kebab',
+        'Mutton Korma',
+      ],
     ),
     MealPlan(
       id: 'default_4',
@@ -67,6 +78,23 @@ class _NutritionTabState extends State<NutritionTab> {
       sampleMeals: ['Fish Curry', 'Salad', 'Raita', 'Dates'],
     ),
   ];
+
+  @override
+  void initState() {
+    super.initState();
+    _initBoxes();
+  }
+
+  Future<void> _initBoxes() async {
+    if (!Hive.isBoxOpen('meal_plans'))
+      await Hive.openBox<MealPlan>('meal_plans');
+    if (!Hive.isBoxOpen('food_logs')) await Hive.openBox<FoodLog>('food_logs');
+    if (mounted) {
+      setState(() {
+        _isLoading = false;
+      });
+    }
+  }
 
   void _showAddMealSheet() {
     showModalBottomSheet(
@@ -83,41 +111,59 @@ class _NutritionTabState extends State<NutritionTab> {
     final tagController = TextEditingController();
     final caloriesController = TextEditingController();
     final mealsCountController = TextEditingController();
-    
+
     showDialog(
       context: context,
       builder: (context) {
         final palette = AppTheme.colors(context);
         return AlertDialog(
           backgroundColor: palette.surface,
-          title: Text('Create Meal Plan', style: TextStyle(color: palette.textPrimary)),
+          title: Text(
+            'Create Meal Plan',
+            style: TextStyle(color: palette.textPrimary),
+          ),
           content: SingleChildScrollView(
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
                 TextField(
                   controller: titleController,
-                  decoration: InputDecoration(labelText: 'Plan Title', labelStyle: TextStyle(color: palette.textSecondary)),
+                  decoration: InputDecoration(
+                    labelText: 'Plan Title',
+                    labelStyle: TextStyle(color: palette.textSecondary),
+                  ),
                   style: TextStyle(color: palette.textPrimary),
                 ),
                 TextField(
                   controller: descController,
-                  decoration: InputDecoration(labelText: 'Description', labelStyle: TextStyle(color: palette.textSecondary)),
+                  decoration: InputDecoration(
+                    labelText: 'Description',
+                    labelStyle: TextStyle(color: palette.textSecondary),
+                  ),
                   style: TextStyle(color: palette.textPrimary),
                 ),
                 TextField(
                   controller: tagController,
-                  decoration: InputDecoration(labelText: 'Tag (e.g., Weight Loss)', labelStyle: TextStyle(color: palette.textSecondary)),
+                  decoration: InputDecoration(
+                    labelText: 'Tag (e.g., Weight Loss)',
+                    labelStyle: TextStyle(color: palette.textSecondary),
+                  ),
                   style: TextStyle(color: palette.textPrimary),
                 ),
                 TextField(
                   controller: caloriesController,
-                  decoration: InputDecoration(labelText: 'Calories (e.g., 1800-2000)', labelStyle: TextStyle(color: palette.textSecondary)),
+                  decoration: InputDecoration(
+                    labelText: 'Calories (e.g., 1800-2000)',
+                    labelStyle: TextStyle(color: palette.textSecondary),
+                  ),
                   style: TextStyle(color: palette.textPrimary),
                 ),
                 TextField(
                   controller: mealsCountController,
-                  decoration: InputDecoration(labelText: 'Meals per day', labelStyle: TextStyle(color: palette.textSecondary)),
+                  decoration: InputDecoration(
+                    labelText: 'Meals per day',
+                    labelStyle: TextStyle(color: palette.textSecondary),
+                  ),
                   keyboardType: TextInputType.number,
                   style: TextStyle(color: palette.textPrimary),
                 ),
@@ -142,7 +188,7 @@ class _NutritionTabState extends State<NutritionTab> {
                     iconCode: Icons.restaurant_menu.codePoint,
                     colorValue: AppTheme.colors(context).primary.value,
                   );
-                  
+
                   Hive.box<MealPlan>('meal_plans').add(newPlan);
                   Navigator.pop(context);
                 }
@@ -186,9 +232,9 @@ class _NutritionTabState extends State<NutritionTab> {
                           const SizedBox(height: 4),
                           Text(
                             'Track your daily nutrition',
-                            style: AppTheme.body(context: context).copyWith(
-                              color: palette.textSecondary,
-                            ),
+                            style: AppTheme.body(
+                              context: context,
+                            ).copyWith(color: palette.textSecondary),
                           ),
                         ],
                       ),
@@ -201,7 +247,9 @@ class _NutritionTabState extends State<NutritionTab> {
                     decoration: BoxDecoration(
                       color: palette.surface,
                       borderRadius: BorderRadius.circular(12),
-                      border: Border.all(color: palette.textTertiary.withValues(alpha: 0.1)),
+                      border: Border.all(
+                        color: palette.textTertiary.withValues(alpha: 0.1),
+                      ),
                     ),
                     child: Row(
                       children: [
@@ -230,13 +278,30 @@ class _NutritionTabState extends State<NutritionTab> {
           ),
 
           // 2. Content
-          if (_selectedIndex == 0) _buildTodayView(context, palette) else _buildMealPlansView(context, palette),
+          if (_isLoading)
+            const SliverToBoxAdapter(
+              child: Center(
+                child: Padding(
+                  padding: EdgeInsets.all(32.0),
+                  child: CircularProgressIndicator(),
+                ),
+              ),
+            )
+          else if (_selectedIndex == 0)
+            _buildTodayView(context, palette)
+          else
+            _buildMealPlansView(context, palette),
         ],
       ),
     );
   }
 
-  Widget _buildToggleButton(BuildContext context, {required String label, required bool isSelected, required VoidCallback onTap}) {
+  Widget _buildToggleButton(
+    BuildContext context, {
+    required String label,
+    required bool isSelected,
+    required VoidCallback onTap,
+  }) {
     final palette = AppTheme.colors(context);
     return GestureDetector(
       onTap: onTap,
@@ -266,11 +331,14 @@ class _NutritionTabState extends State<NutritionTab> {
         builder: (context, Box<FoodLog> box, _) {
           // Filter for today
           final today = DateTime.now();
-          final meals = box.values.where((log) => 
-            log.timestamp.year == today.year && 
-            log.timestamp.month == today.month && 
-            log.timestamp.day == today.day
-          ).toList();
+          final meals = box.values
+              .where(
+                (log) =>
+                    log.timestamp.year == today.year &&
+                    log.timestamp.month == today.month &&
+                    log.timestamp.day == today.day,
+              )
+              .toList();
 
           // Calculate totals
           int totalCalories = 0;
@@ -311,7 +379,12 @@ class _NutritionTabState extends State<NutritionTab> {
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
-                        Text('Today\'s Meals', style: AppTheme.header(context: context).copyWith(fontSize: 18)),
+                        Text(
+                          'Today\'s Meals',
+                          style: AppTheme.header(
+                            context: context,
+                          ).copyWith(fontSize: 18),
+                        ),
                         InkWell(
                           onTap: _showAddMealSheet,
                           child: Container(
@@ -320,7 +393,11 @@ class _NutritionTabState extends State<NutritionTab> {
                               color: palette.primary,
                               shape: BoxShape.circle,
                             ),
-                            child: Icon(Icons.add, color: palette.surface, size: 20),
+                            child: Icon(
+                              Icons.add,
+                              color: palette.surface,
+                              size: 20,
+                            ),
                           ),
                         ),
                       ],
@@ -339,7 +416,11 @@ class _NutritionTabState extends State<NutritionTab> {
                       padding: const EdgeInsets.all(32.0),
                       child: Column(
                         children: [
-                          Icon(Icons.restaurant_menu, size: 48, color: palette.textTertiary.withValues(alpha: 0.5)),
+                          Icon(
+                            Icons.restaurant_menu,
+                            size: 48,
+                            color: palette.textTertiary.withValues(alpha: 0.5),
+                          ),
                           const SizedBox(height: 16),
                           Text(
                             'No meals logged today',
@@ -355,21 +436,26 @@ class _NutritionTabState extends State<NutritionTab> {
                   ),
                 )
               else
-                ...meals.map((meal) => Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 8),
-                  child: _buildMealCard(
-                    context,
-                    meal: meal,
-                    label: meal.mealType,
-                    time: DateFormat('h:mm a').format(meal.timestamp),
-                    name: meal.mealName,
-                    calories: meal.calories ?? 0,
-                    protein: meal.protein ?? 0,
-                    carbs: meal.carbs ?? 0,
-                    fat: meal.fat ?? 0,
-                    palette: palette,
+                ...meals.map(
+                  (meal) => Padding(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 20,
+                      vertical: 8,
+                    ),
+                    child: _buildMealCard(
+                      context,
+                      meal: meal,
+                      label: meal.mealType,
+                      time: DateFormat('h:mm a').format(meal.timestamp),
+                      name: meal.mealName,
+                      calories: meal.calories ?? 0,
+                      protein: meal.protein ?? 0,
+                      carbs: meal.carbs ?? 0,
+                      fat: meal.fat ?? 0,
+                      palette: palette,
+                    ),
                   ),
-                )),
+                ),
 
               // Daily Tip
               Padding(
@@ -388,7 +474,10 @@ class _NutritionTabState extends State<NutritionTab> {
                           color: palette.surface.withValues(alpha: 0.2),
                           borderRadius: BorderRadius.circular(12),
                         ),
-                        child: Icon(Icons.lightbulb_outline, color: palette.surface),
+                        child: Icon(
+                          Icons.lightbulb_outline,
+                          color: palette.surface,
+                        ),
                       ),
                       const SizedBox(width: 16),
                       Expanded(
@@ -426,7 +515,8 @@ class _NutritionTabState extends State<NutritionTab> {
     );
   }
 
-  Widget _buildMealCard(BuildContext context, {
+  Widget _buildMealCard(
+    BuildContext context, {
     required FoodLog meal,
     required String label,
     required String time,
@@ -452,7 +542,10 @@ class _NutritionTabState extends State<NutritionTab> {
               Row(
                 children: [
                   Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 8,
+                      vertical: 4,
+                    ),
                     decoration: BoxDecoration(
                       color: palette.primary.withValues(alpha: 0.1),
                       borderRadius: BorderRadius.circular(8),
@@ -467,7 +560,11 @@ class _NutritionTabState extends State<NutritionTab> {
                     ),
                   ),
                   const SizedBox(width: 8),
-                  Icon(Icons.access_time, size: 14, color: palette.textTertiary),
+                  Icon(
+                    Icons.access_time,
+                    size: 14,
+                    color: palette.textTertiary,
+                  ),
                   const SizedBox(width: 4),
                   Text(time, style: AppTheme.caption(context: context)),
                 ],
@@ -485,11 +582,20 @@ class _NutritionTabState extends State<NutritionTab> {
                           fontSize: 16,
                         ),
                       ),
-                      Text('kcal', style: AppTheme.caption(context: context).copyWith(fontSize: 10)),
+                      Text(
+                        'kcal',
+                        style: AppTheme.caption(
+                          context: context,
+                        ).copyWith(fontSize: 10),
+                      ),
                     ],
                   ),
                   PopupMenuButton<String>(
-                    icon: Icon(Icons.more_vert, color: palette.textSecondary, size: 20),
+                    icon: Icon(
+                      Icons.more_vert,
+                      color: palette.textSecondary,
+                      size: 20,
+                    ),
                     color: palette.surface,
                     onSelected: (value) {
                       if (value == 'edit') {
@@ -505,7 +611,10 @@ class _NutritionTabState extends State<NutritionTab> {
                           children: [
                             Icon(Icons.edit, size: 18, color: palette.primary),
                             const SizedBox(width: 8),
-                            Text('Edit', style: TextStyle(color: palette.textPrimary)),
+                            Text(
+                              'Edit',
+                              style: TextStyle(color: palette.textPrimary),
+                            ),
                           ],
                         ),
                       ),
@@ -515,7 +624,10 @@ class _NutritionTabState extends State<NutritionTab> {
                           children: [
                             Icon(Icons.delete, size: 18, color: palette.error),
                             const SizedBox(width: 8),
-                            Text('Delete', style: TextStyle(color: palette.textPrimary)),
+                            Text(
+                              'Delete',
+                              style: TextStyle(color: palette.textPrimary),
+                            ),
                           ],
                         ),
                       ),
@@ -533,7 +645,12 @@ class _NutritionTabState extends State<NutritionTab> {
           const SizedBox(height: 12),
           Row(
             children: [
-              _buildMealMacro('Protein', '${protein}g', palette.primary, palette),
+              _buildMealMacro(
+                'Protein',
+                '${protein}g',
+                palette.primary,
+                palette,
+              ),
               const SizedBox(width: 16),
               _buildMealMacro('Carbs', '${carbs}g', palette.success, palette),
               const SizedBox(width: 16),
@@ -545,11 +662,26 @@ class _NutritionTabState extends State<NutritionTab> {
     );
   }
 
-  Widget _buildMealMacro(String label, String value, Color color, dynamic palette) {
+  Widget _buildMealMacro(
+    String label,
+    String value,
+    Color color,
+    dynamic palette,
+  ) {
     return Row(
       children: [
-        Text('$label: ', style: TextStyle(color: palette.textSecondary, fontSize: 12)),
-        Text(value, style: TextStyle(color: color, fontWeight: FontWeight.bold, fontSize: 12)),
+        Text(
+          '$label: ',
+          style: TextStyle(color: palette.textSecondary, fontSize: 12),
+        ),
+        Text(
+          value,
+          style: TextStyle(
+            color: color,
+            fontWeight: FontWeight.bold,
+            fontSize: 12,
+          ),
+        ),
       ],
     );
   }
@@ -561,39 +693,42 @@ class _NutritionTabState extends State<NutritionTab> {
         builder: (context, Box<MealPlan> box, _) {
           final customPlans = box.values.toList();
           final allPlans = [..._defaultPlans, ...customPlans];
-          
+
           return Column(
             children: [
-              ...allPlans.map((plan) => Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 8),
-                child: MealPlanCard(
-                  title: plan.title,
-                  description: plan.description,
-                  tag: plan.tag,
-                  calories: plan.calories,
-                  meals: plan.mealsCount,
-                  icon: plan.icon,
-                  color: plan.color,
-                  onTap: () {
-                    Navigator.push(
-                      context,
-                      MaterialPageRoute(
-                        builder: (context) => MealPlanDetailsScreen(
-                          title: plan.title,
-                          description: plan.description,
-                          tag: plan.tag,
-                          calories: plan.calories,
-                          meals: plan.mealsCount,
-                          icon: plan.icon,
-                          color: plan.color,
-                          sampleMeals: plan.sampleMeals,
+              for (var plan in allPlans)
+                Padding(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 20,
+                    vertical: 8,
+                  ),
+                  child: MealPlanCard(
+                    title: plan.title,
+                    description: plan.description,
+                    tag: plan.tag,
+                    calories: plan.calories,
+                    meals: plan.mealsCount,
+                    icon: plan.icon,
+                    color: plan.color,
+                    onTap: () {
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (context) => MealPlanDetailsScreen(
+                            title: plan.title,
+                            description: plan.description,
+                            tag: plan.tag,
+                            calories: plan.calories,
+                            meals: plan.mealsCount,
+                            icon: plan.icon,
+                            color: plan.color,
+                            sampleMeals: plan.sampleMeals,
+                          ),
                         ),
-                      ),
-                    );
-                  },
+                      );
+                    },
+                  ),
                 ),
-              )),
-              
               // Custom Plan CTA
               Padding(
                 padding: const EdgeInsets.all(20),
@@ -639,7 +774,10 @@ class _NutritionTabState extends State<NutritionTab> {
                           shape: RoundedRectangleBorder(
                             borderRadius: BorderRadius.circular(12),
                           ),
-                          padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 24,
+                            vertical: 12,
+                          ),
                         ),
                         child: const Text(
                           'Create Custom Plan',
@@ -668,7 +806,7 @@ class _NutritionTabState extends State<NutritionTab> {
 
   void _deleteMeal(FoodLog meal) {
     final palette = AppTheme.colors(context);
-    
+
     showDialog(
       context: context,
       builder: (context) => AlertDialog(
@@ -684,7 +822,10 @@ class _NutritionTabState extends State<NutritionTab> {
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context),
-            child: Text('Cancel', style: TextStyle(color: palette.textSecondary)),
+            child: Text(
+              'Cancel',
+              style: TextStyle(color: palette.textSecondary),
+            ),
           ),
           TextButton(
             onPressed: () {
