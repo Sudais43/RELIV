@@ -34,6 +34,12 @@ class AppColors {
   static const Color error        = Color(0xFFEF4444); // Red
   static const Color info         = Color(0xFF3B82F6); // Blue
 
+  // Backward-compatible aliases used by legacy screens.
+  static const Color snow = snowWhite;
+  static const Color tealShimmer = softTeal;
+  static const Color tealBreeze = deepTeal;
+  static const Color honolulu = honoluluBlue;
+
   // ════════════════════════════════════════════════════════════════════════════════
   // INTERACTION GRADIENTS (IxD Polish)
   // ════════════════════════════════════════════════════════════════════════════════
@@ -171,6 +177,13 @@ class ColorPalette extends ThemeExtension<ColorPalette> {
     required this.focusRing,
     required this.overlay,
   });
+
+  // Backward-compatible semantic aliases used in older UI modules.
+  Color get border => surfaceVariant;
+  Color get disabled => textTertiary.withValues(alpha: 0.6);
+  Color get foodColor => success;
+  Color get activityColor => info;
+  Color get medicationColor => warning;
 
   @override
   ColorPalette copyWith({

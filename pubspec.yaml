@@ -88,6 +88,7 @@ flutter:
   #   - images/a_dot_ham.jpeg
   assets:
     - lib/sample_data/meals.json
+    - lib/sample_data/meals_data.json.json
     - lib/sample_data/exercises.json
     - lib/sample_data/medicines.json
 

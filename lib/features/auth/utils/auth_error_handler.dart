@@ -4,10 +4,24 @@
 /// Following principle: NEVER expose raw error messages to users
 
 import 'package:supabase_flutter/supabase_flutter.dart';
+import 'package:google_sign_in/google_sign_in.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 
 class AuthErrorHandler {
   /// Maps Supabase AuthException to user-friendly message
   static String getErrorMessage(dynamic error) {
+    if (error == null) {
+      return 'Google sign-in was canceled';
+    }
+
+    if (error is GoogleSignInException) {
+      return _mapGoogleSignInException(error);
+    }
+
+    if (error is FirebaseAuthException) {
+      return _mapFirebaseAuthException(error);
+    }
+
     if (error is AuthException) {
       return _mapAuthException(error);
     }
@@ -20,6 +34,47 @@ class AuthErrorHandler {
 
     // Generic fallback (should rarely be seen)
     return 'Something went wrong. Please try again';
+  }
+
+  /// Maps GoogleSignInException to friendly message
+  static String _mapGoogleSignInException(GoogleSignInException e) {
+    final codeText = e.code.toString().toLowerCase();
+    final message = (e.description ?? '').toLowerCase();
+
+    // Some Android flows report enum code as "canceled" while description carries
+    // the real root cause, e.g. "[16] Account reauth failed".
+    if (message.contains('[16]') || message.contains('account reauth failed')) {
+      return 'Google account needs re-verification. Open Google account settings and try again.';
+    }
+
+    if (codeText.contains('canceled') || codeText.contains('cancel')) {
+      return 'Google sign-in was canceled';
+    }
+
+    if (message.contains('network') || message.contains('timeout')) {
+      return 'Google sign-in failed due to network issues. Please try again.';
+    }
+
+    return 'Google sign-in failed. Please try again.';
+  }
+
+  /// Maps FirebaseAuthException to friendly message
+  static String _mapFirebaseAuthException(FirebaseAuthException e) {
+    final code = e.code.toLowerCase();
+
+    if (code == 'account-exists-with-different-credential') {
+      return 'An account already exists with this email using a different sign-in method.';
+    }
+
+    if (code == 'network-request-failed') {
+      return 'Check your internet connection and try again';
+    }
+
+    if (code == 'invalid-credential' || code == 'invalid-verification-code') {
+      return 'Google sign-in credentials are invalid. Please try again.';
+    }
+
+    return e.message ?? 'Authentication failed. Please try again.';
   }
 
   /// Maps specific AuthException to friendly message

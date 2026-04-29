@@ -1,6 +1,13 @@
+import 'dart:convert';
+
+import 'package:flutter/foundation.dart';
+import 'package:flutter/services.dart';
+
 /// Data Reference Service
-/// Provides common Pakistani foods with calorie information
+/// Provides meal reference data with calorie and macro information.
 class DataReferenceService {
+  static const String _mealAssetPath = 'lib/sample_data/meals_data.json.json';
+
   static final List<Map<String, dynamic>> commonFoods = [
     // Pakistani Staples
     {'name': 'Chicken Biryani (1 plate)', 'calories': 450},
@@ -62,12 +69,88 @@ class DataReferenceService {
     {'name': 'Watermelon (1 cup)', 'calories': 46},
   ];
 
+  static final List<Map<String, dynamic>> _mealDataCache = [];
+  static bool _mealDataLoaded = false;
+  static Future<void>? _mealDataLoading;
+
+  static Future<void> preloadMealData() {
+    if (_mealDataLoaded) {
+      return Future.value();
+    }
+
+    _mealDataLoading ??= _loadMealData();
+    return _mealDataLoading!;
+  }
+
+  static Future<void> _loadMealData() async {
+    try {
+      final rawData = await rootBundle.loadString(_mealAssetPath);
+      final decoded = jsonDecode(rawData);
+
+      if (decoded is List) {
+        _mealDataCache
+          ..clear()
+          ..addAll(
+            decoded
+                .whereType<Map<String, dynamic>>()
+                .map(_normalizeMealRecord)
+                .toList(),
+          );
+        _mealDataLoaded = true;
+        return;
+      }
+
+      throw StateError('Meal data asset is not a JSON list.');
+    } catch (e) {
+      debugPrint('Meal data preload failed: $e');
+      _mealDataCache
+        ..clear()
+        ..addAll(commonFoods);
+      _mealDataLoaded = true;
+    }
+  }
+
+  static Map<String, dynamic> _normalizeMealRecord(Map<String, dynamic> meal) {
+    return {
+      'id': meal['id'] ?? meal['name'],
+      'name': meal['name'],
+      'category': meal['category'],
+      'calories': _toInt(meal['calories_kcal'] ?? meal['calories']),
+      'carbs': _toInt(meal['carbohydrates_g'] ?? meal['carbs_g'] ?? meal['carbs']),
+      'protein': _toInt(meal['protein_g'] ?? meal['protein']),
+      'fat': _toInt(meal['fats_g'] ?? meal['fat_g'] ?? meal['fat']),
+      'fiber': _toInt(meal['fibre_g'] ?? meal['fiber_g'] ?? meal['fiber']),
+      'sugar': _toInt(meal['free_sugar_g'] ?? meal['sugar_g'] ?? meal['sugar']),
+      'sodium': _toInt(meal['sodium_mg'] ?? meal['sodium']),
+      'servingSize': meal['serving_size_grams'],
+      'region': meal['region'],
+      'isVeg': meal['is_veg'],
+      'isTraditionalPakistani': meal['is_traditional_pakistani'],
+      'source': 'meals_data.json.json',
+      'raw': meal,
+    };
+  }
+
+  static int _toInt(dynamic value) {
+    if (value == null) return 0;
+    if (value is int) return value;
+    if (value is double) return value.round();
+    return double.tryParse(value.toString())?.round() ?? 0;
+  }
+
+  static List<Map<String, dynamic>> get _allFoods {
+    if (_mealDataCache.isNotEmpty) {
+      return _mealDataCache;
+    }
+    return commonFoods;
+  }
+
   /// Search foods by query
   static List<Map<String, dynamic>> searchFoods(String query) {
-    if (query.isEmpty) return commonFoods;
+    if (query.isEmpty) return _allFoods;
     
     final lowerQuery = query.toLowerCase();
-    return commonFoods.where((food) {
+    return _allFoods.where((food) {
       final name = (food['name'] as String).toLowerCase();
       return name.contains(lowerQuery);
     }).toList();
@@ -76,7 +159,7 @@ class DataReferenceService {
   /// Get food by exact name
   static Map<String, dynamic>? getFoodByName(String name) {
     try {
-      return commonFoods.firstWhere(
+      return _allFoods.firstWhere(
         (food) => food['name'] == name,
       );
     } catch (e) {

@@ -19,7 +19,9 @@ import 'features/profile/models/user_profile_model.dart';
 import 'features/workout/models/workout_model.dart';
 import 'features/nutrition/models/meal_plan_model.dart';
 import 'features/workout/models/workout_log_model.dart';
+import 'features/settings/provider/theme_mode_provider.dart';
 import 'package:firebase_app_check/firebase_app_check.dart';
+import 'core/services/data_reference_service.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -57,6 +59,8 @@ void main() async {
     await Hive.openBox<MealPlan>('meal_plans');
     await Hive.openBox<WorkoutLog>('workout_logs');
 
+    await DataReferenceService.preloadMealData();
+
     runApp(
       MultiProvider(
         providers: [
@@ -64,6 +68,7 @@ void main() async {
           ChangeNotifierProvider(create: (_) => NutritionProvider()),
           ChangeNotifierProvider(create: (_) => WorkoutProvider()),
           ChangeNotifierProvider(create: (_) => ProfileProvider()),
+          ChangeNotifierProvider(create: (_) => ThemeModeProvider()),
         ],
         child: const MyApp(),
       ),
@@ -93,12 +98,21 @@ class MyApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    ThemeMode themeMode = ThemeMode.system;
+    try {
+      themeMode = context.watch<ThemeModeProvider>().themeMode;
+    } on ProviderNotFoundException {
+      // Can happen right after adding a new provider and using hot reload.
+      // A hot restart will mount the new provider tree.
+      themeMode = ThemeMode.system;
+    }
+
     return MaterialApp(
       debugShowCheckedModeBanner: false,
       title: 'Reliv — AI Health Companion',
       theme: AppTheme.lightTheme,
       darkTheme: AppTheme.darkTheme,
-      themeMode: ThemeMode.system,
+      themeMode: themeMode,
       home: const AuthGate(),
     );
   }

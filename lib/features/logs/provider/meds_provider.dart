@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:firebase_auth/firebase_auth.dart';
-import '../../medication/models/medication_model.dart';
+import 'package:reliv/features/medication/models/medication_model.dart';
 import '../repositories/meds_repository.dart';
 
 class MedsProvider extends ChangeNotifier {

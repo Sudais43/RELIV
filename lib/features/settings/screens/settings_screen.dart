@@ -6,8 +6,8 @@ import '../../../core/theme/app_theme.dart';
 import '../../../core/widgets/glass_card.dart';
 import '../../auth/services/auth_service.dart';
 import '../../profile/screens/profile_setup_screen.dart';
-import '../../profile/models/user_profile_model.dart';
 import '../../profile/provider/profile_provider.dart';
+import '../provider/theme_mode_provider.dart';
 import '../../../auth_gate.dart';
 
 class SettingsScreen extends StatefulWidget {
@@ -130,7 +130,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
     // Get user profile data
     final profileProvider = context.watch<ProfileProvider>();
     final profile = profileProvider.profile;
-    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final themeModeProvider = context.watch<ThemeModeProvider>();
+    final themeMode = themeModeProvider.themeMode;
 
     final userName = profile?.name ?? "User";
     final userAge = profile?.age;
@@ -256,9 +257,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
                       icon: Icons.dark_mode_rounded,
                       iconColor: palette.primary,
                       title: "Appearance",
-                      subtitle: "System default",
+                      subtitle: _themeModeLabel(themeMode),
                       onTap: () {
-                        // Show theme picker
+                        _showThemePicker(context, themeModeProvider);
                       },
                     ),
                   ],
@@ -332,6 +333,121 @@ class _SettingsScreenState extends State<SettingsScreen> {
         ),
         ),
       ),
+    );
+  }
+
+  String _themeModeLabel(ThemeMode mode) {
+    switch (mode) {
+      case ThemeMode.light:
+        return 'Light mode';
+      case ThemeMode.dark:
+        return 'Dark mode';
+      case ThemeMode.system:
+        return 'System default';
+    }
+  }
+
+  Future<void> _showThemePicker(
+    BuildContext context,
+    ThemeModeProvider themeModeProvider,
+  ) async {
+    final palette = AppTheme.colors(context);
+    final currentMode = themeModeProvider.themeMode;
+
+    await showModalBottomSheet(
+      context: context,
+      backgroundColor: Colors.transparent,
+      builder: (context) {
+        return Container(
+          decoration: BoxDecoration(
+            color: palette.surface,
+            borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
+          ),
+          padding: const EdgeInsets.fromLTRB(20, 14, 20, 20),
+          child: SafeArea(
+            top: false,
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Center(
+                  child: Container(
+                    width: 40,
+                    height: 4,
+                    decoration: BoxDecoration(
+                      color: palette.textTertiary.withValues(alpha: 0.25),
+                      borderRadius: BorderRadius.circular(2),
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 16),
+                Text(
+                  'Choose appearance',
+                  style: AppTheme.subHeader(context: context),
+                ),
+                const SizedBox(height: 8),
+                _buildThemeOptionTile(
+                  context,
+                  label: 'System default',
+                  mode: ThemeMode.system,
+                  selectedMode: currentMode,
+                  onSelected: () async {
+                    await themeModeProvider.setThemeMode(ThemeMode.system);
+                    if (context.mounted) Navigator.pop(context);
+                  },
+                ),
+                _buildThemeOptionTile(
+                  context,
+                  label: 'Light mode',
+                  mode: ThemeMode.light,
+                  selectedMode: currentMode,
+                  onSelected: () async {
+                    await themeModeProvider.setThemeMode(ThemeMode.light);
+                    if (context.mounted) Navigator.pop(context);
+                  },
+                ),
+                _buildThemeOptionTile(
+                  context,
+                  label: 'Dark mode',
+                  mode: ThemeMode.dark,
+                  selectedMode: currentMode,
+                  onSelected: () async {
+                    await themeModeProvider.setThemeMode(ThemeMode.dark);
+                    if (context.mounted) Navigator.pop(context);
+                  },
+                ),
+              ],
+            ),
+          ),
+        );
+      },
+    );
+  }
+
+  Widget _buildThemeOptionTile(
+    BuildContext context, {
+    required String label,
+    required ThemeMode mode,
+    required ThemeMode selectedMode,
+    required VoidCallback onSelected,
+  }) {
+    final palette = AppTheme.colors(context);
+    final isSelected = mode == selectedMode;
+
+    return ListTile(
+      contentPadding: EdgeInsets.zero,
+      title: Text(
+        label,
+        style: AppTheme.body(context: context).copyWith(
+          color: palette.textPrimary,
+          fontWeight: isSelected ? FontWeight.w600 : FontWeight.w400,
+        ),
+      ),
+      trailing: Icon(
+        isSelected ? Icons.radio_button_checked : Icons.radio_button_off,
+        color: isSelected ? palette.primary : palette.textTertiary,
+      ),
+      onTap: onSelected,
     );
   }
 

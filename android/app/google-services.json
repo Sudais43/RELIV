@@ -14,11 +14,11 @@
       },
       "oauth_client": [
         {
-          "client_id": "684615191407-aak7iuqs65k4aqujn6u550ptb75lmfvs.apps.googleusercontent.com",
+          "client_id": "684615191407-vretq4qf5e5n426tv1f00nc200li2ikh.apps.googleusercontent.com",
           "client_type": 1,
           "android_info": {
             "package_name": "com.example.reliv",
-            "certificate_hash": "90ae5885656b5d56ee1c40d4959fd696a53513aa"
+            "certificate_hash": "037aef6dec958aaf030e341e8ebb2e9a4a20c8ae"
           }
         },
         {

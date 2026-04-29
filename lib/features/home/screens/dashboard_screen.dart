@@ -5,11 +5,11 @@ import 'package:provider/provider.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/theme/color_system.dart';
 import '../../../core/services/notification_service.dart';
-import '../../medication/models/medication_model.dart';
 import '../../nutrition/models/food_model.dart';
 import '../../workout/models/workout_log_model.dart';
 import '../../profile/models/user_profile_model.dart';
 import '../../profile/provider/profile_provider.dart';
+import '../../logs/provider/meds_provider.dart';
 import '../../ocr/screens/camera_screen.dart';
 import '../../analytics/screens/analytics_screen.dart';
 import '../../logs/screens/logs_screen.dart';
@@ -68,6 +68,7 @@ class _DashboardScreenState extends State<DashboardScreen> with AutomaticKeepAli
             builder: (context, profileProvider, _) {
               final profile = profileProvider.profile;
               final userName = profile?.name ?? 'User';
+              final medCount = context.watch<MedsProvider>().medications.length;
 
               return SingleChildScrollView(
                 padding: const EdgeInsets.all(24),
@@ -88,17 +89,12 @@ class _DashboardScreenState extends State<DashboardScreen> with AutomaticKeepAli
 
                   // 2. Daily Streaks Card
                   ValueListenableBuilder(
-                    valueListenable: Hive.box<Medication>('medications').listenable(),
-                    builder: (context, Box<Medication> medBox, _) {
+                    valueListenable: Hive.box<WorkoutLog>('workout_logs').listenable(),
+                    builder: (context, Box<WorkoutLog> workoutBox, _) {
                       return ValueListenableBuilder(
-                        valueListenable: Hive.box<WorkoutLog>('workout_logs').listenable(),
-                        builder: (context, Box<WorkoutLog> workoutBox, _) {
-                          return ValueListenableBuilder(
-                            valueListenable: Hive.box<FoodLog>('food_logs').listenable(),
-                            builder: (context, Box<FoodLog> foodBox, _) {
-                              return _buildDailyStreaksCard(palette);
-                            },
-                          );
+                        valueListenable: Hive.box<FoodLog>('food_logs').listenable(),
+                        builder: (context, Box<FoodLog> foodBox, _) {
+                          return _buildDailyStreaksCard(palette, medCount);
                         },
                       );
                     },
@@ -108,7 +104,7 @@ class _DashboardScreenState extends State<DashboardScreen> with AutomaticKeepAli
                   // 3. Today's Progress
                   Text("Today's Progress", style: AppTheme.subHeader(context: context)),
                   const SizedBox(height: 16),
-                  _buildProgressSection(),
+                  _buildProgressSection(palette, medCount),
                   const SizedBox(height: 24),
 
                   // 4. Health Metrics
@@ -134,13 +130,9 @@ class _DashboardScreenState extends State<DashboardScreen> with AutomaticKeepAli
     );
   }
 
-  Widget _buildDailyStreaksCard(ColorPalette palette) {
+  Widget _buildDailyStreaksCard(ColorPalette palette, int medCount) {
     // Calculate today's logs
     final today = DateTime.now();
-    
-    // Medicine logs
-    final medBox = Hive.box<Medication>('medications');
-    final medCount = medBox.length;
     
     // Exercise logs
     final workoutBox = Hive.box<WorkoutLog>('workout_logs');
@@ -232,41 +224,34 @@ class _DashboardScreenState extends State<DashboardScreen> with AutomaticKeepAli
     );
   }
 
-  Widget _buildProgressSection(ColorPalette palette) {
+  Widget _buildProgressSection(ColorPalette palette, int medCount) {
     return Column(
       children: [
         // Medicine Progress
-        ValueListenableBuilder(
-          valueListenable: Hive.box<Medication>('medications').listenable(),
-          builder: (context, Box<Medication> box, _) {
-            final total = box.length;
-            // Mocking 'taken' as 0 for now since we don't track it yet
-            return _buildProgressCard(
-              palette,
-              icon: Icons.medication_outlined,
-              iconColor: palette.medicationColor,
-              iconBg: palette.medicationColor.withValues(alpha: 0.1),
-              title: "Medicine Log",
-              subtitle: "$total scheduled today",
-              progress: total > 0 ? 0.0 : 0.0, // Placeholder
-              progressLabel: "0%",
-              tabIndex: 0, // Navigate to Meds tab
-            );
-          },
+        _buildProgressCard(
+          palette,
+          icon: Icons.medication_outlined,
+          iconColor: palette.medicationColor,
+          iconBg: palette.medicationColor.withValues(alpha: 0.1),
+          title: "Medicine Log",
+          subtitle: "$medCount scheduled today",
+          progress: medCount > 0 ? 1.0 : 0.0,
+          progressLabel: medCount > 0 ? "100%" : "0%",
+          tabIndex: 0,
         ),
         const SizedBox(height: 12),
-        
+
         // Exercise Progress
         ValueListenableBuilder(
           valueListenable: Hive.box<WorkoutLog>('workout_logs').listenable(),
           builder: (context, Box<WorkoutLog> box, _) {
             final today = DateTime.now();
-            final todayLogs = box.values.where((log) => 
-              log.timestamp.year == today.year && 
-              log.timestamp.month == today.month && 
+            final todayLogs = box.values.where((log) =>
+              log.timestamp.year == today.year &&
+              log.timestamp.month == today.month &&
               log.timestamp.day == today.day
             ).length;
-            
+
             return _buildProgressCard(
               palette,
               icon: Icons.fitness_center_outlined,
@@ -276,31 +261,37 @@ class _DashboardScreenState extends State<DashboardScreen> with AutomaticKeepAli
               subtitle: "$todayLogs completed today",
               progress: todayLogs > 0 ? 1.0 : 0.0,
               progressLabel: todayLogs > 0 ? "100%" : "0%",
-              tabIndex: 2, // Navigate to Workout tab
+              tabIndex: 2,
             );
           },
         ),
         const SizedBox(height: 12),
 
-                    // Nutrition Progress
-                    _buildProgressCard(
-                      palette,
-                      icon: Icons.apple_outlined,
-                      iconColor: palette.success,
-                      iconBg: palette.success.withValues(alpha: 0.1),
-                      title: "Meal Log",
-                      subtitle: "$nutritionLogs logged today",
-                      progress: nutritionLogs > 0 ? 1.0 : 0.0,
-                      progressLabel: nutritionLogs > 0 ? "100%" : "0%",
-                      tabIndex: 1, // Navigate to Nutrition tab
-                    ),
-                  ],
-                );
-              },
+        // Nutrition Progress
+        ValueListenableBuilder(
+          valueListenable: Hive.box<FoodLog>('food_logs').listenable(),
+          builder: (context, Box<FoodLog> box, _) {
+            final today = DateTime.now();
+            final nutritionLogs = box.values.where((log) =>
+              log.timestamp.year == today.year &&
+              log.timestamp.month == today.month &&
+              log.timestamp.day == today.day
+            ).length;
+
+            return _buildProgressCard(
+              palette,
+              icon: Icons.apple_outlined,
+              iconColor: palette.success,
+              iconBg: palette.success.withValues(alpha: 0.1),
+              title: "Meal Log",
+              subtitle: "$nutritionLogs logged today",
+              progress: nutritionLogs > 0 ? 1.0 : 0.0,
+              progressLabel: nutritionLogs > 0 ? "100%" : "0%",
+              tabIndex: 1,
             );
           },
-        );
-      },
+        ),
+      ],
     );
   }
 

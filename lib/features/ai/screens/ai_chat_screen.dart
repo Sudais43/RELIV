@@ -162,7 +162,6 @@ class _AIChatScreenState extends State<AIChatScreen> {
 
   @override
   Widget build(BuildContext context) {
-    super.build(context);
     final palette = AppTheme.colors(context);
     final isDark = Theme.of(context).brightness == Brightness.dark;
 

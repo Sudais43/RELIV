@@ -11,7 +11,7 @@
 
 import 'dart:async';
 import 'package:flutter/material.dart';
-// import 'package:supabase_flutter/supabase_flutter.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 import '../../../core/theme/color_system.dart';
 import '../../../core/theme/app_theme.dart';
 import '../services/auth_service.dart';
@@ -51,7 +51,7 @@ class _EnhancedRegisterScreenState extends State<EnhancedRegisterScreen> {
   String? _passwordError;
   String? _confirmPasswordError;
 
-  late final StreamSubscription<AuthState> _authSubscription;
+  late final StreamSubscription<User?> _authSubscription;
 
   ColorPalette get palette => AppTheme.colors(context);
 
@@ -64,9 +64,9 @@ class _EnhancedRegisterScreenState extends State<EnhancedRegisterScreen> {
     _passwordController.addListener(_validatePasswordRealtime);
     _confirmPasswordController.addListener(_validateConfirmPasswordRealtime);
 
-    // Listen for auth state changes (e.g. Google Login success or Auto-Login after signup)
-    _authSubscription = Supabase.instance.client.auth.onAuthStateChange.listen((data) {
-      if (data.session != null && mounted) {
+    // Listen for verified auth state changes (Google login or verified email sessions).
+    _authSubscription = FirebaseAuth.instance.authStateChanges().listen((user) {
+      if (user != null && user.emailVerified && mounted) {
         // User is logged in. Pop everything to go back to AuthGate (which will show MainScaffold)
         Navigator.of(context).popUntil((route) => route.isFirst);
       }
@@ -180,11 +180,11 @@ class _EnhancedRegisterScreenState extends State<EnhancedRegisterScreen> {
       
       if (!mounted) return;
       
-      // If session is null, it means email confirmation is required
-      if (response.session == null) {
+      // Firebase can sign users in immediately; if not verified, guide user to verify email.
+      if (response.user != null && !response.user!.emailVerified) {
         _showSuccessDialog();
       } else {
-        // If session exists, the auth listener will handle navigation
+        // Verified session will be handled by auth listener.
       }
       
     } on Exception catch (e) {

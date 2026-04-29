@@ -18,6 +18,9 @@ class AddFoodScreen extends StatefulWidget {
 class _AddFoodScreenState extends State<AddFoodScreen> {
   String _mealName = '';
   int? _selectedCalories;
+  int? _selectedProtein;
+  int? _selectedCarbs;
+  int? _selectedFat;
   String _selectedType = "Breakfast";
   final List<String> _types = ["Breakfast", "Lunch", "Dinner", "Snack"];
 
@@ -27,6 +30,9 @@ class _AddFoodScreenState extends State<AddFoodScreen> {
     if (widget.foodLog != null) {
       _mealName = widget.foodLog!.mealName;
       _selectedCalories = widget.foodLog!.calories;
+      _selectedProtein = widget.foodLog!.protein;
+      _selectedCarbs = widget.foodLog!.carbs;
+      _selectedFat = widget.foodLog!.fat;
       _selectedType = widget.foodLog!.mealType;
     }
   }
@@ -35,6 +41,9 @@ class _AddFoodScreenState extends State<AddFoodScreen> {
     setState(() {
       _mealName = food['name'] as String;
       _selectedCalories = food['calories'] as int;
+      _selectedProtein = food['protein'] as int?;
+      _selectedCarbs = food['carbs'] as int?;
+      _selectedFat = food['fat'] as int?;
     });
   }
 
@@ -57,6 +66,9 @@ class _AddFoodScreenState extends State<AddFoodScreen> {
       widget.foodLog!.mealName = _mealName;
       widget.foodLog!.mealType = _selectedType;
       widget.foodLog!.calories = _selectedCalories;
+      widget.foodLog!.protein = _selectedProtein;
+      widget.foodLog!.carbs = _selectedCarbs;
+      widget.foodLog!.fat = _selectedFat;
       await widget.foodLog!.save();
     } else {
       final log = FoodLog(
@@ -64,6 +76,9 @@ class _AddFoodScreenState extends State<AddFoodScreen> {
         mealType: _selectedType,
         timestamp: DateTime.now(),
         calories: _selectedCalories,
+        protein: _selectedProtein,
+        carbs: _selectedCarbs,
+        fat: _selectedFat,
       );
       Hive.box<FoodLog>('food_logs').add(log);
     }
@@ -75,7 +90,7 @@ class _AddFoodScreenState extends State<AddFoodScreen> {
             widget.foodLog != null
                 ? '✅ Meal updated successfully!'
                 : (_selectedCalories != null
-                    ? '✅ Meal logged: $_selectedCalories kcal'
+                    ? '✅ Meal logged: $_selectedCalories kcal (P: ${_selectedProtein ?? 0}g, C: ${_selectedCarbs ?? 0}g, F: ${_selectedFat ?? 0}g)'
                     : '✅ Meal logged successfully!'),
           ),
           backgroundColor: AppTheme.colors(context).success,
@@ -276,7 +291,7 @@ class _AddFoodScreenState extends State<AddFoodScreen> {
                                         borderRadius: BorderRadius.circular(6),
                                       ),
                                       child: Text(
-                                        '${food['calories']} kcal',
+                                        '${food['calories']} kcal • P ${food['protein'] ?? 0}g • C ${food['carbs'] ?? 0}g • F ${food['fat'] ?? 0}g',
                                         style: TextStyle(
                                           color: AppTheme.colors(context).success,
                                           fontSize: 12,
