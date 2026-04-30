@@ -9,8 +9,9 @@
 /// - Clear success/error feedback
 /// - Smooth animations
 
+import 'dart:async';
 import 'package:flutter/material.dart';
-// import 'package:supabase_flutter/supabase_flutter.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 import '../../../core/theme/color_system.dart';
 import '../../../core/theme/app_theme.dart';
 import '../services/auth_service.dart';
@@ -50,6 +51,8 @@ class _EnhancedRegisterScreenState extends State<EnhancedRegisterScreen> {
   String? _passwordError;
   String? _confirmPasswordError;
 
+  late final StreamSubscription<User?> _authSubscription;
+
   ColorPalette get palette => AppTheme.colors(context);
 
   @override
@@ -60,10 +63,19 @@ class _EnhancedRegisterScreenState extends State<EnhancedRegisterScreen> {
     _emailController.addListener(_validateEmailRealtime);
     _passwordController.addListener(_validatePasswordRealtime);
     _confirmPasswordController.addListener(_validateConfirmPasswordRealtime);
+
+    // Listen for verified auth state changes (Google login or verified email sessions).
+    _authSubscription = FirebaseAuth.instance.authStateChanges().listen((user) {
+      if (user != null && user.emailVerified && mounted) {
+        // User is logged in. Pop everything to go back to AuthGate (which will show MainScaffold)
+        Navigator.of(context).popUntil((route) => route.isFirst);
+      }
+    });
   }
 
   @override
   void dispose() {
+    _authSubscription.cancel();
     _emailController.dispose();
     _passwordController.dispose();
     _confirmPasswordController.dispose();
@@ -161,15 +173,19 @@ class _EnhancedRegisterScreenState extends State<EnhancedRegisterScreen> {
     setState(() => _isLoading = true);
 
     try {
-      await _authService.signUp(
+      final response = await _authService.signUp(
         _emailController.text.trim(),
         _passwordController.text,
       );
       
       if (!mounted) return;
       
-      // Success! Show confirmation message
-      _showSuccessDialog();
+      // Firebase can sign users in immediately; if not verified, guide user to verify email.
+      if (response.user != null && !response.user!.emailVerified) {
+        _showSuccessDialog();
+      } else {
+        // Verified session will be handled by auth listener.
+      }
       
     } on Exception catch (e) {
       if (!mounted) return;
@@ -271,8 +287,7 @@ class _EnhancedRegisterScreenState extends State<EnhancedRegisterScreen> {
   
   @override
   Widget build(BuildContext context) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-    
+
     return Scaffold(
       backgroundColor: palette.background,
       appBar: AppBar(
@@ -390,7 +405,7 @@ class _EnhancedRegisterScreenState extends State<EnhancedRegisterScreen> {
                   ? palette.error
                   : isValid
                       ? palette.success
-                      : palette.border,
+                      : palette.surfaceVariant,
               width: hasError || isValid ? 2 : 1,
             ),
           ),
@@ -472,7 +487,7 @@ class _EnhancedRegisterScreenState extends State<EnhancedRegisterScreen> {
                   ? palette.error
                   : isValid
                       ? palette.success
-                      : palette.border,
+                      : palette.surfaceVariant,
               width: hasError || isValid ? 2 : 1,
             ),
           ),
@@ -566,7 +581,7 @@ class _EnhancedRegisterScreenState extends State<EnhancedRegisterScreen> {
 
   Widget _buildStrengthBar(String currentStrength, String level) {
     bool isActive = false;
-    Color color = palette.border;
+    Color color = palette.surfaceVariant;
 
     if (currentStrength == 'weak' && level == 'weak') {
       isActive = true;
@@ -584,7 +599,7 @@ class _EnhancedRegisterScreenState extends State<EnhancedRegisterScreen> {
         duration: const Duration(milliseconds: 200),
         height: 4,
         decoration: BoxDecoration(
-          color: isActive ? color : palette.border,
+          color: isActive ? color : palette.surfaceVariant,
           borderRadius: BorderRadius.circular(2),
         ),
       ),
@@ -619,7 +634,7 @@ class _EnhancedRegisterScreenState extends State<EnhancedRegisterScreen> {
                   ? palette.error
                   : isValid
                       ? palette.success
-                      : palette.border,
+                      : palette.surfaceVariant,
               width: hasError || isValid ? 2 : 1,
             ),
           ),
@@ -701,8 +716,8 @@ class _EnhancedRegisterScreenState extends State<EnhancedRegisterScreen> {
           style: ElevatedButton.styleFrom(
             backgroundColor: _canSubmit
                 ? palette.primary
-                : palette.disabled,
-            disabledBackgroundColor: palette.disabled,
+                : palette.surfaceVariant,
+            disabledBackgroundColor: palette.surfaceVariant,
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(12),
             ),
@@ -736,7 +751,7 @@ class _EnhancedRegisterScreenState extends State<EnhancedRegisterScreen> {
   Widget _buildDivider() {
     return Row(
       children: [
-        Expanded(child: Divider(color: palette.divider)),
+        Expanded(child: Divider(color: palette.surfaceVariant)),
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: 16),
           child: Text(
@@ -744,7 +759,7 @@ class _EnhancedRegisterScreenState extends State<EnhancedRegisterScreen> {
             style: AppTheme.caption(color: palette.textTertiary),
           ),
         ),
-        Expanded(child: Divider(color: palette.divider)),
+        Expanded(child: Divider(color: palette.surfaceVariant)),
       ],
     );
   }
@@ -758,7 +773,7 @@ class _EnhancedRegisterScreenState extends State<EnhancedRegisterScreen> {
       onPressed: _isLoading ? null : _loginWithGoogle,
       style: OutlinedButton.styleFrom(
         padding: const EdgeInsets.symmetric(vertical: 16),
-        side: BorderSide(color: palette.border, width: 1.5),
+        side: BorderSide(color: palette.surfaceVariant, width: 1.5),
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(12),
         ),

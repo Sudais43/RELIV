@@ -10,6 +10,8 @@
 /// - Forgot password CTA
 /// - Accessible, forgiving UX
 
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import '../../../core/theme/color_system.dart';
@@ -50,6 +52,7 @@ class _EnhancedLoginScreenState extends State<EnhancedLoginScreen> {
 
   String? _emailError;
   String? _passwordError;
+  late final StreamSubscription<User?> _authSubscription;
 
   @override
   void initState() {
@@ -58,10 +61,21 @@ class _EnhancedLoginScreenState extends State<EnhancedLoginScreen> {
     // Real-time validation listeners
     _emailController.addListener(_validateEmailRealtime);
     _passwordController.addListener(_validatePasswordRealtime);
+
+    // Listen for auth state changes to close this screen if login is successful
+    _authSubscription = FirebaseAuth.instance.authStateChanges().listen((user) {
+      if (user != null && mounted) {
+        // If we were pushed manually, pop. If we are the root, AuthGate handles it.
+        if (Navigator.of(context).canPop()) {
+          Navigator.of(context).pop();
+        }
+      }
+    });
   }
 
   @override
   void dispose() {
+    _authSubscription.cancel();
     _emailController.dispose();
     _passwordController.dispose();
     super.dispose();
@@ -140,10 +154,6 @@ class _EnhancedLoginScreenState extends State<EnhancedLoginScreen> {
 
       // Success! AuthGate will handle navigation automatically
       // No manual navigation needed
-    } on FirebaseAuthException catch (e) {
-      if (!mounted) return;
-
-      _showErrorSnackbar(e.message ?? 'Authentication failed');
     } catch (e) {
       if (!mounted) return;
 
@@ -164,9 +174,6 @@ class _EnhancedLoginScreenState extends State<EnhancedLoginScreen> {
     try {
       await _authService.signInWithGoogle();
       // Success! AuthGate will handle navigation
-    } on FirebaseAuthException catch (e) {
-      if (!mounted) return;
-      _showErrorSnackbar(e.message ?? 'Google sign-in failed');
     } catch (e) {
       if (!mounted) return;
       _showErrorSnackbar(AuthErrorHandler.getErrorMessage(e));
@@ -564,7 +571,7 @@ class _EnhancedLoginScreenState extends State<EnhancedLoginScreen> {
   Widget _buildDivider() {
     return Row(
       children: [
-        Expanded(child: Divider(color: palette.divider)),
+        Expanded(child: Divider(color: palette.surfaceVariant)),
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: 16),
           child: Text(
@@ -572,7 +579,7 @@ class _EnhancedLoginScreenState extends State<EnhancedLoginScreen> {
             style: AppTheme.caption(color: palette.textTertiary),
           ),
         ),
-        Expanded(child: Divider(color: palette.divider)),
+        Expanded(child: Divider(color: palette.surfaceVariant)),
       ],
     );
   }

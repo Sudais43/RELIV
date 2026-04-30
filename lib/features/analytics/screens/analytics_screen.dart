@@ -5,12 +5,13 @@ import 'package:hive_flutter/hive_flutter.dart';
 import 'package:provider/provider.dart';
 
 import '../../../core/theme/app_theme.dart';
+import '../../../core/theme/color_system.dart';
 import '../../../core/widgets/glass_card.dart';
 import '../../activity/models/activity_model.dart';
+import '../../medication/models/medication_model.dart';
 import '../../nutrition/models/food_model.dart';
 import '../../workout/models/workout_log_model.dart';
 import '../../profile/provider/profile_provider.dart';
-import '../../medication/models/medication_model.dart';
 
 class AnalyticsScreen extends StatelessWidget {
   const AnalyticsScreen({super.key});
@@ -54,7 +55,6 @@ class AnalyticsScreen extends StatelessWidget {
     final workoutBox = Hive.box<WorkoutLog>('workout_logs');
     final medBox = Hive.box<Medication>('medications');
     final palette = AppTheme.colors(context);
-    final isDark = Theme.of(context).brightness == Brightness.dark;
 
     return Scaffold(
       backgroundColor: palette.background,
@@ -95,7 +95,7 @@ class AnalyticsScreen extends StatelessWidget {
 
             const SizedBox(height: 24),
 
-            // Health Score Card
+            // Resonance Orb (Sentient Health Visualization)
             FadeInUp(
               duration: const Duration(milliseconds: 400),
               delay: const Duration(milliseconds: 100),
@@ -556,15 +556,27 @@ class _InsightCard extends StatelessWidget {
               children: [
                 Icon(icon, color: iconColor, size: 24),
                 const SizedBox(width: 12),
-                Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(title, style: AppTheme.subHeader(context: context).copyWith(fontSize: 16)),
-                    Text(subtitle, style: AppTheme.body(context: context).copyWith(
-                      color: palette.textSecondary,
-                      fontSize: 12,
-                    )),
-                  ],
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        title,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: AppTheme.subHeader(context: context).copyWith(fontSize: 16),
+                      ),
+                      Text(
+                        subtitle,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: AppTheme.body(context: context).copyWith(
+                          color: palette.textSecondary,
+                          fontSize: 12,
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
               ],
             ),
@@ -602,7 +614,7 @@ class _InsightCard extends StatelessWidget {
   }
 }
 
-Widget _buildNoData(palette) {
+Widget _buildNoData(ColorPalette palette) {
   return Center(
     child: Padding(
       padding: const EdgeInsets.symmetric(vertical: 32),

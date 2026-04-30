@@ -4,14 +4,13 @@ import 'package:fl_chart/fl_chart.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/widgets/glass_card.dart';
 import '../../nutrition/models/food_model.dart';
-import '../../activity/models/activity_model.dart';
+import '../../workout/models/workout_log_model.dart';
 
 class ProgressScreen extends StatelessWidget {
   const ProgressScreen({super.key});
 
   @override
   Widget build(BuildContext context) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
     
     return Scaffold(
       appBar: AppBar(
@@ -78,8 +77,8 @@ class ProgressScreen extends StatelessWidget {
                     const SizedBox(height: 20),
                     SizedBox(
                       height: 200,
-                      child: ValueListenableBuilder<Box<ActivityLog>>(
-                        valueListenable: Hive.box<ActivityLog>('activity_logs').listenable(),
+                      child: ValueListenableBuilder<Box<WorkoutLog>>(
+                        valueListenable: Hive.box<WorkoutLog>('workout_logs').listenable(),
                         builder: (context, box, _) {
                           return _buildActivityChart(box);
                         },
@@ -112,8 +111,8 @@ class ProgressScreen extends StatelessWidget {
                       },
                     ),
                     const Divider(height: 32),
-                    ValueListenableBuilder<Box<ActivityLog>>(
-                      valueListenable: Hive.box<ActivityLog>('activity_logs').listenable(),
+                    ValueListenableBuilder<Box<WorkoutLog>>(
+                      valueListenable: Hive.box<WorkoutLog>('workout_logs').listenable(),
                       builder: (context, box, _) {
                         final totalMins = _getTotalMinutes(box);
                         final totalBurned = _getTotalBurned(box);
@@ -207,7 +206,7 @@ class ProgressScreen extends StatelessWidget {
     );
   }
 
-  Widget _buildActivityChart(Box<ActivityLog> box) {
+  Widget _buildActivityChart(Box<WorkoutLog> box) {
     if (box.isEmpty) {
       return const Center(child: Text("No data yet. Start logging workouts!"));
     }
@@ -281,12 +280,12 @@ class ProgressScreen extends StatelessWidget {
     return box.values.fold(0, (sum, log) => sum + (log.calories ?? 0));
   }
 
-  int _getTotalMinutes(Box<ActivityLog> box) {
+  int _getTotalMinutes(Box<WorkoutLog> box) {
     return box.values.fold(0, (sum, log) => sum + log.durationMinutes);
   }
 
-  int _getTotalBurned(Box<ActivityLog> box) {
-    return box.values.fold(0, (sum, log) => sum + (log.caloriesBurned ?? 0));
+  int _getTotalBurned(Box<WorkoutLog> box) {
+    return box.values.fold(0, (sum, log) => sum + log.caloriesBurned);
   }
 }
 

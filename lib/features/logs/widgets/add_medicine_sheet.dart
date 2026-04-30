@@ -34,13 +34,19 @@ class _AddMedicineSheetState extends State<AddMedicineSheet> {
 
   Future<void> _loadMedicinesData() async {
     try {
-      final String response = await rootBundle.loadString('lib/sample_data/medicines.json');
+      final String response = await rootBundle.loadString('lib/sample_data/medicines_total.json');
       final data = json.decode(response);
       setState(() {
-        _allMedicines = data;
+        if (data is Map<String, dynamic>) {
+          _allMedicines = (data['medicines'] as List<dynamic>? ?? []);
+        } else if (data is List<dynamic>) {
+          _allMedicines = data;
+        } else {
+          _allMedicines = [];
+        }
       });
     } catch (e) {
-      debugPrint('Error loading medicines.json: $e');
+      debugPrint('Error loading medicines_total.json: $e');
     }
   }
 
@@ -55,31 +61,18 @@ class _AddMedicineSheetState extends State<AddMedicineSheet> {
     setState(() {
       _isSearching = true;
       _filteredMedicines = _allMedicines.where((med) {
-        final name = med['generic_name'].toString().toLowerCase();
-        final brands = (med['common_brands_pk'] as List<dynamic>).join(' ').toLowerCase();
-        return name.contains(query.toLowerCase()) || brands.contains(query.toLowerCase());
+        final name = (med['common_name'] ?? med['brand_name'] ?? '').toString().toLowerCase();
+        final generic = (med['generic_name'] ?? '').toString().toLowerCase();
+        final company = (med['company'] ?? '').toString().toLowerCase();
+        final q = query.toLowerCase();
+        return name.contains(q) || generic.contains(q) || company.contains(q);
       }).toList();
     });
   }
 
   void _selectMedicine(dynamic med) {
-    _nameController.text = med['generic_name'];
-    _selectedMedicineId = med['id'];
-    
-    // Auto-fill dosage if available (take first strength)
-    if (med['available_strengths'] != null && (med['available_strengths'] as List).isNotEmpty) {
-      _dosageController.text = med['available_strengths'][0];
-    }
-
-    // Auto-fill instructions
-    String instructions = "";
-    if (med['typical_frequency'] != null) {
-      instructions += "${med['typical_frequency']}. ";
-    }
-    if (med['food_interaction_notes'] != null) {
-      instructions += "${med['food_interaction_notes']}";
-    }
-    _instructionsController.text = instructions;
+    _nameController.text = (med['common_name'] ?? med['brand_name'] ?? '').toString();
+    _selectedMedicineId = (med['medication_id'] ?? med['id'])?.toString();
     
     setState(() {
       _isSearching = false;
@@ -231,21 +224,25 @@ class _AddMedicineSheetState extends State<AddMedicineSheet> {
                         decoration: BoxDecoration(
                           color: palette.surface,
                           borderRadius: BorderRadius.circular(12),
-                          border: Border.all(color: palette.border),
+                          border: Border.all(color: palette.surfaceVariant),
                         ),
                         child: ListView.separated(
                           shrinkWrap: true,
                           itemCount: _filteredMedicines.length,
-                          separatorBuilder: (context, index) => Divider(height: 1, color: palette.border),
+                          separatorBuilder: (context, index) => Divider(height: 1, color: palette.surfaceVariant),
                           itemBuilder: (context, index) {
                             final med = _filteredMedicines[index];
-                            final brands = (med['common_brands_pk'] as List<dynamic>).join(', ');
+                            final commonName = (med['common_name'] ?? med['brand_name'] ?? '').toString();
+                            final genericName = (med['generic_name'] ?? '').toString();
+                            final company = (med['company'] ?? '').toString();
+                            final subtitleParts = [genericName, company].where((value) => value.isNotEmpty).toList();
+                            final subtitle = subtitleParts.join(' | ');
                             return ListTile(
-                              title: Text(med['generic_name'], style: TextStyle(color: palette.textPrimary)),
+                              title: Text(commonName, style: TextStyle(color: palette.textPrimary)),
                               subtitle: Text(
-                                brands,
+                                subtitle,
                                 style: TextStyle(color: palette.textSecondary, fontSize: 12),
-                                maxLines: 1,
+                                maxLines: 2,
                                 overflow: TextOverflow.ellipsis,
                               ),
                               onTap: () => _selectMedicine(med),

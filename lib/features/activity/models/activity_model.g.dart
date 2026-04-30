@@ -17,17 +17,19 @@ class ActivityLogAdapter extends TypeAdapter<ActivityLog> {
       for (int i = 0; i < numOfFields; i++) reader.readByte(): reader.read(),
     };
     return ActivityLog(
+      id: fields[5] as String?,
       activityName: fields[0] as String,
       durationMinutes: fields[1] as int,
       timestamp: fields[2] as DateTime,
       caloriesBurned: fields[3] as int?,
+      isSynced: fields[4] == null ? false : fields[4] as bool,
     );
   }
 
   @override
   void write(BinaryWriter writer, ActivityLog obj) {
     writer
-      ..writeByte(4)
+      ..writeByte(6)
       ..writeByte(0)
       ..write(obj.activityName)
       ..writeByte(1)
@@ -35,7 +37,11 @@ class ActivityLogAdapter extends TypeAdapter<ActivityLog> {
       ..writeByte(2)
       ..write(obj.timestamp)
       ..writeByte(3)
-      ..write(obj.caloriesBurned);
+      ..write(obj.caloriesBurned)
+      ..writeByte(4)
+      ..write(obj.isSynced)
+      ..writeByte(5)
+      ..write(obj.id);
   }
 
   @override

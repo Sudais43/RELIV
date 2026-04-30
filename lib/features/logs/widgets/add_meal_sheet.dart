@@ -6,7 +6,8 @@ import '../provider/nutrition_provider.dart';
 import '../../../core/services/data_reference_service.dart';
 
 class AddMealSheet extends StatefulWidget {
-  const AddMealSheet({super.key});
+  final FoodLog? foodLog;
+  const AddMealSheet({super.key, this.foodLog});
 
   @override
   State<AddMealSheet> createState() => _AddMealSheetState();
@@ -25,7 +26,11 @@ class _AddMealSheetState extends State<AddMealSheet> {
   final List<String> _mealTypes = ['Breakfast', 'Lunch', 'Dinner', 'Snack'];
   List<Map<String, dynamic>> _filteredMeals = [];
   bool _isSearching = false;
+  Map<String, dynamic>? _selectedMeal;
   double _baseCalories = 0;
+  double _baseProtein = 0;
+  double _baseCarbs = 0;
+  double _baseFat = 0;
 
   void _filterMeals(String query) {
     if (query.isEmpty) {
@@ -43,13 +48,12 @@ class _AddMealSheetState extends State<AddMealSheet> {
 
   void _selectMeal(Map<String, dynamic> meal) {
     _nameController.text = meal['name'];
-    _baseCalories = (meal['calories'] as num).toDouble();
-    _updateCalculatedCalories();
-    
-    // Reset macros as DataReferenceService only provides calories currently
-    _proteinController.clear();
-    _carbsController.clear();
-    _fatController.clear();
+    _selectedMeal = meal;
+    _baseCalories = (meal['calories'] as num?)?.toDouble() ?? 0;
+    _baseProtein = (meal['protein'] as num?)?.toDouble() ?? 0;
+    _baseCarbs = (meal['carbs'] as num?)?.toDouble() ?? 0;
+    _baseFat = (meal['fat'] as num?)?.toDouble() ?? 0;
+    _updateCalculatedNutrition();
     
     setState(() {
       _isSearching = false;
@@ -58,10 +62,13 @@ class _AddMealSheetState extends State<AddMealSheet> {
     FocusScope.of(context).unfocus(); // Hide keyboard
   }
 
-  void _updateCalculatedCalories() {
+  void _updateCalculatedNutrition() {
     final qty = double.tryParse(_quantityController.text) ?? 1.0;
-    if (_baseCalories > 0) {
+    if (_selectedMeal != null && _baseCalories > 0) {
       _caloriesController.text = (_baseCalories * qty).round().toString();
+      _proteinController.text = (_baseProtein * qty).round().toString();
+      _carbsController.text = (_baseCarbs * qty).round().toString();
+      _fatController.text = (_baseFat * qty).round().toString();
     }
   }
 
@@ -78,14 +85,19 @@ class _AddMealSheetState extends State<AddMealSheet> {
 
   Future<void> _saveMeal() async {
     if (_formKey.currentState!.validate()) {
+      final calories = int.tryParse(_caloriesController.text);
+      final protein = int.tryParse(_proteinController.text);
+      final carbs = int.tryParse(_carbsController.text);
+      final fat = int.tryParse(_fatController.text);
+
       final newMeal = FoodLog(
         mealName: _nameController.text,
         timestamp: DateTime.now(),
         mealType: _mealType,
-        calories: int.tryParse(_caloriesController.text),
-        protein: int.tryParse(_proteinController.text),
-        carbs: int.tryParse(_carbsController.text),
-        fat: int.tryParse(_fatController.text),
+        calories: calories,
+        protein: protein,
+        carbs: carbs,
+        fat: fat,
         quantity: double.tryParse(_quantityController.text) ?? 1.0,
       );
 
@@ -95,8 +107,12 @@ class _AddMealSheetState extends State<AddMealSheet> {
         if (mounted) {
           Navigator.pop(context);
           ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(
-              content: Text('Meal logged successfully!'),
+            SnackBar(
+              content: Text(
+                calories != null && protein != null && carbs != null && fat != null
+                    ? 'Meal logged: ${newMeal.mealName} - $calories kcal (P: $protein g, C: $carbs g, F: $fat g)'
+                    : 'Meal logged successfully!',
+              ),
               backgroundColor: Colors.green,
             ),
           );
@@ -212,7 +228,7 @@ class _AddMealSheetState extends State<AddMealSheet> {
                       return ListTile(
                         title: Text(meal['name'], style: TextStyle(color: palette.textPrimary)),
                         subtitle: Text(
-                          '${meal['calories']} kcal',
+                          '${meal['calories']} kcal • P ${meal['protein'] ?? 0}g • C ${meal['carbs'] ?? 0}g • F ${meal['fat'] ?? 0}g',
                           style: TextStyle(color: palette.textSecondary, fontSize: 12),
                         ),
                         onTap: () => _selectMeal(meal),
@@ -265,7 +281,7 @@ class _AddMealSheetState extends State<AddMealSheet> {
                       'Quantity (Servings)', 
                       _quantityController, 
                       'x',
-                      onChanged: (val) => setState(() => _updateCalculatedCalories()),
+                      onChanged: (val) => setState(() => _updateCalculatedNutrition()),
                     ),
                   ),
                   const SizedBox(width: 16),

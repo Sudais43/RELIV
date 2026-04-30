@@ -43,4 +43,27 @@ class NutritionRepository {
       debugPrint("Failed to delete food log from firestore: $e");
     }
   }
+
+  Future<List<FoodLog>> fetchAllFoodLogsFromFirebase(String userId) async {
+    try {
+      final snapshot = await _firestore
+          .collection('users')
+          .doc(userId)
+          .collection('food_logs')
+          .get();
+
+      return snapshot.docs
+          .map((doc) => FoodLog.fromMap(doc.data()))
+          .toList();
+    } catch (e) {
+      debugPrint("Failed to fetch food logs: $e");
+      return [];
+    }
+  }
+
+  Future<void> saveAllFoodLogsLocally(List<FoodLog> logs) async {
+    for (var log in logs) {
+      await _foodBox.put(log.id, log);
+    }
+  }
 }

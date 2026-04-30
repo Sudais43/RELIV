@@ -36,7 +36,6 @@ class _LogsScreenState extends State<LogsScreen>
   @override
   Widget build(BuildContext context) {
     final palette = AppTheme.colors(context);
-    final isDark = Theme.of(context).brightness == Brightness.dark;
 
     return Scaffold(
       backgroundColor: palette.background,

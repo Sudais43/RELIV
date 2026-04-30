@@ -8,31 +8,51 @@ import '../../../core/services/data_reference_service.dart';
 import '../models/food_model.dart';
 
 class AddFoodScreen extends StatefulWidget {
-  const AddFoodScreen({super.key});
+  final FoodLog? foodLog;
+  const AddFoodScreen({super.key, this.foodLog});
 
   @override
   State<AddFoodScreen> createState() => _AddFoodScreenState();
 }
 
 class _AddFoodScreenState extends State<AddFoodScreen> {
-  final _nameController = TextEditingController();
+  String _mealName = '';
   int? _selectedCalories;
+  int? _selectedProtein;
+  int? _selectedCarbs;
+  int? _selectedFat;
   String _selectedType = "Breakfast";
   final List<String> _types = ["Breakfast", "Lunch", "Dinner", "Snack"];
 
+  @override
+  void initState() {
+    super.initState();
+    if (widget.foodLog != null) {
+      _mealName = widget.foodLog!.mealName;
+      _selectedCalories = widget.foodLog!.calories;
+      _selectedProtein = widget.foodLog!.protein;
+      _selectedCarbs = widget.foodLog!.carbs;
+      _selectedFat = widget.foodLog!.fat;
+      _selectedType = widget.foodLog!.mealType;
+    }
+  }
+
   void _onFoodSelected(Map<String, dynamic> food) {
     setState(() {
-      _nameController.text = food['name'] as String;
+      _mealName = food['name'] as String;
       _selectedCalories = food['calories'] as int;
+      _selectedProtein = food['protein'] as int?;
+      _selectedCarbs = food['carbs'] as int?;
+      _selectedFat = food['fat'] as int?;
     });
   }
 
   void _save() async {
-    if (_nameController.text.isEmpty) {
+    if (_mealName.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: const Text("Please enter meal name"),
-          backgroundColor: Colors.red,
+          backgroundColor: AppTheme.colors(context).error,
           behavior: SnackBarBehavior.floating,
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(12),
@@ -42,24 +62,38 @@ class _AddFoodScreenState extends State<AddFoodScreen> {
       return;
     }
 
-    final log = FoodLog(
-      mealName: _nameController.text,
-      mealType: _selectedType,
-      timestamp: DateTime.now(),
-      calories: _selectedCalories,
-    );
+    if (widget.foodLog != null) {
+      widget.foodLog!.mealName = _mealName;
+      widget.foodLog!.mealType = _selectedType;
+      widget.foodLog!.calories = _selectedCalories;
+      widget.foodLog!.protein = _selectedProtein;
+      widget.foodLog!.carbs = _selectedCarbs;
+      widget.foodLog!.fat = _selectedFat;
+      await widget.foodLog!.save();
+    } else {
+      final log = FoodLog(
+        mealName: _mealName,
+        mealType: _selectedType,
+        timestamp: DateTime.now(),
+        calories: _selectedCalories,
+        protein: _selectedProtein,
+        carbs: _selectedCarbs,
+        fat: _selectedFat,
+      );
+      Hive.box<FoodLog>('food_logs').add(log);
+    }
 
-    Hive.box<FoodLog>('food_logs').add(log);
-
-    if (context.mounted) {
+    if (mounted) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(
-            _selectedCalories != null
-                ? '✅ Meal logged: $_selectedCalories kcal'
-                : '✅ Meal logged successfully!',
+            widget.foodLog != null
+                ? '✅ Meal updated successfully!'
+                : (_selectedCalories != null
+                    ? '✅ Meal logged: $_selectedCalories kcal (P: ${_selectedProtein ?? 0}g, C: ${_selectedCarbs ?? 0}g, F: ${_selectedFat ?? 0}g)'
+                    : '✅ Meal logged successfully!'),
           ),
-          backgroundColor: Colors.green,
+          backgroundColor: AppTheme.colors(context).success,
           behavior: SnackBarBehavior.floating,
           duration: const Duration(seconds: 2),
           shape: RoundedRectangleBorder(
@@ -70,7 +104,7 @@ class _AddFoodScreenState extends State<AddFoodScreen> {
 
       await Future.delayed(const Duration(milliseconds: 500));
 
-      if (context.mounted) {
+      if (mounted) {
         Navigator.pop(context);
       }
     }
@@ -79,7 +113,6 @@ class _AddFoodScreenState extends State<AddFoodScreen> {
   @override
   Widget build(BuildContext context) {
     final palette = AppTheme.colors(context);
-    final isDark = Theme.of(context).brightness == Brightness.dark;
 
     return Scaffold(
       appBar: AppBar(
@@ -127,6 +160,7 @@ class _AddFoodScreenState extends State<AddFoodScreen> {
               duration: const Duration(milliseconds: 400),
               delay: const Duration(milliseconds: 100),
               child: Autocomplete<Map<String, dynamic>>(
+                initialValue: TextEditingValue(text: _mealName),
                 optionsBuilder: (TextEditingValue textEditingValue) {
                   if (textEditingValue.text.isEmpty) {
                     return const Iterable<Map<String, dynamic>>.empty();
@@ -142,17 +176,14 @@ class _AddFoodScreenState extends State<AddFoodScreen> {
                   FocusNode focusNode,
                   VoidCallback onFieldSubmitted,
                 ) {
-                  // Sync with main controller
-                  fieldController.text = _nameController.text;
-                  fieldController.addListener(() {
-                    _nameController.text = fieldController.text;
-                  });
-
                   return GlassCard(
                     child: TextField(
                       controller: fieldController,
                       focusNode: focusNode,
                       autofocus: true,
+                      onChanged: (value) {
+                        _mealName = value;
+                      },
                       decoration: InputDecoration(
                         hintText: "e.g., Chicken Biryani, Chai, Roti...",
                         border: InputBorder.none,
@@ -169,13 +200,13 @@ class _AddFoodScreenState extends State<AddFoodScreen> {
                                     vertical: 4,
                                   ),
                                   decoration: BoxDecoration(
-                                    color: Colors.green.withValues(alpha: 0.1),
+                                    color: AppTheme.colors(context).success.withValues(alpha: 0.1),
                                     borderRadius: BorderRadius.circular(8),
                                   ),
                                   child: Text(
                                     '$_selectedCalories kcal',
                                     style: TextStyle(
-                                      color: Colors.green[700],
+                                      color: AppTheme.colors(context).success,
                                       fontSize: 12,
                                       fontWeight: FontWeight.w600,
                                     ),
@@ -256,13 +287,13 @@ class _AddFoodScreenState extends State<AddFoodScreen> {
                                         vertical: 4,
                                       ),
                                       decoration: BoxDecoration(
-                                        color: Colors.green.withValues(alpha: 0.1),
+                                        color: AppTheme.colors(context).success.withValues(alpha: 0.1),
                                         borderRadius: BorderRadius.circular(6),
                                       ),
                                       child: Text(
-                                        '${food['calories']} kcal',
+                                        '${food['calories']} kcal • P ${food['protein'] ?? 0}g • C ${food['carbs'] ?? 0}g • F ${food['fat'] ?? 0}g',
                                         style: TextStyle(
-                                          color: Colors.green[700],
+                                          color: AppTheme.colors(context).success,
                                           fontSize: 12,
                                           fontWeight: FontWeight.w600,
                                         ),
@@ -399,11 +430,5 @@ class _AddFoodScreenState extends State<AddFoodScreen> {
         ),
       ),
     );
-  }
-
-  @override
-  void dispose() {
-    _nameController.dispose();
-    super.dispose();
   }
 }

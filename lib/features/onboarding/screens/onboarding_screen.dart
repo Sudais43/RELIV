@@ -47,7 +47,6 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
 
     return Scaffold(
       backgroundColor: Colors.white,
@@ -182,6 +181,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
         duration: const Duration(milliseconds: 400),
         curve: Curves.easeInOutCubic,
       );
+
     } else {
       // Finish onboarding
       _finishOnboarding();
@@ -190,18 +190,23 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
 
   void _finishOnboarding() async {
     // Save onboarding completion flag
+    // This will trigger AuthGate to switch to EnhancedLoginScreen automatically
     final box = Hive.box('settings');
     await box.put('onboarding_complete', true);
 
-    // Navigate to login screen
-    if (mounted) {
+    if(mounted){
       Navigator.pushReplacement(
         context,
-        MaterialPageRoute(
-          builder: (_) => const EnhancedLoginScreen(),
-        ),
+        MaterialPageRoute(builder: (context) => const EnhancedLoginScreen()),
       );
     }
+
+    // No need to push EnhancedLoginScreen manually!
+    // AuthGate is watching the 'settings' box or will rebuild when this flag changes.
+    // Actually, AuthGate uses Hive.box('settings').get('onboarding_complete') in its build method.
+    // To ensure a rebuild, we should ideally use a ValueListenableBuilder or just rely on the fact
+    // that the parent will rebuild if we're using a state management solution that tracks Hive.
+    // In our case, AuthGate is a StatefulWidget. We should make it reactive to Hive changes.
   }
 }
 

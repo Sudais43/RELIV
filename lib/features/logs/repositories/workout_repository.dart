@@ -43,4 +43,27 @@ class WorkoutRepository {
       debugPrint("Failed to delete workout log from firestore: $e");
     }
   }
+
+  Future<List<WorkoutLog>> fetchAllWorkoutLogsFromFirebase(String userId) async {
+    try {
+      final snapshot = await _firestore
+          .collection('users')
+          .doc(userId)
+          .collection('workout_logs')
+          .get();
+
+      return snapshot.docs
+          .map((doc) => WorkoutLog.fromMap(doc.data()))
+          .toList();
+    } catch (e) {
+      debugPrint("Failed to fetch workout logs: $e");
+      return [];
+    }
+  }
+
+  Future<void> saveAllWorkoutLogsLocally(List<WorkoutLog> logs) async {
+    for (var log in logs) {
+      await _workoutLogBox.put(log.id, log);
+    }
+  }
 }

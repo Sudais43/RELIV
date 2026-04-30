@@ -75,6 +75,7 @@ class _CameraScreenState extends State<CameraScreen> {
   // 2. Show Result Modal with Extracted Text
   void _showResultModal(String extractedText) {
     final TextEditingController textController = TextEditingController(text: extractedText);
+    final palette = AppTheme.colors(context);
 
     showModalBottomSheet(
       context: context,
@@ -82,9 +83,9 @@ class _CameraScreenState extends State<CameraScreen> {
       backgroundColor: Colors.transparent,
       builder: (context) => Container(
         height: MediaQuery.of(context).size.height * 0.7,
-        decoration: const BoxDecoration(
-          color: Colors.white,
-          borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+        decoration: BoxDecoration(
+          color: palette.surface,
+          borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
         ),
         child: Column(
           children: [
@@ -94,7 +95,7 @@ class _CameraScreenState extends State<CameraScreen> {
               width: 40,
               height: 4,
               decoration: BoxDecoration(
-                color: Colors.grey[300],
+                color: palette.surfaceVariant,
                 borderRadius: BorderRadius.circular(2),
               ),
             ),
@@ -111,16 +112,16 @@ class _CameraScreenState extends State<CameraScreen> {
                     height: 48,
                     decoration: BoxDecoration(
                       shape: BoxShape.circle,
-                      color: Colors.green.withValues(alpha: 0.1),
+                      color: palette.success.withValues(alpha: 0.1),
                     ),
-                    child: const Icon(
+                    child: Icon(
                       Icons.check_circle,
-                      color: Colors.green,
+                      color: palette.success,
                       size: 28,
                     ),
                   ),
                   const SizedBox(width: 12),
-                  const Column(
+                  Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
@@ -128,14 +129,14 @@ class _CameraScreenState extends State<CameraScreen> {
                         style: TextStyle(
                           fontSize: 20,
                           fontWeight: FontWeight.bold,
-                          color: Colors.black87,
+                          color: palette.textPrimary,
                         ),
                       ),
                       Text(
                         "Review and edit if needed",
                         style: TextStyle(
                           fontSize: 13,
-                          color: Colors.grey,
+                          color: palette.textSecondary,
                         ),
                       ),
                     ],
@@ -159,12 +160,12 @@ class _CameraScreenState extends State<CameraScreen> {
                       hintText: "Extracted text appears here...",
                       border: InputBorder.none,
                       contentPadding: const EdgeInsets.all(16),
-                      hintStyle: TextStyle(color: Colors.grey[400]),
+                      hintStyle: TextStyle(color: palette.textTertiary),
                     ),
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 15,
                       height: 1.6,
-                      color: Colors.black87,
+                      color: palette.textPrimary,
                     ),
                   ),
                 ),
@@ -186,7 +187,7 @@ class _CameraScreenState extends State<CameraScreen> {
                       ScaffoldMessenger.of(context).showSnackBar(
                         SnackBar(
                           content: const Text("Please enter medication name"),
-                          backgroundColor: Colors.red,
+                          backgroundColor: palette.error,
                           behavior: SnackBarBehavior.floating,
                           shape: RoundedRectangleBorder(
                             borderRadius: BorderRadius.circular(12),
@@ -218,10 +219,10 @@ class _CameraScreenState extends State<CameraScreen> {
                     ),
                   ),
                   style: ElevatedButton.styleFrom(
-                    backgroundColor: AppTheme.primary,
-                    foregroundColor: Colors.white,
+                    backgroundColor: palette.primary,
+                    foregroundColor: palette.onPrimary,
                     elevation: 2,
-                    shadowColor: AppTheme.primary.withValues(alpha: 0.3),
+                    shadowColor: palette.primary.withValues(alpha: 0.3),
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(16),
                     ),
@@ -237,6 +238,7 @@ class _CameraScreenState extends State<CameraScreen> {
 
   // 3. Show Error SnackBar
   void _showErrorSnackBar(String message) {
+    final palette = AppTheme.colors(context);
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
         content: Row(
@@ -246,7 +248,7 @@ class _CameraScreenState extends State<CameraScreen> {
             Expanded(child: Text(message)),
           ],
         ),
-        backgroundColor: Colors.red,
+        backgroundColor: palette.error,
         behavior: SnackBarBehavior.floating,
         duration: const Duration(seconds: 3),
         shape: RoundedRectangleBorder(
@@ -258,10 +260,10 @@ class _CameraScreenState extends State<CameraScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final palette = AppTheme.colors(context);
 
     return Scaffold(
-      backgroundColor: AppTheme.background,
+      backgroundColor: palette.background,
       appBar: AppBar(
         title: const Text("Scan Prescription"),
         centerTitle: true,
@@ -289,12 +291,12 @@ class _CameraScreenState extends State<CameraScreen> {
                       height: 160,
                       decoration: BoxDecoration(
                         shape: BoxShape.circle,
-                        color: AppTheme.primary.withValues(alpha: 0.1),
+                        color: palette.primary.withValues(alpha: 0.1),
                       ),
                       child: Icon(
                         Icons.camera_alt,
                         size: 80,
-                        color: AppTheme.primary,
+                        color: palette.primary,
                       ),
                     ),
                   ),
@@ -305,13 +307,13 @@ class _CameraScreenState extends State<CameraScreen> {
                   FadeInUp(
                     duration: const Duration(milliseconds: 600),
                     delay: const Duration(milliseconds: 100),
-                    child: const Text(
+                    child: Text(
                       "Scan Your Prescription",
                       textAlign: TextAlign.center,
                       style: TextStyle(
                         fontSize: 28,
                         fontWeight: FontWeight.bold,
-                        color: Colors.black87,
+                        color: palette.textPrimary,
                       ),
                     ),
                   ),
@@ -327,7 +329,7 @@ class _CameraScreenState extends State<CameraScreen> {
                       textAlign: TextAlign.center,
                       style: TextStyle(
                         fontSize: 15,
-                        color: Colors.grey[600],
+                        color: palette.textSecondary,
                         height: 1.5,
                       ),
                     ),
@@ -357,10 +359,10 @@ class _CameraScreenState extends State<CameraScreen> {
                           ),
                         ),
                         style: ElevatedButton.styleFrom(
-                          backgroundColor: AppTheme.primary,
-                          foregroundColor: Colors.white,
+                          backgroundColor: palette.primary,
+                          foregroundColor: palette.onPrimary,
                           elevation: 4,
-                          shadowColor: AppTheme.primary.withValues(alpha: 0.4),
+                          shadowColor: palette.primary.withValues(alpha: 0.4),
                           shape: RoundedRectangleBorder(
                             borderRadius: BorderRadius.circular(20),
                           ),
@@ -382,7 +384,7 @@ class _CameraScreenState extends State<CameraScreen> {
                           children: [
                             Icon(
                               Icons.lightbulb_outline,
-                              color: Colors.orange[700],
+                              color: palette.warning,
                               size: 24,
                             ),
                             const SizedBox(width: 12),
@@ -391,7 +393,7 @@ class _CameraScreenState extends State<CameraScreen> {
                                 "Tip: Ensure good lighting and text is clearly visible",
                                 style: TextStyle(
                                   fontSize: 13,
-                                  color: Colors.grey[700],
+                                  color: palette.textSecondary,
                                   height: 1.4,
                                 ),
                               ),
@@ -415,7 +417,7 @@ class _CameraScreenState extends State<CameraScreen> {
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
                     CircularProgressIndicator(
-                      valueColor: AlwaysStoppedAnimation<Color>(AppTheme.primary),
+                      valueColor: AlwaysStoppedAnimation<Color>(palette.primary),
                       strokeWidth: 4,
                     ),
                     const SizedBox(height: 16),

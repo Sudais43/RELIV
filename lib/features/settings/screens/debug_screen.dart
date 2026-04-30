@@ -63,7 +63,6 @@ class _DebugScreenState extends State<DebugScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
 
     return Scaffold(
       backgroundColor: ColorSystem.light.background,
@@ -198,7 +197,7 @@ class _DebugScreenState extends State<DebugScreen> {
               icon: Icons.bug_report,
               title: 'Full System Diagnostics',
               subtitle: 'Detailed report printed to debug console',
-              color: ColorSystem.light.accent,
+              color: ColorSystem.light.primary,
               child: Column(
                 children: [
                   if (_lastRunTime != 'Never') ...[
@@ -248,8 +247,8 @@ class _DebugScreenState extends State<DebugScreen> {
                       ),
                       style: ElevatedButton.styleFrom(
                         backgroundColor: _isRunning 
-                          ? ColorSystem.light.disabled 
-                          : ColorSystem.light.accent,
+                          ? ColorSystem.light.surfaceVariant 
+                          : ColorSystem.light.primary,
                         padding: const EdgeInsets.symmetric(vertical: 12),
                         shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(8),

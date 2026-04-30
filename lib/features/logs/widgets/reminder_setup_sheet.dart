@@ -1,5 +1,9 @@
+import 'dart:io';
+
 import 'package:flutter/material.dart';
+import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:hive_flutter/hive_flutter.dart';
+import 'package:intl/intl.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../medication/models/medication_model.dart';
 import '../../../core/services/notification_service.dart';
@@ -13,7 +17,8 @@ class ReminderSetupSheet extends StatefulWidget {
 
 class _ReminderSetupSheetState extends State<ReminderSetupSheet> {
   bool _playAlarmSound = true;
-  final Set<String> _selectedMedicationIds = {}; // Using name + time as ID for now if ID is null
+  final Set<String> _selectedMedicationIds =
+      {}; // Using name + time as ID for now if ID is null
   List<Medication> _medications = [];
 
   @override
@@ -24,12 +29,22 @@ class _ReminderSetupSheetState extends State<ReminderSetupSheet> {
 
   void _loadMedications() {
     final box = Hive.box<Medication>('medications');
+    final settingsBox = Hive.box('settings');
+
     setState(() {
       _medications = box.values.toList();
-      // Select all by default
-      _selectedMedicationIds.addAll(
-        _medications.map((m) => _getMedId(m)),
-      );
+
+      // Load saved preferences
+      _playAlarmSound = settingsBox.get('play_alarm_sound', defaultValue: true);
+
+      final List<dynamic>? savedIds = settingsBox.get('enabled_reminder_ids');
+      if (savedIds != null) {
+        _selectedMedicationIds.clear();
+        _selectedMedicationIds.addAll(savedIds.cast<String>());
+      } else {
+        // First time: Select all by default
+        _selectedMedicationIds.addAll(_medications.map((m) => _getMedId(m)));
+      }
     });
   }
 
@@ -38,9 +53,49 @@ class _ReminderSetupSheetState extends State<ReminderSetupSheet> {
     return "${med.name}_${med.time}";
   }
 
+  /// Generate a positive notification ID (FlutterLocalNotifications requires positive int)
+  int _generateNotificationId(Medication med) {
+    final hash = _getMedId(med).hashCode;
+    // Ensure positive ID by taking absolute value
+    return (hash < 0 ? -hash : hash) &
+        0x7FFFFFFF; // Ensure it's positive and within int range
+  }
+
+  TimeOfDay? _parseTimeOfDay(String raw) {
+    try {
+      final parsed = DateFormat.jm().parseStrict(raw.trim());
+      return TimeOfDay(hour: parsed.hour, minute: parsed.minute);
+    } catch (_) {}
+
+    try {
+      final parsed = DateFormat.Hm().parseStrict(raw.trim());
+      return TimeOfDay(hour: parsed.hour, minute: parsed.minute);
+    } catch (_) {}
+
+    final match = RegExp(r'(\d{1,2})\D+(\d{2})').firstMatch(raw);
+    if (match == null) return null;
+
+    var hour = int.tryParse(match.group(1) ?? '');
+    final minute = int.tryParse(match.group(2) ?? '');
+    if (hour == null || minute == null) return null;
+
+    final lower = raw.toLowerCase();
+    if (lower.contains('pm') && hour < 12) {
+      hour += 12;
+    }
+    if (lower.contains('am') && hour == 12) {
+      hour = 0;
+    }
+
+    if (hour < 0 || hour > 23 || minute < 0 || minute > 59) return null;
+    return TimeOfDay(hour: hour, minute: minute);
+  }
+
+
   Future<void> _saveReminders() async {
     final notificationService = NotificationService();
-    
+    final settingsBox = Hive.box('settings');
+
     // Request permissions first
     final granted = await notificationService.requestNotificationPermission();
     if (!granted) {
@@ -51,42 +106,61 @@ class _ReminderSetupSheetState extends State<ReminderSetupSheet> {
       }
       return;
     }
+    final canSchedule = await notificationService.canScheduleExactAlarms();
+    if(!canSchedule){
+      await notificationService.requestExactAlarmPermission();
+    }
+
+    // Persist settings
+    await settingsBox.put('play_alarm_sound', _playAlarmSound);
+    await settingsBox.put(
+      'enabled_reminder_ids',
+      _selectedMedicationIds.toList(),
+    );
 
     int scheduledCount = 0;
+    int cancelledCount = 0;
 
     for (var med in _medications) {
+      final notificationId = _generateNotificationId(med);
+
       if (_selectedMedicationIds.contains(_getMedId(med))) {
         // Parse time
-        final parts = med.time.split(':');
-        if (parts.length == 2) {
-          final hour = int.tryParse(parts[0]);
-          final minute = int.tryParse(parts[1]);
-
-          if (hour != null && minute != null) {
-            // Generate a unique integer ID for the notification
-            final notificationId = _getMedId(med).hashCode;
-            
-            await notificationService.scheduleNotification(
-              id: notificationId,
-              title: 'Time for ${med.name}',
-              body: med.instructions ?? 'Take your medication now',
-              scheduledTime: TimeOfDay(hour: hour, minute: minute),
+        final parsedTime = _parseTimeOfDay(med.time);
+        if (parsedTime != null) {
+          try {
+            await notificationService.scheduleMedicineReminder(
+              notificationId: notificationId,
+              medicationName: med.name,
+              dosage: med.dosage,
+              scheduledTime: parsedTime,
+              medicationId: med.id ?? 'unknown',
               playSound: _playAlarmSound,
             );
             scheduledCount++;
+          } catch (e) {
+            debugPrint('Error scheduling notification for ${med.name}: $e');
           }
+        } else {
+          debugPrint(
+            'Skipping reminder for ${med.name}: invalid time "${med.time}"',
+          );
         }
       } else {
         // Cancel if deselected
-        final notificationId = _getMedId(med).hashCode;
         await notificationService.cancelNotification(notificationId);
+        cancelledCount++;
       }
     }
 
     if (mounted) {
       Navigator.pop(context);
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Scheduled $scheduledCount reminders')),
+        SnackBar(
+          content: Text(
+            'Saved: $scheduledCount reminders active, $cancelledCount disabled',
+          ),
+        ),
       );
     }
   }
@@ -110,7 +184,7 @@ class _ReminderSetupSheetState extends State<ReminderSetupSheet> {
               width: 40,
               height: 4,
               decoration: BoxDecoration(
-                color: Colors.grey.withValues(alpha: 0.3),
+                color: palette.surfaceVariant,
                 borderRadius: BorderRadius.circular(2),
               ),
             ),
@@ -123,12 +197,12 @@ class _ReminderSetupSheetState extends State<ReminderSetupSheet> {
           const SizedBox(height: 8),
           Text(
             'Choose medications to receive alerts for',
-            style: AppTheme.body(context: context).copyWith(
-              color: palette.textSecondary,
-            ),
+            style: AppTheme.body(
+              context: context,
+            ).copyWith(color: palette.textSecondary),
           ),
           const SizedBox(height: 24),
-          
+
           // Alarm Sound Toggle
           Container(
             padding: const EdgeInsets.all(16),
@@ -141,10 +215,13 @@ class _ReminderSetupSheetState extends State<ReminderSetupSheet> {
                 Container(
                   padding: const EdgeInsets.all(10),
                   decoration: BoxDecoration(
-                    color: Colors.orange.withValues(alpha: 0.1),
+                    color: palette.warning.withValues(alpha: 0.1),
                     shape: BoxShape.circle,
                   ),
-                  child: const Icon(Icons.notifications_active, color: Colors.orange),
+                  child: Icon(
+                    Icons.notifications_active,
+                    color: palette.warning,
+                  ),
                 ),
                 const SizedBox(width: 16),
                 Expanded(
@@ -153,14 +230,15 @@ class _ReminderSetupSheetState extends State<ReminderSetupSheet> {
                     children: [
                       Text(
                         'Alarm Sound',
-                        style: AppTheme.subHeader(context: context).copyWith(fontSize: 16),
+                        style: AppTheme.subHeader(
+                          context: context,
+                        ).copyWith(fontSize: 16),
                       ),
                       Text(
                         'Play sound with notification',
-                        style: AppTheme.body(context: context).copyWith(
-                          color: palette.textSecondary,
-                          fontSize: 12,
-                        ),
+                        style: AppTheme.body(
+                          context: context,
+                        ).copyWith(color: palette.textSecondary, fontSize: 12),
                       ),
                     ],
                   ),
@@ -210,7 +288,9 @@ class _ReminderSetupSheetState extends State<ReminderSetupSheet> {
                             padding: const EdgeInsets.all(12),
                             decoration: BoxDecoration(
                               border: Border.all(
-                                color: isSelected ? palette.primary : palette.border,
+                                color: isSelected
+                                    ? palette.primary
+                                    : palette.surfaceVariant,
                                 width: isSelected ? 2 : 1,
                               ),
                               borderRadius: BorderRadius.circular(16),
@@ -235,7 +315,8 @@ class _ReminderSetupSheetState extends State<ReminderSetupSheet> {
                                 ),
                                 Expanded(
                                   child: Column(
-                                    crossAxisAlignment: CrossAxisAlignment.start,
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
                                     children: [
                                       Text(
                                         med.name,
@@ -245,7 +326,7 @@ class _ReminderSetupSheetState extends State<ReminderSetupSheet> {
                                         ),
                                       ),
                                       Text(
-                                        '${med.dosage} • ${med.time}',
+                                        '${med.dosage} • ${_formatTimeStr(med.time)}',
                                         style: TextStyle(
                                           color: palette.textSecondary,
                                           fontSize: 13,
@@ -262,7 +343,7 @@ class _ReminderSetupSheetState extends State<ReminderSetupSheet> {
                     },
                   ),
           ),
-          
+
           const SizedBox(height: 16),
           SizedBox(
             width: double.infinity,
@@ -270,7 +351,7 @@ class _ReminderSetupSheetState extends State<ReminderSetupSheet> {
               onPressed: _saveReminders,
               style: ElevatedButton.styleFrom(
                 backgroundColor: palette.primary,
-                foregroundColor: Colors.white,
+                foregroundColor: palette.surface,
                 padding: const EdgeInsets.symmetric(vertical: 16),
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(16),
@@ -285,5 +366,14 @@ class _ReminderSetupSheetState extends State<ReminderSetupSheet> {
         ],
       ),
     );
+  }
+
+  String _formatTimeStr(String raw) {
+    final tod = _parseTimeOfDay(raw);
+    if (tod == null) return raw;
+    final hour = tod.hourOfPeriod == 0 ? 12 : tod.hourOfPeriod;
+    final minute = tod.minute.toString().padLeft(2, '0');
+    final period = tod.period == DayPeriod.am ? 'AM' : 'PM';
+    return '$hour:$minute $period';
   }
 }

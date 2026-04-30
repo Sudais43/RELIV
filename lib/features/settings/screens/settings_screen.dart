@@ -2,12 +2,13 @@ import 'package:flutter/material.dart';
 import 'package:hive_flutter/hive_flutter.dart';
 import 'package:animate_do/animate_do.dart';
 import 'package:provider/provider.dart';
+import 'package:reliv/core/services/notification_service.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/widgets/glass_card.dart';
 import '../../auth/services/auth_service.dart';
 import '../../profile/screens/profile_setup_screen.dart';
-import '../../profile/models/user_profile_model.dart';
 import '../../profile/provider/profile_provider.dart';
+import '../provider/theme_mode_provider.dart';
 import '../../../auth_gate.dart';
 
 class SettingsScreen extends StatefulWidget {
@@ -28,10 +29,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
       builder: (context) => AlertDialog(
         backgroundColor: palette.surface,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-        title: Text(
-          "Log Out?",
-          style: TextStyle(color: palette.textPrimary),
-        ),
+        title: Text("Log Out?", style: TextStyle(color: palette.textPrimary)),
         content: Text(
           "Are you sure you want to log out?",
           style: TextStyle(color: palette.textSecondary),
@@ -46,10 +44,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
           ),
           TextButton(
             onPressed: () => Navigator.pop(context, true),
-            child: Text(
-              "Log Out",
-              style: TextStyle(color: palette.primary),
-            ),
+            child: Text("Log Out", style: TextStyle(color: palette.primary)),
           ),
         ],
       ),
@@ -58,7 +53,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
     if (confirm == true) {
       final authService = AuthService();
       await authService.signOut();
-      
+
       if (context.mounted) {
         // Force navigation back to AuthGate to reset the app state
         Navigator.of(context).pushAndRemoveUntil(
@@ -95,10 +90,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
           ),
           TextButton(
             onPressed: () => Navigator.pop(context, true),
-            child: Text(
-              "Delete All",
-              style: TextStyle(color: palette.error),
-            ),
+            child: Text("Delete All", style: TextStyle(color: palette.error)),
           ),
         ],
       ),
@@ -108,7 +100,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
       // Clear all boxes
       await Hive.box('medications').clear();
       await Hive.box('food_logs').clear();
-      await Hive.box('activity_logs').clear();
+      await Hive.box('workout_logs').clear();
 
       if (context.mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
@@ -130,7 +122,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
     // Get user profile data
     final profileProvider = context.watch<ProfileProvider>();
     final profile = profileProvider.profile;
-    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final themeModeProvider = context.watch<ThemeModeProvider>();
+    final themeMode = themeModeProvider.themeMode;
 
     final userName = profile?.name ?? "User";
     final userAge = profile?.age;
@@ -145,193 +138,374 @@ class _SettingsScreenState extends State<SettingsScreen> {
         elevation: 0,
       ),
       body: Container(
-        decoration: BoxDecoration(
-
-        ),
+        decoration: BoxDecoration(),
         child: SingleChildScrollView(
-        padding: const EdgeInsets.all(20),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            // Profile Header Card
-            FadeInDown(
-              duration: const Duration(milliseconds: 400),
-              child: GlassCard(
-                child: Padding(
-                  padding: const EdgeInsets.all(20),
-                  child: Row(
-                    children: [
-                      // Avatar
-                      Container(
-                        width: 70,
-                        height: 70,
-                        decoration: BoxDecoration(
-                          shape: BoxShape.circle,
-                          color: palette.primary.withValues(alpha: 0.15),
+          padding: const EdgeInsets.all(20),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              // Profile Header Card
+              FadeInDown(
+                duration: const Duration(milliseconds: 400),
+                child: GlassCard(
+                  child: Padding(
+                    padding: const EdgeInsets.all(20),
+                    child: Row(
+                      children: [
+                        // Avatar
+                        Container(
+                          width: 70,
+                          height: 70,
+                          decoration: BoxDecoration(
+                            shape: BoxShape.circle,
+                            color: palette.primary.withValues(alpha: 0.15),
+                          ),
+                          child: Icon(
+                            Icons.person,
+                            size: 40,
+                            color: palette.primary,
+                          ),
                         ),
-                        child: Icon(
-                          Icons.person,
-                          size: 40,
-                          color: palette.primary,
-                        ),
-                      ),
-                      const SizedBox(width: 16),
-                      // User Info
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              userName,
-                              style: TextStyle(
-                                fontSize: 22,
-                                fontWeight: FontWeight.bold,
-                                color: palette.textPrimary,
-                              ),
-                            ),
-                            const SizedBox(height: 4),
-                            if (userAge != null)
+                        const SizedBox(width: 16),
+                        // User Info
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
                               Text(
-                                "$userAge years old",
+                                userName,
                                 style: TextStyle(
-                                  fontSize: 14,
-                                  color: palette.textSecondary,
+                                  fontSize: 22,
+                                  fontWeight: FontWeight.bold,
+                                  color: palette.textPrimary,
                                 ),
                               ),
+                              const SizedBox(height: 4),
+                              if (userAge != null)
+                                Text(
+                                  "$userAge years old",
+                                  style: TextStyle(
+                                    fontSize: 14,
+                                    color: palette.textSecondary,
+                                  ),
+                                ),
+                            ],
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+
+              const SizedBox(height: 24),
+
+              // Menu Items
+              FadeInUp(
+                duration: const Duration(milliseconds: 400),
+                delay: const Duration(milliseconds: 100),
+                child: GlassCard(
+                  child: Column(
+                    children: [
+                      // Edit Medical Profile
+                      _buildMenuItem(
+                        icon: Icons.medical_information_rounded,
+                        iconColor: palette.primary,
+                        title: "Medical Profile",
+                        subtitle: "Update your health information",
+                        onTap: () {
+                          Navigator.push(
+                            context,
+                            MaterialPageRoute(
+                              builder: (_) {
+                                final profile = context
+                                    .read<ProfileProvider>()
+                                    .profile;
+                                return ProfileSetupScreen(
+                                  existingProfile: profile,
+                                );
+                              },
+                            ),
+                          );
+                        },
+                      ),
+                      Divider(
+                        height: 1,
+                        color: palette.textTertiary.withValues(alpha: 0.1),
+                      ),
+
+                      // Notifications Toggle
+                      _buildMenuItemWithSwitch(
+                        icon: Icons.notifications_rounded,
+                        iconColor: palette.warning,
+                        title: "Notifications",
+                        subtitle: "Daily medication reminders",
+                        value: _notificationsEnabled,
+                        onChanged: (value) {
+                          setState(() {
+                            _notificationsEnabled = value;
+                          });
+                        },
+                      ),
+                      Divider(
+                        height: 1,
+                        color: palette.textTertiary.withValues(alpha: 0.1),
+                      ),
+
+                      // Theme Toggle (Mock)
+                      _buildMenuItem(
+                        icon: Icons.dark_mode_rounded,
+                        iconColor: palette.primary,
+                        title: "Appearance",
+                        subtitle: _themeModeLabel(themeMode),
+                        onTap: () {
+                          _showThemePicker(context, themeModeProvider);
+                        },
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+
+              const SizedBox(height: 24),
+
+              // Data Management
+              FadeInUp(
+                duration: const Duration(milliseconds: 400),
+                delay: const Duration(milliseconds: 150),
+                child: GlassCard(
+                  child: Column(
+                    children: [
+                      _buildMenuItem(
+                        icon: Icons.delete_sweep_rounded,
+                        iconColor: palette.error,
+                        title: "Clear Data",
+                        subtitle: "Delete all local health logs",
+                        onTap: () => _clearData(context),
+                      ),
+                      Divider(
+                        height: 1,
+                        color: palette.textTertiary.withValues(alpha: 0.1),
+                      ),
+                      _buildMenuItem(
+                        icon: Icons.logout_rounded,
+                        iconColor: palette.error,
+                        title: "Log Out",
+                        subtitle: "Sign out of your account",
+                        onTap: () => _signOut(context),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+
+              const SizedBox(height: 24),
+
+              // ElevatedButton(
+              //   onPressed: () async {
+              //     debugPrint("Testing Immediate Notification...");
+              //     try {
+              //       await NotificationService().showSimple(
+              //         999,
+              //         title: "Test Alert",
+              //         body: "If you see this, permissions work!",
+              //       );
+              //       debugPrint("Show method completed.");
+              //     } catch (e) {
+              //       debugPrint("Notification Failed: $e");
+              //     }
+              //   },
+              //   child: const Text("Test Immediate Notification"),
+              // ),
+
+              ElevatedButton(
+                onPressed: () async {
+                  final now = TimeOfDay.now();
+                  final testTime = TimeOfDay(
+                    hour: now.hour,
+                    minute: (now.minute + 2) % 60,
+                  );
+                  await NotificationService().scheduleNotification(
+                    id: 9999,
+                    title: 'Test Notification',
+                    body: 'This is a test',
+                    scheduledTime: testTime,
+                    playSound: true,
+                  );
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    const SnackBar(content: Text('Test scheduled for 2 mins from now')),
+                  );
+                },
+                child: const Text('Test Notification'),
+              ),
+
+              // App Info
+              FadeInUp(
+                duration: const Duration(milliseconds: 400),
+                delay: const Duration(milliseconds: 200),
+                child: GlassCard(
+                  child: Padding(
+                    padding: const EdgeInsets.all(20),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          "About Reliv",
+                          style: AppTheme.subHeader(
+                            context: context,
+                          ).copyWith(fontSize: 16),
+                        ),
+                        const SizedBox(height: 12),
+                        const Text(
+                          "Reliv is an AI-first health intelligence system designed to bridge the gap between daily actions and medical insights.",
+                          style: TextStyle(fontSize: 13, height: 1.5),
+                        ),
+                        const SizedBox(height: 16),
+                        Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: [
+                            const Text(
+                              "Version",
+                              style: TextStyle(
+                                fontSize: 12,
+                                fontWeight: FontWeight.bold,
+                              ),
+                            ),
+                            Text(
+                              "1.0.0 (MVP)",
+                              style: TextStyle(
+                                fontSize: 12,
+                                color: palette.textSecondary,
+                              ),
+                            ),
                           ],
                         ),
-                      ),
-                    ],
+                      ],
+                    ),
                   ),
                 ),
               ),
-            ),
 
-            const SizedBox(height: 24),
-
-            // Menu Items
-            FadeInUp(
-              duration: const Duration(milliseconds: 400),
-              delay: const Duration(milliseconds: 100),
-              child: GlassCard(
-                child: Column(
-                  children: [
-                    // Edit Medical Profile
-                    _buildMenuItem(
-                      icon: Icons.medical_information_rounded,
-                      iconColor: palette.primary,
-                      title: "Medical Profile",
-                      subtitle: "Update your health information",
-                      onTap: () {
-                        Navigator.push(
-                          context,
-                          MaterialPageRoute(
-                            builder: (_) {
-                              final profile = context.read<ProfileProvider>().profile;
-                              return ProfileSetupScreen(existingProfile: profile);
-                            },
-                          ),
-                        );
-                      },
-                    ),
-                    Divider(height: 1, color: palette.textTertiary.withValues(alpha: 0.1)),
-
-                    // Notifications Toggle
-                    _buildMenuItemWithSwitch(
-                      icon: Icons.notifications_rounded,
-                      iconColor: palette.warning,
-                      title: "Notifications",
-                      subtitle: "Daily medication reminders",
-                      value: _notificationsEnabled,
-                      onChanged: (value) {
-                        setState(() {
-                          _notificationsEnabled = value;
-                        });
-                      },
-                    ),
-                    Divider(height: 1, color: palette.textTertiary.withValues(alpha: 0.1)),
-
-                    // Theme Toggle (Mock)
-                    _buildMenuItem(
-                      icon: Icons.dark_mode_rounded,
-                      iconColor: palette.primary,
-                      title: "Appearance",
-                      subtitle: "System default",
-                      onTap: () {
-                        // Show theme picker
-                      },
-                    ),
-                  ],
-                ),
-              ),
-            ),
-
-            const SizedBox(height: 24),
-
-            // Data Management
-            FadeInUp(
-              duration: const Duration(milliseconds: 400),
-              delay: const Duration(milliseconds: 150),
-              child: GlassCard(
-                child: Column(
-                  children: [
-                    _buildMenuItem(
-                      icon: Icons.delete_sweep_rounded,
-                      iconColor: palette.error,
-                      title: "Clear Data",
-                      subtitle: "Delete all local health logs",
-                      onTap: () => _clearData(context),
-                    ),
-                    Divider(height: 1, color: palette.textTertiary.withValues(alpha: 0.1)),
-                    _buildMenuItem(
-                      icon: Icons.logout_rounded,
-                      iconColor: palette.error,
-                      title: "Log Out",
-                      subtitle: "Sign out of your account",
-                      onTap: () => _signOut(context),
-                    ),
-                  ],
-                ),
-              ),
-            ),
-
-            const SizedBox(height: 24),
-
-            // App Info
-            FadeInUp(
-              duration: const Duration(milliseconds: 400),
-              delay: const Duration(milliseconds: 200),
-              child: GlassCard(
-                child: Padding(
-                  padding: const EdgeInsets.all(20),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text("About Reliv", style: AppTheme.subHeader(context: context).copyWith(fontSize: 16)),
-                      const SizedBox(height: 12),
-                      const Text(
-                        "Reliv is an AI-first health intelligence system designed to bridge the gap between daily actions and medical insights.",
-                        style: TextStyle(fontSize: 13, height: 1.5),
-                      ),
-                      const SizedBox(height: 16),
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                        children: [
-                          const Text("Version", style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold)),
-                          Text("1.0.0 (MVP)", style: TextStyle(fontSize: 12, color: palette.textSecondary)),
-                        ],
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-            ),
-
-            const SizedBox(height: 40),
-          ],
-        ),
+              const SizedBox(height: 40),
+            ],
+          ),
         ),
       ),
+    );
+  }
+
+  String _themeModeLabel(ThemeMode mode) {
+    switch (mode) {
+      case ThemeMode.light:
+        return 'Light mode';
+      case ThemeMode.dark:
+        return 'Dark mode';
+      case ThemeMode.system:
+        return 'System default';
+    }
+  }
+
+  Future<void> _showThemePicker(
+    BuildContext context,
+    ThemeModeProvider themeModeProvider,
+  ) async {
+    final palette = AppTheme.colors(context);
+    final currentMode = themeModeProvider.themeMode;
+
+    await showModalBottomSheet(
+      context: context,
+      backgroundColor: Colors.transparent,
+      builder: (context) {
+        return Container(
+          decoration: BoxDecoration(
+            color: palette.surface,
+            borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
+          ),
+          padding: const EdgeInsets.fromLTRB(20, 14, 20, 20),
+          child: SafeArea(
+            top: false,
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Center(
+                  child: Container(
+                    width: 40,
+                    height: 4,
+                    decoration: BoxDecoration(
+                      color: palette.textTertiary.withValues(alpha: 0.25),
+                      borderRadius: BorderRadius.circular(2),
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 16),
+                Text(
+                  'Choose appearance',
+                  style: AppTheme.subHeader(context: context),
+                ),
+                const SizedBox(height: 8),
+                _buildThemeOptionTile(
+                  context,
+                  label: 'System default',
+                  mode: ThemeMode.system,
+                  selectedMode: currentMode,
+                  onSelected: () async {
+                    await themeModeProvider.setThemeMode(ThemeMode.system);
+                    if (context.mounted) Navigator.pop(context);
+                  },
+                ),
+                _buildThemeOptionTile(
+                  context,
+                  label: 'Light mode',
+                  mode: ThemeMode.light,
+                  selectedMode: currentMode,
+                  onSelected: () async {
+                    await themeModeProvider.setThemeMode(ThemeMode.light);
+                    if (context.mounted) Navigator.pop(context);
+                  },
+                ),
+                _buildThemeOptionTile(
+                  context,
+                  label: 'Dark mode',
+                  mode: ThemeMode.dark,
+                  selectedMode: currentMode,
+                  onSelected: () async {
+                    await themeModeProvider.setThemeMode(ThemeMode.dark);
+                    if (context.mounted) Navigator.pop(context);
+                  },
+                ),
+              ],
+            ),
+          ),
+        );
+      },
+    );
+  }
+
+  Widget _buildThemeOptionTile(
+    BuildContext context, {
+    required String label,
+    required ThemeMode mode,
+    required ThemeMode selectedMode,
+    required VoidCallback onSelected,
+  }) {
+    final palette = AppTheme.colors(context);
+    final isSelected = mode == selectedMode;
+
+    return ListTile(
+      contentPadding: EdgeInsets.zero,
+      title: Text(
+        label,
+        style: AppTheme.body(context: context).copyWith(
+          color: palette.textPrimary,
+          fontWeight: isSelected ? FontWeight.w600 : FontWeight.w400,
+        ),
+      ),
+      trailing: Icon(
+        isSelected ? Icons.radio_button_checked : Icons.radio_button_off,
+        color: isSelected ? palette.primary : palette.textTertiary,
+      ),
+      onTap: onSelected,
     );
   }
 
@@ -344,7 +518,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
     required VoidCallback onTap,
   }) {
     final palette = AppTheme.colors(context);
-    
+
     return InkWell(
       onTap: onTap,
       borderRadius: BorderRadius.circular(12),
@@ -360,11 +534,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 shape: BoxShape.circle,
                 color: iconColor.withValues(alpha: 0.1),
               ),
-              child: Icon(
-                icon,
-                color: iconColor,
-                size: 22,
-              ),
+              child: Icon(icon, color: iconColor, size: 22),
             ),
             const SizedBox(width: 16),
             // Title & Subtitle
@@ -413,7 +583,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
     required ValueChanged<bool> onChanged,
   }) {
     final palette = AppTheme.colors(context);
-    
+
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
       child: Row(
@@ -426,11 +596,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
               shape: BoxShape.circle,
               color: iconColor.withValues(alpha: 0.1),
             ),
-            child: Icon(
-              icon,
-              color: iconColor,
-              size: 22,
-            ),
+            child: Icon(icon, color: iconColor, size: 22),
           ),
           const SizedBox(width: 16),
           // Title & Subtitle
@@ -449,10 +615,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 const SizedBox(height: 2),
                 Text(
                   subtitle,
-                  style: TextStyle(
-                    fontSize: 13,
-                    color: palette.textSecondary,
-                  ),
+                  style: TextStyle(fontSize: 13, color: palette.textSecondary),
                 ),
               ],
             ),

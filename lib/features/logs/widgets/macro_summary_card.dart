@@ -41,10 +41,10 @@ class MacroSummaryCard extends StatelessWidget {
                       Container(
                         padding: const EdgeInsets.all(10),
                         decoration: BoxDecoration(
-                          color: Colors.orange.withValues(alpha: 0.1),
+                          color: palette.warning.withValues(alpha: 0.1),
                           shape: BoxShape.circle,
                         ),
-                        child: const Icon(Icons.local_fire_department_rounded, color: Colors.orange),
+                        child: Icon(Icons.local_fire_department_rounded, color: palette.warning),
                       ),
                       const SizedBox(width: 12),
                       Column(
@@ -67,8 +67,8 @@ class MacroSummaryCard extends StatelessWidget {
                     children: [
                       Text(
                         '${goalCalories - consumedCalories}',
-                        style: const TextStyle(
-                          color: Colors.orange,
+                        style: TextStyle(
+                          color: palette.warning,
                           fontWeight: FontWeight.bold,
                           fontSize: 18,
                         ),
@@ -84,8 +84,8 @@ class MacroSummaryCard extends StatelessWidget {
               const SizedBox(height: 16),
               LinearProgressIndicator(
                 value: progress,
-                backgroundColor: Colors.grey.withValues(alpha: 0.1),
-                color: Colors.orange,
+                backgroundColor: palette.surfaceVariant,
+                color: palette.warning,
                 minHeight: 8,
                 borderRadius: BorderRadius.circular(4),
               ),
@@ -98,11 +98,11 @@ class MacroSummaryCard extends StatelessWidget {
         // Macros Row
         Row(
           children: [
-            Expanded(child: _buildMacroCard(context, 'Protein', '${protein}g', 'of 150g', protein / 150, const Color(0xFF2962FF))),
+            Expanded(child: _buildMacroCard(context, 'Protein', '${protein}g', 'of 150g', protein / 150, palette.primary)),
             const SizedBox(width: 12),
-            Expanded(child: _buildMacroCard(context, 'Carbs', '${carbs}g', 'of 200g', carbs / 200, Colors.green)),
+            Expanded(child: _buildMacroCard(context, 'Carbs', '${carbs}g', 'of 200g', carbs / 200, palette.success)),
             const SizedBox(width: 12),
-            Expanded(child: _buildMacroCard(context, 'Fat', '${fat}g', 'of 65g', fat / 65, Colors.purple)),
+            Expanded(child: _buildMacroCard(context, 'Fat', '${fat}g', 'of 65g', fat / 65, palette.error)),
           ],
         ),
       ],

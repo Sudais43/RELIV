@@ -35,6 +35,17 @@ class NutritionProvider extends ChangeNotifier {
     }
   }
 
+  Future<void> fetchAndSaveFoodLogs() async {
+    final user = FirebaseAuth.instance.currentUser;
+    if (user == null) return;
+
+    final remoteLogs = await _repository.fetchAllFoodLogsFromFirebase(user.uid);
+    if (remoteLogs.isNotEmpty) {
+      await _repository.saveAllFoodLogsLocally(remoteLogs);
+      loadFoodLogs();
+    }
+  }
+
   Future<void> addFoodLog(FoodLog log) async {
     await _repository.saveFoodLogLocally(log);
     loadFoodLogs();

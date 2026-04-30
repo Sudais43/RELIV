@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:firebase_auth/firebase_auth.dart';
-import '../../medication/models/medication_model.dart';
+import 'package:reliv/features/medication/models/medication_model.dart';
 import '../repositories/meds_repository.dart';
 
 class MedsProvider extends ChangeNotifier {
@@ -29,6 +29,17 @@ class MedsProvider extends ChangeNotifier {
       await _repository.syncMedication(med, user.uid);
     }
     if (unsynced.isNotEmpty) {
+      loadMedications();
+    }
+  }
+
+  Future<void> fetchAndSaveMeds() async {
+    final user = FirebaseAuth.instance.currentUser;
+    if (user == null) return;
+
+    final remoteMeds = await _repository.fetchAllMedsFromFirebase(user.uid);
+    if (remoteMeds.isNotEmpty) {
+      await _repository.saveAllMedsLocally(remoteMeds);
       loadMedications();
     }
   }

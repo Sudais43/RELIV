@@ -10,7 +10,7 @@ plugins {
 android {
     namespace = "com.example.reliv"
     compileSdk = flutter.compileSdkVersion
-    ndkVersion = flutter.ndkVersion
+    ndkVersion = "29.0.14206865"
 
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
@@ -42,5 +42,5 @@ flutter {
 }
 
 dependencies {
-    coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.0.4") // <--- ADD THIS LINE
+    coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.4") // <--- ADD THIS LINE
 }

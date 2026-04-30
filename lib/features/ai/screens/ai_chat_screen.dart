@@ -461,8 +461,8 @@ class _ChatBubble extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final bubbleColor = isUser
-        ? (isDark ? AppColors.tealShimmer : AppColors.honolulu)
-        : (isDark ? AppColors.navyTeal : palette.surface);
+        ? palette.primary
+        : palette.surface;
 
     final textColor = isUser ? AppColors.snow : palette.textPrimary;
 
@@ -479,7 +479,7 @@ class _ChatBubble extends StatelessWidget {
               width: 3,
               height: 24,
               decoration: BoxDecoration(
-                color: AppColors.robin.withValues(alpha: 0.12),
+                color: AppColors.softTeal.withValues(alpha: 0.12),
                 borderRadius: BorderRadius.circular(2),
               ),
             ),
@@ -552,7 +552,7 @@ class _ChatInputBar extends StatelessWidget {
           Expanded(
             child: Container(
               decoration: BoxDecoration(
-                color: isDark ? AppColors.navyTeal : AppColors.snow,
+                color: palette.surface,
                 borderRadius: BorderRadius.circular(28),
                 border: Border.all(
                   color: (isDark ? AppColors.tealBreeze : AppColors.honolulu)
@@ -582,7 +582,7 @@ class _ChatInputBar extends StatelessWidget {
           ),
           const SizedBox(width: 8),
           Material(
-            color: isDark ? AppColors.tealShimmer : AppColors.honolulu,
+            color: palette.primary,
             borderRadius: BorderRadius.circular(28),
             child: InkWell(
               onTap: onSend,
@@ -593,7 +593,7 @@ class _ChatInputBar extends StatelessWidget {
                 alignment: Alignment.center,
                 child: Icon(
                   Icons.arrow_upward_rounded,
-                  color: AppColors.snow,
+                  color: palette.onPrimary,
                   size: 22,
                 ),
               ),
@@ -621,7 +621,7 @@ class _TypingIndicator extends StatelessWidget {
             width: 3,
             height: 24,
             decoration: BoxDecoration(
-              color: AppColors.robin.withValues(alpha: 0.12),
+              color: palette.primary.withValues(alpha: 0.12),
               borderRadius: BorderRadius.circular(2),
             ),
           ),
@@ -629,7 +629,7 @@ class _TypingIndicator extends StatelessWidget {
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
             decoration: BoxDecoration(
-              color: isDark ? AppColors.navyTeal : palette.surface,
+              color: palette.surface,
               borderRadius: BorderRadius.circular(18),
             ),
             child: Row(
@@ -698,7 +698,7 @@ class _DotAnimationState extends State<_DotAnimation>
         width: 6,
         height: 6,
         decoration: BoxDecoration(
-          color: widget.isDark ? AppColors.tealBreeze : AppColors.robin,
+          color: AppTheme.colors(context).primary,
           shape: BoxShape.circle,
         ),
       ),

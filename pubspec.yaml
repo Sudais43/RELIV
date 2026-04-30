@@ -37,8 +37,9 @@ dependencies:
   provider: ^6.1.2
   google_fonts: ^6.1.0
   animate_do: ^3.3.4
-  flutter_local_notifications: ^17.2.3
-  timezone: ^0.9.2
+  flutter_local_notifications: ^21.0.0
+  timezone: ^0.11.0
+  flutter_timezone: ^5.0.2
   permission_handler: ^11.3.0
   fl_chart: ^0.69.0
   intl: ^0.20.2
@@ -57,6 +58,7 @@ dependencies:
   firebase_storage: ^13.2.0
   google_sign_in: ^7.2.0
   firebase_app_check: ^0.4.2
+  firebase_messaging: ^16.2.0
 
 dev_dependencies:
   flutter_test:
@@ -88,6 +90,7 @@ flutter:
   #   - images/a_dot_ham.jpeg
   assets:
     - lib/sample_data/meals.json
+    - lib/sample_data/meals_data.json.json
     - lib/sample_data/exercises.json
     - lib/sample_data/medicines.json
 

@@ -433,7 +433,7 @@ class _NutritionTabState extends State<NutritionTab> {
                       Text(
                         '${meal.calories ?? 0}',
                         style: TextStyle(
-                          color: palette.foodColor,
+                          color: palette.success,
                           fontWeight: FontWeight.bold,
                           fontSize: 16,
                         ),

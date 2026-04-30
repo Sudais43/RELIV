@@ -157,7 +157,6 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
   
   @override
   Widget build(BuildContext context) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
 
     return Scaffold(
       backgroundColor: palette.background,
@@ -358,7 +357,7 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
                   ? palette.error
                   : isValid
                       ? palette.success
-                      : palette.border,
+                      : palette.surfaceVariant,
               width: hasError || isValid ? 2 : 1,
             ),
           ),
@@ -427,8 +426,8 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
           style: ElevatedButton.styleFrom(
             backgroundColor: _canSubmit
                 ? palette.primary
-                : palette.disabled,
-            disabledBackgroundColor: palette.disabled,
+                : palette.textTertiary.withValues(alpha: 0.5),
+            disabledBackgroundColor: palette.textTertiary.withValues(alpha: 0.5),
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(12),
             ),

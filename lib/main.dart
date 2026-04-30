@@ -13,13 +13,17 @@ import 'features/profile/provider/profile_provider.dart';
 import 'features/medication/models/medication_model.dart';
 import 'features/nutrition/models/food_model.dart';
 import 'features/activity/models/activity_model.dart';
+import 'features/logs/models/medication.dart' as MedicationLog;
 import 'core/services/notification_service.dart';
+import 'core/services/medicine_notification_handler.dart';
 import 'core/theme/app_theme.dart';
 import 'features/profile/models/user_profile_model.dart';
 import 'features/workout/models/workout_model.dart';
 import 'features/nutrition/models/meal_plan_model.dart';
 import 'features/workout/models/workout_log_model.dart';
+import 'features/settings/provider/theme_mode_provider.dart';
 import 'package:firebase_app_check/firebase_app_check.dart';
+import 'core/services/data_reference_service.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -31,11 +35,15 @@ void main() async {
 
     FirebaseAppCheck.instance.activate(androidProvider: AndroidProvider.debug);
 
-    await GoogleSignIn.instance.initialize().catchError((e) {
-      debugPrint("GoogleSignIn init error: $e");
-    });
+    // Google Sign-In initialization is handled automatically when needed
+    // or can be configured via GoogleSignIn() constructor options.
 
-    await NotificationService().init();
+
+    final notificationService = NotificationService();
+    await notificationService.init();
+
+    // Initialize medicine notification handler
+    MedicineNotificationHandler().init(notificationService);
 
     await Hive.initFlutter();
 
@@ -48,14 +56,20 @@ void main() async {
     Hive.registerAdapter(MealPlanAdapter());
     Hive.registerAdapter(WorkoutLogAdapter());
 
+    // Register medication log adapter
+    Hive.registerAdapter(MedicationLog.MedicationAdapter());
+
     await Hive.openBox<UserProfile>('user_profile');
     await Hive.openBox('settings');
     await Hive.openBox<Medication>('medications');
+    await Hive.openBox<MedicationLog.Medication>('medication_logs');
     await Hive.openBox<FoodLog>('food_logs');
     await Hive.openBox<ActivityLog>('activity_logs');
     await Hive.openBox<WorkoutPlan>('workout_plans');
     await Hive.openBox<MealPlan>('meal_plans');
     await Hive.openBox<WorkoutLog>('workout_logs');
+
+    await DataReferenceService.preloadMealData();
 
     runApp(
       MultiProvider(
@@ -64,6 +78,7 @@ void main() async {
           ChangeNotifierProvider(create: (_) => NutritionProvider()),
           ChangeNotifierProvider(create: (_) => WorkoutProvider()),
           ChangeNotifierProvider(create: (_) => ProfileProvider()),
+          ChangeNotifierProvider(create: (_) => ThemeModeProvider()),
         ],
         child: const MyApp(),
       ),
@@ -93,12 +108,21 @@ class MyApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    ThemeMode themeMode = ThemeMode.system;
+    try {
+      themeMode = context.watch<ThemeModeProvider>().themeMode;
+    } on ProviderNotFoundException {
+      // Can happen right after adding a new provider and using hot reload.
+      // A hot restart will mount the new provider tree.
+      themeMode = ThemeMode.system;
+    }
+
     return MaterialApp(
       debugShowCheckedModeBanner: false,
       title: 'Reliv — AI Health Companion',
       theme: AppTheme.lightTheme,
       darkTheme: AppTheme.darkTheme,
-      themeMode: ThemeMode.system,
+      themeMode: themeMode,
       home: const AuthGate(),
     );
   }

@@ -17,7 +17,7 @@ class WorkoutLogAdapter extends TypeAdapter<WorkoutLog> {
       for (int i = 0; i < numOfFields; i++) reader.readByte(): reader.read(),
     };
     return WorkoutLog(
-      id: fields[0] as String,
+      id: fields[0] as String?,
       exerciseName: fields[1] as String,
       timestamp: fields[2] as DateTime,
       durationMinutes: fields[3] as int,
@@ -25,13 +25,14 @@ class WorkoutLogAdapter extends TypeAdapter<WorkoutLog> {
       sets: fields[5] as int?,
       reps: fields[6] as int?,
       weight: fields[7] as double?,
+      isSynced: fields[8] == null ? false : fields[8] as bool,
     );
   }
 
   @override
   void write(BinaryWriter writer, WorkoutLog obj) {
     writer
-      ..writeByte(8)
+      ..writeByte(9)
       ..writeByte(0)
       ..write(obj.id)
       ..writeByte(1)
@@ -47,7 +48,9 @@ class WorkoutLogAdapter extends TypeAdapter<WorkoutLog> {
       ..writeByte(6)
       ..write(obj.reps)
       ..writeByte(7)
-      ..write(obj.weight);
+      ..write(obj.weight)
+      ..writeByte(8)
+      ..write(obj.isSynced);
   }
 
   @override

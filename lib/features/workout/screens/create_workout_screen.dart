@@ -63,7 +63,6 @@ class _CreateWorkoutScreenState extends State<CreateWorkoutScreen> {
   @override
   Widget build(BuildContext context) {
     final palette = AppTheme.colors(context);
-    final isDark = Theme.of(context).brightness == Brightness.dark;
 
     return Scaffold(
       backgroundColor: palette.background,
@@ -163,7 +162,7 @@ class _CreateWorkoutScreenState extends State<CreateWorkoutScreen> {
                 Text('Exercises', style: AppTheme.subHeader(context: context)),
                 IconButton(
                   onPressed: _addExercise,
-                  icon: const Icon(Icons.add_circle, color: Color(0xFF2962FF)),
+                  icon: Icon(Icons.add_circle, color: palette.primary),
                 ),
               ],
             ),
@@ -177,7 +176,7 @@ class _CreateWorkoutScreenState extends State<CreateWorkoutScreen> {
                 title: Text(e.name),
                 subtitle: Text('${e.sets} sets x ${e.reps} reps'),
                 trailing: IconButton(
-                  icon: const Icon(Icons.delete_outline, color: Colors.red),
+                  icon: Icon(Icons.delete_outline, color: palette.error),
                   onPressed: () {
                     setState(() {
                       _exercises.remove(e);

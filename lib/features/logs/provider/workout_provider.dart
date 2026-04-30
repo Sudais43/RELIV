@@ -36,6 +36,17 @@ class WorkoutProvider extends ChangeNotifier {
     }
   }
 
+  Future<void> fetchAndSaveWorkoutLogs() async {
+    final user = FirebaseAuth.instance.currentUser;
+    if (user == null) return;
+
+    final remoteLogs = await _repository.fetchAllWorkoutLogsFromFirebase(user.uid);
+    if (remoteLogs.isNotEmpty) {
+      await _repository.saveAllWorkoutLogsLocally(remoteLogs);
+      loadWorkoutLogs();
+    }
+  }
+
   Future<void> addWorkoutLog(WorkoutLog log) async {
     await _repository.saveWorkoutLogLocally(log);
     loadWorkoutLogs();

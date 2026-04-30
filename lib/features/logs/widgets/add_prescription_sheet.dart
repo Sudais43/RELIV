@@ -63,7 +63,7 @@ class AddPrescriptionSheet extends StatelessWidget {
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
               content: Text('Added $name from prescription'),
-              backgroundColor: Colors.green,
+              backgroundColor: AppTheme.colors(context).success,
             ),
           );
         }

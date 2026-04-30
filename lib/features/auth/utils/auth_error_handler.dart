@@ -1,16 +1,24 @@
 // lib/features/auth/utils/auth_error_handler.dart
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:google_sign_in/google_sign_in.dart';
 
 /// Human-readable error message mapper
 /// Converts Supabase/technical errors into user-friendly messages
 /// Following principle: NEVER expose raw error messages to users
 
-
 class AuthErrorHandler {
   /// Maps Supabase AuthException to user-friendly message
   static String getErrorMessage(dynamic error) {
+    if (error == null) {
+      return 'Google sign-in was canceled';
+    }
+
+    if (error is GoogleSignInException) {
+      return _mapGoogleSignInException(error);
+    }
+
     if (error is FirebaseAuthException) {
-      return _mapAuthException(error);
+      return _mapFirebaseAuthException(error);
     }
 
     // Network/timeout errors
@@ -23,22 +31,45 @@ class AuthErrorHandler {
     return 'Something went wrong. Please try again';
   }
 
-  /// Maps specific AuthException to friendly message
-  static String _mapAuthException(FirebaseAuthException e) {
+  /// Maps GoogleSignInException to friendly message
+  static String _mapGoogleSignInException(GoogleSignInException e) {
+    final codeText = e.code.toString().toLowerCase();
+    final message = (e.description ?? '').toLowerCase();
+
+    // Some Android flows report enum code as "canceled" while description carries
+    // the real root cause, e.g. "[16] Account reauth failed".
+    if (message.contains('[16]') || message.contains('account reauth failed')) {
+      return 'Google account needs re-verification. Open Google account settings and try again.';
+    }
+
+    if (codeText.contains('canceled') || codeText.contains('cancel')) {
+      return 'Google sign-in was canceled';
+    }
+
+    if (message.contains('network') || message.contains('timeout')) {
+      return 'Google sign-in failed due to network issues. Please try again.';
+    }
+
+    return 'Google sign-in failed. Please try again.';
+  }
+
+  /// Maps FirebaseAuthException to friendly message
+  static String _mapFirebaseAuthException(FirebaseAuthException e) {
     final message = e.message?.toLowerCase() ?? '';
-    final code = e.code;
+    final code = e.code.toLowerCase();
 
     // ════════════════════════════════════════════════════════════════════════════
     // SIGN UP ERRORS
     // ════════════════════════════════════════════════════════════════════════════
-    
-    if (code == 'email-already-in-use' || 
+
+    if (code == 'email-already-in-use' ||
         message.contains('user already registered') ||
         message.contains('email already in use')) {
       return 'This email already has an account. Try logging in instead.';
     }
 
-    if (code == 'weak-password' || (message.contains('password') && message.contains('short'))) {
+    if (code == 'weak-password' ||
+        (message.contains('password') && message.contains('short'))) {
       return 'Password must be at least 6 characters';
     }
 
@@ -49,9 +80,9 @@ class AuthErrorHandler {
     // ════════════════════════════════════════════════════════════════════════════
     // LOGIN ERRORS
     // ════════════════════════════════════════════════════════════════════════════
-    
-    if (code == 'wrong-password' || 
-        code == 'user-not-found' || 
+
+    if (code == 'wrong-password' ||
+        code == 'user-not-found' ||
         code == 'invalid-credential' ||
         message.contains('invalid login credentials') ||
         message.contains('invalid email or password')) {
@@ -66,18 +97,14 @@ class AuthErrorHandler {
       return 'Too many attempts. Please wait a moment and try again.';
     }
 
-    // ════════════════════════════════════════════════════════════════════════════
-    // PASSWORD RESET ERRORS
-    // ════════════════════════════════════════════════════════════════════════════
-    
-    if (message.contains('password') && message.contains('reset')) {
-      return 'Password reset email sent! Check your inbox.';
+    if (code == 'account-exists-with-different-credential') {
+      return 'An account already exists with this email using a different sign-in method.';
     }
 
     // ════════════════════════════════════════════════════════════════════════════
     // NETWORK/SERVER ERRORS
     // ════════════════════════════════════════════════════════════════════════════
-    
+
     if (code == 'network-request-failed' || message.contains('network')) {
       return 'Check your internet connection and try again';
     }
@@ -89,15 +116,11 @@ class AuthErrorHandler {
     // ════════════════════════════════════════════════════════════════════════════
     // FALLBACK
     // ════════════════════════════════════════════════════════════════════════════
-    
-    // Return the original message if we can't map it (better than generic error)
-    // But sanitize it first
-    if (message.isNotEmpty && message.length < 100 && !message.contains('stack') && !message.contains('error')) {
-      return e.message ?? 'Authentication failed';
-    }
 
-    return 'Unable to complete request. Please try again.';
+    return e.message ?? 'Authentication failed. Please try again.';
   }
+
+
 
   /// Success messages for different auth actions
   static String getSuccessMessage(AuthAction action) {

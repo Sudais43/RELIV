@@ -44,4 +44,27 @@ class MedsRepository {
       debugPrint("failed to delete from firestore: $e");
     }
   }
+
+  Future<List<Medication>> fetchAllMedsFromFirebase(String userId) async {
+    try {
+      final snapshot = await _firestore
+          .collection('users')
+          .doc(userId)
+          .collection('medications')
+          .get();
+
+      return snapshot.docs
+          .map((doc) => Medication.fromMap(doc.data()))
+          .toList();
+    } catch (e) {
+      debugPrint("Failed to fetch medications: $e");
+      return [];
+    }
+  }
+
+  Future<void> saveAllMedsLocally(List<Medication> meds) async {
+    for (var med in meds) {
+      await _medBox.put(med.id, med);
+    }
+  }
 }

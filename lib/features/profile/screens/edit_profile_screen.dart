@@ -71,7 +71,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: const Text('Please enter your name'),
-          backgroundColor: Colors.red,
+          backgroundColor: AppTheme.colors(context).error,
           behavior: SnackBarBehavior.floating,
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(12),
@@ -87,7 +87,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: const Text('Please enter a valid age (1-150)'),
-          backgroundColor: Colors.red,
+          backgroundColor: AppTheme.colors(context).error,
           behavior: SnackBarBehavior.floating,
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(12),
@@ -103,7 +103,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: const Text('Please enter a valid weight (kg)'),
-          backgroundColor: Colors.red,
+          backgroundColor: AppTheme.colors(context).error,
           behavior: SnackBarBehavior.floating,
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(12),
@@ -119,7 +119,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: const Text('Please enter a valid height (cm)'),
-          backgroundColor: Colors.red,
+          backgroundColor: AppTheme.colors(context).error,
           behavior: SnackBarBehavior.floating,
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(12),
@@ -167,7 +167,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
               ? '✅ Profile created! Welcome to Reliv!' 
               : '✅ Profile updated successfully!',
           ),
-          backgroundColor: Colors.green,
+          backgroundColor: AppTheme.colors(context).success,
           duration: const Duration(seconds: 2),
           behavior: SnackBarBehavior.floating,
         ),
@@ -190,7 +190,6 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
     // Check if profile is being forced (first-time setup after login)
     final isProfileRequired = context.watch<ProfileProvider>().profile == null;
     final palette = AppTheme.colors(context);
-    final isDark = Theme.of(context).brightness == Brightness.dark;
 
     return Scaffold(
       backgroundColor: palette.background,
@@ -303,11 +302,11 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                   children: [
                     Row(
                       children: [
-                        Icon(Icons.medical_information, color: Colors.red[700], size: 24),
+                        Icon(Icons.medical_information, color: palette.error, size: 24),
                         const SizedBox(width: 12),
                         Text(
                           'Medical Context',
-                          style: AppTheme.subHeader(context: context).copyWith(color: Colors.red[800]),
+                          style: AppTheme.subHeader(context: context).copyWith(color: palette.error),
                         ),
                       ],
                     ),
@@ -315,20 +314,20 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                     Container(
                       padding: const EdgeInsets.all(12),
                       decoration: BoxDecoration(
-                        color: Colors.orange.withValues(alpha: 0.1),
+                        color: palette.warning.withValues(alpha: 0.1),
                         borderRadius: BorderRadius.circular(8),
-                        border: Border.all(color: Colors.orange.withValues(alpha: 0.3)),
+                        border: Border.all(color: palette.warning.withValues(alpha: 0.3)),
                       ),
                       child: Row(
                         children: [
-                          Icon(Icons.info_outline, size: 20, color: Colors.orange[800]),
+                          Icon(Icons.info_outline, size: 20, color: palette.warning),
                           const SizedBox(width: 8),
                           Expanded(
                             child: Text(
                               'Required for AI safety checks',
                               style: TextStyle(
                                 fontSize: 13,
-                                color: Colors.orange[900],
+                                color: palette.warning,
                                 fontWeight: FontWeight.w500,
                               ),
                             ),
@@ -369,7 +368,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                   children: [
                     Row(
                       children: [
-                        Icon(Icons.directions_run, color: palette.accent, size: 24),
+                        Icon(Icons.directions_run, color: palette.primary, size: 24),
                         const SizedBox(width: 12),
                         Text('Activity Level', style: AppTheme.subHeader(context: context)),
                       ],
@@ -400,7 +399,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                     SliderTheme(
                       data: SliderThemeData(
                         activeTrackColor: palette.primary,
-                        inactiveTrackColor: palette.accent.withValues(alpha: 0.3),
+                        inactiveTrackColor: palette.primary.withValues(alpha: 0.3),
                         thumbColor: palette.primary,
                         overlayColor: palette.primary.withValues(alpha: 0.2),
                         trackHeight: 6,
@@ -442,7 +441,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                   onPressed: _saveProfile,
                   style: ElevatedButton.styleFrom(
                     backgroundColor: palette.primary,
-                    foregroundColor: Colors.white,
+                    foregroundColor: palette.onPrimary,
                     elevation: 2,
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(16),

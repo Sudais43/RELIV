@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/widgets.dart';
@@ -13,10 +14,8 @@ class AuthService {
   // ════════════════════════════════════════════════════════════════════════════
   Future<UserCredential> signUp(String email, String password) async {
     // 1. Create the Auth user
-    UserCredential userCredential = await _firebaseAuth.createUserWithEmailAndPassword(
-      email: email,
-      password: password,
-    );
+    UserCredential userCredential = await _firebaseAuth
+        .createUserWithEmailAndPassword(email: email, password: password);
 
     // 2. Create the user document in Firestore
     if (userCredential.user != null) {
@@ -30,14 +29,12 @@ class AuthService {
   // Email/Password Sign In
   // ════════════════════════════════════════════════════════════════════════════
   Future<UserCredential> signIn(String email, String password) async {
-    UserCredential userCredential = await _firebaseAuth.signInWithEmailAndPassword(
-      email: email,
-      password: password,
-    );
+    UserCredential userCredential = await _firebaseAuth
+        .signInWithEmailAndPassword(email: email, password: password);
 
     // Update lastLogin when they sign in
     if (userCredential.user != null) {
-      await _updateLastLogin(userCredential.user!.uid);
+      unawaited(_updateLastLogin(userCredential.user!.uid));
     }
 
     return userCredential;
@@ -48,21 +45,31 @@ class AuthService {
   // ════════════════════════════════════════════════════════════════════════════
   Future<UserCredential?> signInWithGoogle() async {
     try {
-      final GoogleSignInAccount? googleUser = await _googleSignIn.authenticate();
-      if (googleUser == null) return null; // User canceled the sign-in
+      // 1. Trigger the Google Authentication flow
+      final GoogleSignInAccount googleUser = await _googleSignIn.authenticate();
 
-      final List<String> scopes = ['email', 'openid', 'profile'];
-      final clientAuth = await googleUser.authorizationClient.authorizeScopes(scopes);
+      // 2. Obtain the auth details (ID Token)
+      final GoogleSignInAuthentication googleAuth = googleUser.authentication;
 
+      // 3. Obtain the access token via authorizationClient
+      final GoogleSignInClientAuthorization clientAuth =
+          await googleUser.authorizationClient.authorizeScopes([
+        'email',
+        'profile',
+        'openid',
+      ]);
+
+      // 4. Create a new credential
       final AuthCredential credential = GoogleAuthProvider.credential(
         accessToken: clientAuth.accessToken,
-        idToken: (await googleUser.authentication).idToken,
+        idToken: googleAuth.idToken,
       );
 
-      // 1. Sign in to Firebase Auth
-      UserCredential userCredential = await _firebaseAuth.signInWithCredential(credential);
+      // 5. Sign in to Firebase Auth
+      UserCredential userCredential =
+          await _firebaseAuth.signInWithCredential(credential);
 
-      // 2. Create/Update user in Firestore (Using Google details)
+      // 6. Create/Update user in Firestore (Using Google details)
       if (userCredential.user != null) {
         await _createUserInFirestore(
           userCredential.user!,
@@ -90,7 +97,7 @@ class AuthService {
     } catch (e) {
       debugPrint("Google Sign Out Error: $e");
     }
-    
+
     // Always sign out of Firebase
     await _firebaseAuth.signOut();
   }
@@ -105,24 +112,24 @@ class AuthService {
   // ════════════════════════════════════════════════════════════════════════════
   // Current User Helpers
   // ════════════════════════════════════════════════════════════════════════════
-  
+
   // Get current user email (for display)
   String? get currentUserEmail => _firebaseAuth.currentUser?.email;
-  
+
   // Get current user UID (essential for offline/online sync routing)
   String? get currentUserId => _firebaseAuth.currentUser?.uid;
 
   // ════════════════════════════════════════════════════════════════════════════
   // Private Helper Methods (Firestore Database)
   // ════════════════════════════════════════════════════════════════════════════
-  
+
   Future<void> _createUserInFirestore(
     User user, {
     required String email,
     String? displayName,
     String? photoUrl,
   }) async {
-    // We use SetOptions(merge: true) so we don't accidentally overwrite 
+    // We use SetOptions(merge: true) so we don't accidentally overwrite
     // an existing user's data (like their saved profile settings) if they log in again.
     await _firestore.collection('users').doc(user.uid).set({
       'uid': user.uid,
@@ -130,8 +137,9 @@ class AuthService {
       'displayName': displayName ?? '',
       'photoUrl': photoUrl ?? '',
       'lastLogin': FieldValue.serverTimestamp(),
-      'createdAt': FieldValue.serverTimestamp(), // Optional: Good to know when they joined
-    }, SetOptions(merge: true)); 
+      'createdAt':
+          FieldValue.serverTimestamp(), // Optional: Good to know when they joined
+    }, SetOptions(merge: true));
   }
 
   Future<void> _updateLastLogin(String uid) async {

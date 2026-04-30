@@ -17,13 +17,13 @@ class MedicationAdapter extends TypeAdapter<Medication> {
       for (int i = 0; i < numOfFields; i++) reader.readByte(): reader.read(),
     };
     return Medication(
+      id: fields[6] as String?,
       name: fields[0] as String,
       dosage: fields[1] as String,
       time: fields[2] as String,
       medicineId: fields[3] as String?,
       instructions: fields[4] as String?,
       isSynced: fields[5] == null ? false : fields[5] as bool,
-      id: fields[6] as String?,
     );
   }
 

@@ -32,10 +32,10 @@ class _WaterIntakeWidgetState extends State<WaterIntakeWidget> {
                   Container(
                     padding: const EdgeInsets.all(8),
                     decoration: BoxDecoration(
-                      color: Colors.blue.withValues(alpha: 0.1),
+                      color: palette.primary.withValues(alpha: 0.1),
                       shape: BoxShape.circle,
                     ),
-                    child: const Icon(Icons.water_drop_rounded, color: Colors.blue, size: 20),
+                    child: Icon(Icons.water_drop_rounded, color: palette.primary, size: 20),
                   ),
                   const SizedBox(width: 12),
                   Column(
@@ -58,8 +58,8 @@ class _WaterIntakeWidgetState extends State<WaterIntakeWidget> {
                 icon: const Icon(Icons.add, size: 16),
                 label: const Text('Add'),
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: const Color(0xFF2962FF),
-                  foregroundColor: Colors.white,
+                  backgroundColor: palette.primary,
+                  foregroundColor: palette.surface,
                   padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
                   minimumSize: Size.zero,
                   tapTargetSize: MaterialTapTargetSize.shrinkWrap,
@@ -82,21 +82,21 @@ class _WaterIntakeWidgetState extends State<WaterIntakeWidget> {
                     margin: const EdgeInsets.symmetric(horizontal: 2),
                     alignment: Alignment.bottomCenter,
                     decoration: BoxDecoration(
-                      color: Colors.grey.withValues(alpha: 0.1),
+                      color: palette.surfaceVariant,
                       borderRadius: BorderRadius.circular(4),
                     ),
                     child: FractionallySizedBox(
                       heightFactor: index < _glasses ? 1.0 : 0.0,
                       child: Container(
                         decoration: BoxDecoration(
-                          color: const Color(0xFF2962FF),
+                          color: palette.primary,
                           borderRadius: BorderRadius.circular(4),
                           gradient: LinearGradient(
                             begin: Alignment.bottomCenter,
                             end: Alignment.topCenter,
                             colors: [
-                              const Color(0xFF2962FF),
-                              const Color(0xFF448AFF),
+                              palette.primary,
+                              palette.primary.withOpacity(0.7),
                             ],
                           ),
                         ),
