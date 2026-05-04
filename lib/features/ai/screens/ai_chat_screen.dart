@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:animate_do/animate_do.dart';
 import 'package:google_generative_ai/google_generative_ai.dart';
+import 'package:intl/intl.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/theme/color_system.dart';
 import 'package:hive_flutter/hive_flutter.dart';
@@ -282,12 +283,12 @@ class ChatService {
   final FirebaseFirestore _firestore = FirebaseFirestore.instance;
   final FirebaseAuth _auth = FirebaseAuth.instance;
 
-  static const String _apiKey = 'AIzaSyAncpo9IS2ZIcQuc1kCCC0jK6GVKLIMdZU';
+  static const String _apiKey = 'AIzaSyARQetW2GlR6Ej-pI7dxfMGOSe3_Xwxjgo';
 
   ChatService() {
     _model = GenerativeModel(
       model:
-          'gemini-3.1-pro-preview', // Removed "models/" prefix as it's cleaner
+          'gemini-3-flash-preview', // Removed "models/" prefix as it's cleaner
       apiKey: _apiKey,
       systemInstruction: Content.system(
         "You are the Reliv AI medical assistant."
@@ -303,6 +304,15 @@ class ChatService {
   }
 
   Future<String> _getUserHealthContext() async {
+    final DateTime now = DateTime.now();
+    final DateTime oneMonthAgo = now.subtract(const Duration(days: 30));
+
+    final DateTime windowStart = DateTime(
+      oneMonthAgo.year,
+      oneMonthAgo.month,
+      oneMonthAgo.day
+    );
+    final Timestamp windowStartTimeStamp = Timestamp.fromDate(windowStart);
     final userId = _auth.currentUser?.uid;
     if (userId == null) return "No longer logged in.";
 
@@ -367,16 +377,18 @@ class ChatService {
           .collection(
             'food_logs',
           ) // Adjust to your actual Firestore collection name
+          .where('timestamp', isGreaterThanOrEqualTo: windowStartTimeStamp)
           .orderBy('timestamp', descending: true)
-          .limit(10) // Only get recent data so we don't overload the AI
           .get();
 
       contextBuilder.writeln("--- RECENT NUTRITION LOGS ---");
       if (foodSnapshot.docs.isNotEmpty) {
         for (var doc in foodSnapshot.docs) {
+          DateTime mealTime = (doc['timestamp'] as Timestamp).toDate();
+          String dateString = DateFormat('MMMM d, yyyy').format(mealTime);
           // Format the date if you have one, or just list the macros
           contextBuilder.writeln(
-            "- ${doc['mealName']} (${doc['mealType']}): ${doc['calories']} kcal "
+            "- [$dateString] ${doc['mealName']} (${doc['mealType']}): ${doc['calories']} kcal "
             "(P: ${doc['protein']}g, C: ${doc['carbs']}g, F: ${doc['fat']}g)",
           );
         }
@@ -394,15 +406,18 @@ class ChatService {
           .collection(
             'workout_logs',
           ) // Adjust to your actual Firestore collection name
+          .where('timestamp', isGreaterThanOrEqualTo: windowStartTimeStamp)
           .orderBy('timestamp', descending: true)
-          .limit(5)
           .get();
 
       contextBuilder.writeln("--- RECENT WORKOUT ACTIVITY ---");
       if (workoutSnapshot.docs.isNotEmpty) {
         for (var doc in workoutSnapshot.docs) {
+          DateTime mealTime = (doc['timestamp'] as Timestamp).toDate();
+          String dateString = DateFormat('MMMM d, yyyy').format(mealTime);
+          // Format the date if you have one, or just list the macros
           contextBuilder.writeln(
-            "- ${doc['exerciseName']}: ${doc['durationMinutes']} mins, "
+            "- [$dateString] ${doc['exerciseName']}: ${doc['durationMinutes']} mins, "
             "burned ${doc['caloriesBurned']} kcal.",
           );
         }
@@ -418,9 +433,14 @@ class ChatService {
   Future<String> sendMessage(String message) async {
     try {
       final contextData = await _getUserHealthContext();
+      final String todayDate = DateFormat('MMMM d, yyyy').format(DateTime.now());
 
       final augmentedPrompt =
           '''
+      [SYSTEM DIRECTIVE - DO NOT READ THIS OUT LOUD]
+      Today's current date is: $todayDate. 
+      Use this to calculate "today", "yesterday", or specific days of the week.
+      If the user asks for a specific date, ONLY summarize data from that specific date.
       [BACKGROUND DATA - DO NOT READ THIS OUT LOUD]
       $contextData
       -----------------------------------------

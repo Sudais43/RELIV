@@ -13,8 +13,8 @@ typedef NotificationCallback = Future<void> Function(NotificationResponse);
 // ✅ Move this OUTSIDE the class, at the top level of the file
 @pragma('vm:entry-point')
 Future<void> handleBackgroundNotificationResponse(
-    NotificationResponse response,
-    ) async {
+  NotificationResponse response,
+) async {
   debugPrint('Background notification response: ${response.actionId}');
   // Note: You CANNOT access NotificationService._instance here directly
   // in a background isolate. Keep this minimal.
@@ -65,7 +65,8 @@ class NotificationService {
     await _plugin.initialize(
       settings: initSettings,
       onDidReceiveNotificationResponse: _handleNotificationResponse,
-      onDidReceiveBackgroundNotificationResponse: handleBackgroundNotificationResponse,
+      onDidReceiveBackgroundNotificationResponse:
+          handleBackgroundNotificationResponse,
     );
 
     // Timezone initialization for zoned scheduling
@@ -95,19 +96,21 @@ class NotificationService {
   Future<bool> canScheduleExactAlarms() async {
     if (Platform.isAndroid) {
       final androidPlugin = _plugin
-          .resolvePlatformSpecificImplementation
-      <AndroidFlutterLocalNotificationsPlugin>();
+          .resolvePlatformSpecificImplementation<
+            AndroidFlutterLocalNotificationsPlugin
+          >();
       return await androidPlugin?.canScheduleExactNotifications() ?? false;
     }
     return true;
   }
 
-// Call this before scheduling and guide the user if false:
+  // Call this before scheduling and guide the user if false:
   Future<void> requestExactAlarmPermission() async {
     if (Platform.isAndroid) {
       final androidPlugin = _plugin
-          .resolvePlatformSpecificImplementation
-      <AndroidFlutterLocalNotificationsPlugin>();
+          .resolvePlatformSpecificImplementation<
+            AndroidFlutterLocalNotificationsPlugin
+          >();
       await androidPlugin?.requestExactAlarmsPermission();
     }
   }
@@ -206,7 +209,7 @@ class NotificationService {
 
   // Handle notification responses (tap or action button)
   @pragma('vm:entry-point')
-   Future<void> _handleNotificationResponse(
+  Future<void> _handleNotificationResponse(
     NotificationResponse response,
   ) async {
     debugPrint('Notification response action: ${response.actionId}');
@@ -233,7 +236,7 @@ class NotificationService {
       return result ?? true; // On older Android versions this may be null
     }
 
-    if (!kIsWeb && Platform.isIOS) {
+    if (Platform.isIOS) {
       final iOSPlugin = _plugin
           .resolvePlatformSpecificImplementation<
             IOSFlutterLocalNotificationsPlugin
@@ -260,6 +263,70 @@ class NotificationService {
     }
 
     return true; // Web or other platforms
+  }
+
+  Future<void> scheduleDailyCheckIn() async {
+    if (!_initialized) {
+      await init();
+    }
+
+    final now = tz.TZDateTime.now(tz.local);
+    var schedule = tz.TZDateTime(
+      tz.local,
+      now.year,
+      now.month,
+      now.day,
+      12,
+      0,
+    );
+    // var schedule = now.add(const Duration(minutes: 3));
+
+    if(schedule.isBefore(now)){
+      schedule = schedule.add(const Duration(days: 1));
+    }
+
+    const AndroidNotificationDetails androidDetails = AndroidNotificationDetails(
+        'reliv_daily_checkin',
+        'Daily Check-In',
+        channelDescription: 'Remind you to check your health status',
+        importance:  Importance.max,
+        priority: Priority.max,
+        channelShowBadge: true,
+        playSound: true
+    );
+
+    const DarwinNotificationDetails darwinDetails = DarwinNotificationDetails();
+
+    const NotificationDetails details = NotificationDetails(
+      android:  androidDetails,
+      iOS: darwinDetails,
+    );
+
+    const int dailyCheckInId = 9999;
+
+    await _plugin.zonedSchedule(
+        id: dailyCheckInId,
+        title: 'Good Afternoon ☀️',
+        body: "You haven't checked in today. Open Reliv to see your daily health plan",
+        scheduledDate: schedule,
+        notificationDetails: details,
+        androidScheduleMode: AndroidScheduleMode.exactAllowWhileIdle,
+        matchDateTimeComponents: DateTimeComponents.time
+    );
+
+    debugPrint("Daily check-in scheduled for $schedule");
+  }
+
+  Future<void> cancelDailyCheckIn() async {
+    try{
+      const int dailyCheckInId = 9999;
+      await _plugin.cancel(
+          id: dailyCheckInId
+      );
+      debugPrint("Daily check-in cancelled (App was opened)");
+    }catch(e){
+      debugPrint("Daily check-in cancellation failed: $e");
+    }
   }
 
   Future<void> scheduleMedicineReminder({

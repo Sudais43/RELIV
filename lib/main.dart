@@ -1,7 +1,6 @@
 // lib/main.dart
 import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
-import 'package:google_sign_in/google_sign_in.dart';
 import 'package:hive_flutter/hive_flutter.dart';
 import 'package:reliv/auth_gate.dart';
 import 'package:reliv/firebase_options.dart';
@@ -41,6 +40,10 @@ void main() async {
 
     final notificationService = NotificationService();
     await notificationService.init();
+
+    await notificationService.cancelDailyCheckIn();
+
+    await notificationService.scheduleDailyCheckIn();
 
     // Initialize medicine notification handler
     MedicineNotificationHandler().init(notificationService);
@@ -103,8 +106,39 @@ void main() async {
   }
 }
 
-class MyApp extends StatelessWidget {
+class MyApp extends StatefulWidget {
   const MyApp({super.key});
+
+  @override
+  State<MyApp> createState() => _MyAppState();
+}
+class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
+
+  @override
+  void initState() {
+    // TODO: implement initState
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+  }
+
+  @override
+  void dispose() {
+    // TODO: implement dispose
+    WidgetsBinding.instance.removeObserver(this);
+    super.dispose();
+
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    // TODO: implement didChangeAppLifecycleState
+    if(state == AppLifecycleState.resumed){
+      NotificationService().cancelDailyCheckIn();
+      NotificationService().scheduleDailyCheckIn();
+    }
+  }
+
+
 
   @override
   Widget build(BuildContext context) {
