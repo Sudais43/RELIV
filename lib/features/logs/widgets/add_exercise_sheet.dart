@@ -1,9 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../../../core/theme/app_theme.dart';
+import '../../../core/services/analytics_service.dart';
+import '../../../core/services/exercise_service.dart';
+import '../../profile/provider/profile_provider.dart';
+import '../../exercise/models/exercise_model.dart';
 import '../../workout/models/workout_log_model.dart';
 import '../provider/workout_provider.dart';
-import '../../../core/services/data_reference_service.dart';
 
 class AddExerciseSheet extends StatefulWidget {
   const AddExerciseSheet({super.key});
@@ -21,12 +24,14 @@ class _AddExerciseSheetState extends State<AddExerciseSheet> {
   final _repsController = TextEditingController();
   final _weightController = TextEditingController();
 
-  List<Map<String, dynamic>> _filteredExercises = [];
+  List<Exercise> _filteredExercises = [];
   bool _isSearching = false;
+  Exercise? _selectedExercise;
 
   @override
   void initState() {
     super.initState();
+    ExerciseService.instance.init();
     _durationController.addListener(_updateCalories);
     _weightController.addListener(_updateCalories);
   }
@@ -41,12 +46,13 @@ class _AddExerciseSheetState extends State<AddExerciseSheet> {
     }
     setState(() {
       _isSearching = true;
-      _filteredExercises = DataReferenceService.searchActivities(query);
+      _filteredExercises = ExerciseService.instance.search(query, limit: 20);
     });
   }
 
-  void _selectExercise(Map<String, dynamic> exercise) {
-    _nameController.text = exercise['name'];
+  void _selectExercise(Exercise exercise) {
+    _selectedExercise = exercise;
+    _nameController.text = exercise.name;
     
     _updateCalories();
     
@@ -58,17 +64,25 @@ class _AddExerciseSheetState extends State<AddExerciseSheet> {
   }
 
   void _updateCalories() {
-    if (_durationController.text.isNotEmpty && _nameController.text.isNotEmpty) {
-      final duration = int.tryParse(_durationController.text) ?? 0;
-      final weight = double.tryParse(_weightController.text);
-      
-      final calories = DataReferenceService.calculateCaloriesBurned(
-        activityName: _nameController.text,
-        durationMinutes: duration,
-        weightKg: weight,
-      );
-      _caloriesController.text = calories.toString();
+    if (_durationController.text.isEmpty || _selectedExercise == null) {
+      return;
     }
+
+    final duration = int.tryParse(_durationController.text) ?? 0;
+    if (duration <= 0) {
+      return;
+    }
+
+    final profile = context.read<ProfileProvider>().profile;
+    final overrideWeight = double.tryParse(_weightController.text);
+    final calories = AnalyticsService.calculateCaloriesForExercise(
+      _selectedExercise!,
+      duration,
+      profile: profile,
+      overrideWeightKg: overrideWeight,
+    ).round();
+
+    _caloriesController.text = calories.toString();
   }
 
   @override
@@ -209,9 +223,9 @@ class _AddExerciseSheetState extends State<AddExerciseSheet> {
                           itemBuilder: (context, index) {
                             final exercise = _filteredExercises[index];
                             return ListTile(
-                              title: Text(exercise['name'], style: TextStyle(color: palette.textPrimary)),
+                              title: Text(exercise.name, style: TextStyle(color: palette.textPrimary)),
                               subtitle: Text(
-                                'MET: ${exercise['met']}',
+                                'MET: ${exercise.met}',
                                 style: TextStyle(color: palette.textSecondary, fontSize: 12),
                               ),
                               onTap: () => _selectExercise(exercise),

@@ -63,6 +63,9 @@ class NutritionRepository {
 
   Future<void> saveAllFoodLogsLocally(List<FoodLog> logs) async {
     for (var log in logs) {
+      if (_foodBox.containsKey(log.id)) {
+        continue;
+      }
       await _foodBox.put(log.id, log);
     }
   }

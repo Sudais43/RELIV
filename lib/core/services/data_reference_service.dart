@@ -7,6 +7,8 @@ import 'package:flutter/services.dart';
 /// Provides meal reference data with calorie and macro information.
 class DataReferenceService {
   static const String _mealAssetPath = 'lib/sample_data/meals_data.json.json';
+  static const String _medicineAssetPath = 'lib/sample_data/medicines_total.json';
+  static const int _maxIndexPrefixLength = 24;
 
   static final List<Map<String, dynamic>> commonFoods = [
     // Pakistani Staples
@@ -73,6 +75,18 @@ class DataReferenceService {
   static bool _mealDataLoaded = false;
   static Future<void>? _mealDataLoading;
 
+  static final List<Map<String, dynamic>> _medicineDataCache = [];
+  static bool _medicineDataLoaded = false;
+  static Future<void>? _medicineDataLoading;
+
+  static final Map<String, Map<String, dynamic>> _foodById = {};
+  static final List<String> _foodOrder = [];
+  static final Map<String, Set<String>> _foodSearchIndex = {};
+
+  static final Map<String, Map<String, dynamic>> _medicineById = {};
+  static final List<String> _medicineOrder = [];
+  static final Map<String, Set<String>> _medicineSearchIndex = {};
+
   static Future<void> preloadMealData() {
     if (_mealDataLoaded) {
       return Future.value();
@@ -80,6 +94,22 @@ class DataReferenceService {
 
     _mealDataLoading ??= _loadMealData();
     return _mealDataLoading!;
+  }
+
+  static Future<void> preloadReferenceData() async {
+    await Future.wait([
+      preloadMealData(),
+      preloadMedicineData(),
+    ]);
+  }
+
+  static Future<void> preloadMedicineData() {
+    if (_medicineDataLoaded) {
+      return Future.value();
+    }
+
+    _medicineDataLoading ??= _loadMedicineData();
+    return _medicineDataLoading!;
   }
 
   static Future<void> _loadMealData() async {
@@ -97,6 +127,7 @@ class DataReferenceService {
                 .toList(),
           );
         _mealDataLoaded = true;
+        _buildFoodIndex(_mealDataCache);
         return;
       }
 
@@ -107,6 +138,49 @@ class DataReferenceService {
         ..clear()
         ..addAll(commonFoods);
       _mealDataLoaded = true;
+      _buildFoodIndex(_mealDataCache);
+    }
+  }
+
+  static Future<void> _loadMedicineData() async {
+    try {
+      final rawData = await rootBundle.loadString(_medicineAssetPath);
+      final decoded = jsonDecode(rawData);
+
+      if (decoded is Map<String, dynamic> && decoded['medicines'] is List) {
+        _medicineDataCache
+          ..clear()
+          ..addAll(
+            (decoded['medicines'] as List)
+                .whereType<Map<String, dynamic>>()
+                .map(_normalizeMedicineRecord)
+                .toList(),
+          );
+        _medicineDataLoaded = true;
+        _buildMedicineIndex(_medicineDataCache);
+        return;
+      }
+
+      if (decoded is List) {
+        _medicineDataCache
+          ..clear()
+          ..addAll(
+            decoded
+                .whereType<Map<String, dynamic>>()
+                .map(_normalizeMedicineRecord)
+                .toList(),
+          );
+        _medicineDataLoaded = true;
+        _buildMedicineIndex(_medicineDataCache);
+        return;
+      }
+
+      throw StateError('Medicine data asset is not a JSON list.');
+    } catch (e) {
+      debugPrint('Medicine data preload failed: $e');
+      _medicineDataCache.clear();
+      _medicineDataLoaded = true;
+      _buildMedicineIndex(_medicineDataCache);
     }
   }
 
@@ -131,6 +205,23 @@ class DataReferenceService {
     };
   }
 
+  static Map<String, dynamic> _normalizeMedicineRecord(Map<String, dynamic> med) {
+    final id = med['medication_id'] ?? med['id'] ?? med['common_name'] ?? med['brand_name'];
+    return {
+      'id': id?.toString() ?? '',
+      'commonName': med['common_name'] ?? med['brand_name'] ?? '',
+      'brandName': med['brand_name'] ?? '',
+      'genericName': med['generic_name'] ?? '',
+      'company': med['company'] ?? '',
+      'form': med['form'] ?? '',
+      'dosage': med['prescribed_dosage'],
+      'instructions': med['usage_instructions'],
+      'indication': med['indication'],
+      'source': 'medicines_total.json',
+      'raw': med,
+    };
+  }
+
   static int _toInt(dynamic value) {
     if (value == null) return 0;
     if (value is int) return value;
@@ -138,33 +229,188 @@ class DataReferenceService {
     return double.tryParse(value.toString())?.round() ?? 0;
   }
 
-  static List<Map<String, dynamic>> get _allFoods {
-    if (_mealDataCache.isNotEmpty) {
-      return _mealDataCache;
+  static void _ensureFoodIndex() {
+    if (_foodOrder.isNotEmpty) {
+      return;
     }
-    return commonFoods;
+
+    if (_mealDataCache.isNotEmpty) {
+      _buildFoodIndex(_mealDataCache);
+      return;
+    }
+
+    _buildFoodIndex(commonFoods);
+  }
+
+  static void _ensureMedicineIndex() {
+    if (_medicineOrder.isNotEmpty) {
+      return;
+    }
+
+    _buildMedicineIndex(_medicineDataCache);
   }
 
   /// Search foods by query
-  static List<Map<String, dynamic>> searchFoods(String query) {
-    if (query.isEmpty) return _allFoods;
-    
-    final lowerQuery = query.toLowerCase();
-    return _allFoods.where((food) {
-      final name = (food['name'] as String).toLowerCase();
-      return name.contains(lowerQuery);
-    }).toList();
+  static List<Map<String, dynamic>> searchFoods(String query, {int limit = 20}) {
+    _ensureFoodIndex();
+    final normalized = _normalizeSearchKey(query);
+    if (normalized.isEmpty) {
+      return const [];
+    }
+
+    final compact = normalized.replaceAll(' ', '');
+    final ids = <String>{};
+    ids.addAll(_foodSearchIndex[normalized] ?? const <String>{});
+    ids.addAll(_foodSearchIndex[compact] ?? const <String>{});
+
+    return _foodOrder
+        .where(ids.contains)
+        .map((id) => _foodById[id])
+        .whereType<Map<String, dynamic>>()
+        .take(limit)
+        .toList(growable: false);
   }
 
   /// Get food by exact name
   static Map<String, dynamic>? getFoodByName(String name) {
+    _ensureFoodIndex();
     try {
-      return _allFoods.firstWhere(
+      return _foodById.values.firstWhere(
         (food) => food['name'] == name,
       );
     } catch (e) {
       return null;
     }
+  }
+
+  static void _buildFoodIndex(List<Map<String, dynamic>> foods) {
+    _foodById.clear();
+    _foodOrder.clear();
+    _foodSearchIndex.clear();
+
+    for (final item in foods) {
+      final normalized = item.containsKey('source') ? item : _normalizeMealRecord(item);
+      final id = (normalized['id'] ?? normalized['name'] ?? '').toString();
+      final name = (normalized['name'] ?? '').toString();
+      if (id.isEmpty || name.isEmpty) {
+        continue;
+      }
+
+      _foodById[id] = normalized;
+      _foodOrder.add(id);
+
+      _indexRecord(
+        _foodSearchIndex,
+        id,
+        [
+          name,
+          normalized['category']?.toString(),
+          normalized['region']?.toString(),
+        ],
+      );
+    }
+
+    _foodOrder.sort((a, b) {
+      final aName = (_foodById[a]?['name'] ?? '').toString();
+      final bName = (_foodById[b]?['name'] ?? '').toString();
+      return aName.compareTo(bName);
+    });
+  }
+
+  static void _buildMedicineIndex(List<Map<String, dynamic>> meds) {
+    _medicineById.clear();
+    _medicineOrder.clear();
+    _medicineSearchIndex.clear();
+
+    for (final item in meds) {
+      final normalized = item.containsKey('source') ? item : _normalizeMedicineRecord(item);
+      final id = (normalized['id'] ?? '').toString();
+      final name = (normalized['commonName'] ?? normalized['brandName'] ?? '').toString();
+      if (id.isEmpty || name.isEmpty) {
+        continue;
+      }
+
+      _medicineById[id] = normalized;
+      _medicineOrder.add(id);
+
+      _indexRecord(
+        _medicineSearchIndex,
+        id,
+        [
+          name,
+          normalized['brandName']?.toString(),
+          normalized['genericName']?.toString(),
+          normalized['company']?.toString(),
+        ],
+      );
+    }
+
+    _medicineOrder.sort((a, b) {
+      final aName = (_medicineById[a]?['commonName'] ?? '').toString();
+      final bName = (_medicineById[b]?['commonName'] ?? '').toString();
+      return aName.compareTo(bName);
+    });
+  }
+
+  static void _indexRecord(
+    Map<String, Set<String>> index,
+    String id,
+    List<String?> fields,
+  ) {
+    for (final field in fields) {
+      final normalized = _normalizeSearchKey(field ?? '');
+      if (normalized.isEmpty) {
+        continue;
+      }
+
+      final compact = normalized.replaceAll(' ', '');
+      final tokens = <String>{normalized, compact, ...normalized.split(' ')};
+      for (final token in tokens) {
+        if (token.isEmpty) {
+          continue;
+        }
+        final max = token.length > _maxIndexPrefixLength
+            ? _maxIndexPrefixLength
+            : token.length;
+        for (var i = 1; i <= max; i++) {
+          final prefix = token.substring(0, i);
+          index.putIfAbsent(prefix, () => <String>{}).add(id);
+        }
+      }
+    }
+  }
+
+  static String _normalizeSearchKey(String text) {
+    return text
+        .toLowerCase()
+        .replaceAll(RegExp(r'[^a-z0-9]+'), ' ')
+        .replaceAll(RegExp(r'\s+'), ' ')
+        .trim();
+  }
+
+  static List<Map<String, dynamic>> searchMedicines(String query, {int limit = 20}) {
+    _ensureMedicineIndex();
+    final normalized = _normalizeSearchKey(query);
+    if (normalized.isEmpty) {
+      return const [];
+    }
+
+    final compact = normalized.replaceAll(' ', '');
+    final ids = <String>{};
+    ids.addAll(_medicineSearchIndex[normalized] ?? const <String>{});
+    ids.addAll(_medicineSearchIndex[compact] ?? const <String>{});
+
+    return _medicineOrder
+        .where(ids.contains)
+        .map((id) => _medicineById[id])
+        .whereType<Map<String, dynamic>>()
+        .take(limit)
+        .toList(growable: false);
+  }
+
+  static Map<String, dynamic>? getMedicineById(String id) {
+    _ensureMedicineIndex();
+    return _medicineById[id];
   }
 
   // ============= ACTIVITY DATA =============

@@ -126,146 +126,16 @@ class AnalyticsScreen extends StatelessWidget {
 
                           final totalFood = _calculateTodayFoodCalories(foods);
                           final totalBurn = _calculateTodayBurn(activities, workouts);
+                          final totalProtein = foods.fold<int>(0, (sum, log) => sum + (log.protein ?? 0));
+                          final totalCarbs = foods.fold<int>(0, (sum, log) => sum + (log.carbs ?? 0));
+                          final totalFat = foods.fold<int>(0, (sum, log) => sum + (log.fat ?? 0));
 
-                          final hasData = totalFood > 0 || totalBurn > 0;
-                          final maxY = [totalFood, totalBurn, 100.0].reduce((a, b) => a > b ? a : b);
-
-                          return _InsightCard(
-                            title: 'Fuel vs. Burn',
-                            subtitle: 'Today\'s calorie balance',
-                            icon: Icons.local_fire_department,
-                            iconColor: palette.foodColor,
-                            explanation: 'Maintaining a balance between intake and activity is key to metabolic health.',
-                            child: Column(
-                              children: [
-                                if (!hasData)
-                                  _buildNoData(palette)
-                                else
-                                  SizedBox(
-                                    height: 200,
-                                    child: Stack(
-                                      alignment: Alignment.center,
-                                      children: [
-                                        // 1. The Circular Chart (Donut Style)
-                                        PieChart(
-                                          PieChartData(
-                                            sectionsSpace: 4, // Gap between sections
-                                            centerSpaceRadius: 60, // Size of the inner hole
-                                            startDegreeOffset: 270, // Starts drawing from the top
-                                            sections: [
-                                              PieChartSectionData(
-                                                value: totalFood,
-                                                color: palette.foodColor,
-                                                // Show percentage inside the slice
-                                                title: '${(totalFood / (totalFood + totalBurn) * 100).toInt()}%',
-                                                radius: 25, // Thickness of the ring
-                                                titleStyle: const TextStyle(
-                                                  fontSize: 12,
-                                                  fontWeight: FontWeight.bold,
-                                                  color: Colors.white,
-                                                ),
-                                              ),
-                                              PieChartSectionData(
-                                                value: totalBurn,
-                                                color: palette.activityColor,
-                                                title: '${(totalBurn / (totalFood + totalBurn) * 100).toInt()}%',
-                                                radius: 25,
-                                                titleStyle: const TextStyle(
-                                                  fontSize: 12,
-                                                  fontWeight: FontWeight.bold,
-                                                  color: Colors.white,
-                                                ),
-                                              ),
-                                            ],
-                                          ),
-                                        ),
-
-                                        // 2. The Central Value Indicator
-                                        Column(
-                                          mainAxisSize: MainAxisSize.min,
-                                          children: [
-                                            Text(
-                                              'Net Fuel',
-                                              style: AppTheme.body(context: context).copyWith(
-                                                color: palette.textSecondary,
-                                                fontSize: 12,
-                                              ),
-                                            ),
-                                            const SizedBox(height: 4),
-                                            Text(
-                                              '${(totalFood - totalBurn).toInt()}',
-                                              style: AppTheme.header(context: context).copyWith(
-                                                color: palette.primary,
-                                                fontSize: 24,
-                                              ),
-                                            ),
-                                            Text(
-                                              'kcal',
-                                              style: AppTheme.body(context: context).copyWith(
-                                                color: palette.textTertiary,
-                                                fontSize: 12,
-                                              ),
-                                            ),
-                                          ],
-                                        ),
-                                      ],
-                                    ),
-                                  ),
-                                  // SizedBox(
-                                  //   height: 200,
-                                  //   child: BarChart(
-                                  //     BarChartData(
-                                  //       alignment: BarChartAlignment.center,
-                                  //       maxY: maxY * 1.2,
-                                  //       barGroups: [
-                                  //         BarChartGroupData(x: 0, barRods: [BarChartRodData(toY: totalFood, color: palette.foodColor, width: 30, borderRadius: BorderRadius.circular(6))]),
-                                  //         BarChartGroupData(x: 1, barRods: [BarChartRodData(toY: totalBurn, color: palette.activityColor, width: 30, borderRadius: BorderRadius.circular(6))]),
-                                  //       ],
-                                  //       titlesData: FlTitlesData(
-                                  //         bottomTitles: AxisTitles(
-                                  //           sideTitles: SideTitles(
-                                  //             showTitles: true,
-                                  //             getTitlesWidget: (value, _) => Padding(
-                                  //               padding: const EdgeInsets.only(top: 8),
-                                  //               child: Text(value == 0 ? 'Intake' : 'Burn', style: TextStyle(fontSize: 12, color: palette.textSecondary)),
-                                  //             ),
-                                  //           ),
-                                  //         ),
-                                  //         leftTitles: const AxisTitles(sideTitles: SideTitles(showTitles: false)),
-                                  //         topTitles: const AxisTitles(sideTitles: SideTitles(showTitles: false)),
-                                  //         rightTitles: const AxisTitles(sideTitles: SideTitles(showTitles: false)),
-                                  //       ),
-                                  //       gridData: const FlGridData(show: false),
-                                  //       borderData: FlBorderData(show: false),
-                                  //     ),
-                                  //   ),
-                                  // ),
-                                const SizedBox(height: 20),
-                                Row(
-                                  mainAxisAlignment: MainAxisAlignment.spaceAround,
-                                  children: [
-                                    _StatCard(
-                                      label: 'Food',
-                                      value: '${totalFood.toInt()} kcal',
-                                      color: palette.foodColor,
-                                      icon: Icons.restaurant,
-                                    ),
-                                    _StatCard(
-                                      label: 'Burn',
-                                      value: '${totalBurn.toInt()} kcal',
-                                      color: palette.activityColor,
-                                      icon: Icons.local_fire_department,
-                                    ),
-                                    _StatCard(
-                                      label: 'Net',
-                                      value: '${(totalFood - totalBurn).toInt()} kcal',
-                                      color: palette.primary,
-                                      icon: Icons.analytics,
-                                    ),
-                                  ],
-                                ),
-                              ],
-                            ),
+                          return _FuelBurnInsightCard(
+                            totalFood: totalFood,
+                            totalBurn: totalBurn,
+                            protein: totalProtein,
+                            carbs: totalCarbs,
+                            fat: totalFat,
                           );
                         },
                       );
@@ -405,40 +275,6 @@ class AnalyticsScreen extends StatelessWidget {
           ],
         ),
         ),
-      ),
-    );
-  }
-}
-
-class _StatCard extends StatelessWidget {
-  final String label;
-  final String value;
-  final Color color;
-  final IconData icon;
-
-  const _StatCard({
-    required this.label,
-    required this.value,
-    required this.color,
-    required this.icon,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
-      decoration: BoxDecoration(
-        color: color.withValues(alpha: 0.1),
-        borderRadius: BorderRadius.circular(12),
-      ),
-      child: Column(
-        children: [
-          Icon(icon, color: color, size: 20),
-          const SizedBox(height: 8),
-          Text(label, style: AppTheme.body(context: context).copyWith(fontSize: 12)),
-          const SizedBox(height: 4),
-          Text(value, style: AppTheme.body(context: context).copyWith(fontWeight: FontWeight.bold, color: color, fontSize: 14)),
-        ],
       ),
     );
   }
@@ -609,6 +445,308 @@ class _InsightCard extends StatelessWidget {
             ),
           ],
         ),
+      ),
+    );
+  }
+}
+
+class _FuelBurnInsightCard extends StatelessWidget {
+  final double totalFood;
+  final double totalBurn;
+  final int protein;
+  final int carbs;
+  final int fat;
+
+  const _FuelBurnInsightCard({
+    required this.totalFood,
+    required this.totalBurn,
+    required this.protein,
+    required this.carbs,
+    required this.fat,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final palette = AppTheme.colors(context);
+    const fuelColor = Color(0xFFFF7A59);
+    const burnColor = Color(0xFF2EC5FF);
+    final total = totalFood + totalBurn;
+    final fuelRatio = total <= 0 ? 0.0 : (totalFood / total).clamp(0.0, 1.0);
+    final burnRatio = total <= 0 ? 0.0 : (totalBurn / total).clamp(0.0, 1.0);
+    final net = (totalFood - totalBurn).round();
+    final netColor = net >= 0 ? fuelColor : burnColor;
+    final hasData = total > 0;
+
+    return GlassCard(
+      child: Padding(
+        padding: const EdgeInsets.all(20),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                Container(
+                  padding: const EdgeInsets.all(10),
+                  decoration: BoxDecoration(
+                    color: fuelColor.withValues(alpha: 0.12),
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  child: const Icon(Icons.local_fire_department, color: fuelColor, size: 20),
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        'Fuel vs. Burn',
+                        style: AppTheme.subHeader(context: context).copyWith(fontSize: 16),
+                      ),
+                      Text(
+                        'Today\'s calorie balance',
+                        style: AppTheme.body(context: context).copyWith(
+                          color: palette.textSecondary,
+                          fontSize: 12,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                _NetBalanceChip(net: net, color: netColor),
+              ],
+            ),
+            const SizedBox(height: 20),
+            if (!hasData)
+              _buildNoData(palette)
+            else
+              Row(
+                children: [
+                  _FuelBurnRings(
+                    fuelRatio: fuelRatio,
+                    burnRatio: burnRatio,
+                    fuelColor: fuelColor,
+                    burnColor: burnColor,
+                  ),
+                  const SizedBox(width: 20),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text('Fuel', style: AppTheme.caption(context: context).copyWith(color: palette.textSecondary)),
+                        const SizedBox(height: 4),
+                        Text(
+                          '${totalFood.toInt()} kcal',
+                          style: AppTheme.header(context: context).copyWith(
+                            fontSize: 22,
+                            color: fuelColor,
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                        const SizedBox(height: 12),
+                        Text('Burn', style: AppTheme.caption(context: context).copyWith(color: palette.textSecondary)),
+                        const SizedBox(height: 4),
+                        Text(
+                          '${totalBurn.toInt()} kcal',
+                          style: AppTheme.header(context: context).copyWith(
+                            fontSize: 22,
+                            color: burnColor,
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                        const SizedBox(height: 12),
+                        Text(
+                          'Net Balance',
+                          style: AppTheme.caption(context: context).copyWith(color: palette.textSecondary),
+                        ),
+                        const SizedBox(height: 4),
+                        Text(
+                          '${net >= 0 ? '+' : ''}$net kcal',
+                          style: AppTheme.subHeader(context: context).copyWith(
+                            color: netColor,
+                            fontSize: 16,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+            const SizedBox(height: 20),
+            Row(
+              children: [
+                Expanded(
+                  child: _MacroMiniBar(
+                    label: 'Protein',
+                    value: protein,
+                    goal: 150,
+                    color: fuelColor,
+                  ),
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: _MacroMiniBar(
+                    label: 'Carbs',
+                    value: carbs,
+                    goal: 200,
+                    color: const Color(0xFF6FD29D),
+                  ),
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: _MacroMiniBar(
+                    label: 'Fat',
+                    value: fat,
+                    goal: 65,
+                    color: const Color(0xFFFFC56E),
+                  ),
+                ),
+              ],
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _FuelBurnRings extends StatelessWidget {
+  final double fuelRatio;
+  final double burnRatio;
+  final Color fuelColor;
+  final Color burnColor;
+
+  const _FuelBurnRings({
+    required this.fuelRatio,
+    required this.burnRatio,
+    required this.fuelColor,
+    required this.burnColor,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return SizedBox(
+      width: 140,
+      height: 140,
+      child: Stack(
+        alignment: Alignment.center,
+        children: [
+          TweenAnimationBuilder<double>(
+            tween: Tween(begin: 0, end: fuelRatio),
+            duration: const Duration(milliseconds: 900),
+            curve: Curves.easeOutCubic,
+            builder: (context, value, _) {
+              return CircularProgressIndicator(
+                value: value,
+                strokeWidth: 12,
+                strokeCap: StrokeCap.round,
+                backgroundColor: fuelColor.withValues(alpha: 0.12),
+                valueColor: AlwaysStoppedAnimation<Color>(fuelColor),
+              );
+            },
+          ),
+          SizedBox(
+            width: 96,
+            height: 96,
+            child: TweenAnimationBuilder<double>(
+              tween: Tween(begin: 0, end: burnRatio),
+              duration: const Duration(milliseconds: 900),
+              curve: Curves.easeOutCubic,
+              builder: (context, value, _) {
+                return CircularProgressIndicator(
+                  value: value,
+                  strokeWidth: 10,
+                  strokeCap: StrokeCap.round,
+                  backgroundColor: burnColor.withValues(alpha: 0.12),
+                  valueColor: AlwaysStoppedAnimation<Color>(burnColor),
+                );
+              },
+            ),
+          ),
+          Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text('Fuel', style: AppTheme.caption(context: context)),
+              const SizedBox(height: 4),
+              Text(
+                '${(fuelRatio * 100).round()}%',
+                style: AppTheme.subHeader(context: context).copyWith(fontSize: 16),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _MacroMiniBar extends StatelessWidget {
+  final String label;
+  final int value;
+  final int goal;
+  final Color color;
+
+  const _MacroMiniBar({
+    required this.label,
+    required this.value,
+    required this.goal,
+    required this.color,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final palette = AppTheme.colors(context);
+    final progress = goal <= 0 ? 0.0 : (value / goal).clamp(0.0, 1.0);
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(label, style: AppTheme.caption(context: context).copyWith(color: palette.textSecondary)),
+        const SizedBox(height: 6),
+        Text(
+          '${value}g',
+          style: AppTheme.subHeader(context: context).copyWith(fontSize: 14, color: color),
+        ),
+        const SizedBox(height: 6),
+        TweenAnimationBuilder<double>(
+          tween: Tween(begin: 0, end: progress),
+          duration: const Duration(milliseconds: 700),
+          curve: Curves.easeOutCubic,
+          builder: (context, value, _) {
+            return LinearProgressIndicator(
+              value: value,
+              backgroundColor: color.withValues(alpha: 0.12),
+              color: color,
+              minHeight: 5,
+              borderRadius: BorderRadius.circular(4),
+            );
+          },
+        ),
+      ],
+    );
+  }
+}
+
+class _NetBalanceChip extends StatelessWidget {
+  final int net;
+  final Color color;
+
+  const _NetBalanceChip({
+    required this.net,
+    required this.color,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final sign = net >= 0 ? '+' : '';
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+      decoration: BoxDecoration(
+        color: color.withValues(alpha: 0.12),
+        borderRadius: BorderRadius.circular(16),
+      ),
+      child: Text(
+        '$sign$net',
+        style: TextStyle(color: color, fontWeight: FontWeight.w700, fontSize: 12),
       ),
     );
   }

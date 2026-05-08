@@ -64,6 +64,9 @@ class MedsRepository {
 
   Future<void> saveAllMedsLocally(List<Medication> meds) async {
     for (var med in meds) {
+      if (_medBox.containsKey(med.id)) {
+        continue;
+      }
       await _medBox.put(med.id, med);
     }
   }

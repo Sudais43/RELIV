@@ -23,6 +23,11 @@ import 'features/workout/models/workout_log_model.dart';
 import 'features/settings/provider/theme_mode_provider.dart';
 import 'package:firebase_app_check/firebase_app_check.dart';
 import 'core/services/data_reference_service.dart';
+import 'core/services/exercise_service.dart';
+import 'core/services/sync_service.dart';
+import 'core/services/hive_legacy_adapters.dart';
+import 'features/exercise/models/exercise_model.dart' as exercise_catalog;
+import 'features/exercise/models/exercise_log_model.dart' as exercise_log;
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -58,6 +63,9 @@ void main() async {
     Hive.registerAdapter(ExerciseAdapter());
     Hive.registerAdapter(MealPlanAdapter());
     Hive.registerAdapter(WorkoutLogAdapter());
+    Hive.registerAdapter(exercise_catalog.ExerciseAdapter());
+    Hive.registerAdapter(exercise_log.ExerciseLogAdapter());
+    Hive.registerAdapter(LegacyExerciseAdapterV52());
 
     // Register medication log adapter
     Hive.registerAdapter(MedicationLog.MedicationAdapter());
@@ -71,8 +79,12 @@ void main() async {
     await Hive.openBox<WorkoutPlan>('workout_plans');
     await Hive.openBox<MealPlan>('meal_plans');
     await Hive.openBox<WorkoutLog>('workout_logs');
+    await Hive.openBox<exercise_catalog.Exercise>(ExerciseService.exercisesBoxName);
+    await Hive.openBox<exercise_log.ExerciseLog>(LogService.logsBoxName);
 
-    await DataReferenceService.preloadMealData();
+    await DataReferenceService.preloadReferenceData();
+    await ExerciseService.instance.init();
+    SyncService.instance.start();
 
     runApp(
       MultiProvider(

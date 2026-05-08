@@ -1,8 +1,7 @@
 import 'package:flutter/material.dart';
-import 'dart:convert';
-import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 import '../../../core/theme/app_theme.dart';
+import '../../../core/services/data_reference_service.dart';
 import '../../medication/models/medication_model.dart';
 import '../provider/meds_provider.dart';
 
@@ -20,33 +19,24 @@ class _AddMedicineSheetState extends State<AddMedicineSheet> {
   final _timeController = TextEditingController();
   final _instructionsController = TextEditingController();
 
-  List<dynamic> _allMedicines = [];
-  List<dynamic> _filteredMedicines = [];
+  List<Map<String, dynamic>> _filteredMedicines = [];
   bool _isSearching = false;
   String? _selectedMedicineId;
+  bool _isLoading = true;
 
   @override
   void initState() {
     super.initState();
-    _loadMedicinesData();
+    _preloadMedicines();
     _timeController.text = "09:00"; // Default
   }
 
-  Future<void> _loadMedicinesData() async {
-    try {
-      final String response = await rootBundle.loadString('lib/sample_data/medicines_total.json');
-      final data = json.decode(response);
+  Future<void> _preloadMedicines() async {
+    await DataReferenceService.preloadMedicineData();
+    if (mounted) {
       setState(() {
-        if (data is Map<String, dynamic>) {
-          _allMedicines = (data['medicines'] as List<dynamic>? ?? []);
-        } else if (data is List<dynamic>) {
-          _allMedicines = data;
-        } else {
-          _allMedicines = [];
-        }
+        _isLoading = false;
       });
-    } catch (e) {
-      debugPrint('Error loading medicines_total.json: $e');
     }
   }
 
@@ -60,25 +50,49 @@ class _AddMedicineSheetState extends State<AddMedicineSheet> {
     }
     setState(() {
       _isSearching = true;
-      _filteredMedicines = _allMedicines.where((med) {
-        final name = (med['common_name'] ?? med['brand_name'] ?? '').toString().toLowerCase();
-        final generic = (med['generic_name'] ?? '').toString().toLowerCase();
-        final company = (med['company'] ?? '').toString().toLowerCase();
-        final q = query.toLowerCase();
-        return name.contains(q) || generic.contains(q) || company.contains(q);
-      }).toList();
+      _filteredMedicines = DataReferenceService.searchMedicines(query, limit: 20);
     });
   }
 
-  void _selectMedicine(dynamic med) {
-    _nameController.text = (med['common_name'] ?? med['brand_name'] ?? '').toString();
-    _selectedMedicineId = (med['medication_id'] ?? med['id'])?.toString();
+  void _selectMedicine(Map<String, dynamic> med) {
+    _nameController.text = (med['commonName'] ?? med['brandName'] ?? '').toString();
+    _selectedMedicineId = med['id']?.toString();
+
+    final extractedDosage = _resolveDosage(med);
+    if (extractedDosage.isNotEmpty) {
+      _dosageController.text = extractedDosage;
+    }
+
+    final instructions = (med['instructions'] ?? '').toString().trim();
+    if (instructions.isNotEmpty) {
+      _instructionsController.text = instructions;
+    }
     
     setState(() {
       _isSearching = false;
       _filteredMedicines = [];
     });
     FocusScope.of(context).unfocus();
+  }
+
+  String _resolveDosage(Map<String, dynamic> med) {
+    final direct = (med['dosage'] ?? '').toString().trim();
+    if (direct.isNotEmpty && direct.toLowerCase() != 'null') {
+      return direct;
+    }
+
+    final generic = (med['genericName'] ?? '').toString();
+    if (generic.isEmpty) {
+      return '';
+    }
+
+    final parenMatch = RegExp(r'\(([^)]+)\)').firstMatch(generic);
+    if (parenMatch != null) {
+      return parenMatch.group(1)?.trim() ?? '';
+    }
+
+    final mgMatch = RegExp(r'(\d+\s*mg[^,]*)', caseSensitive: false).firstMatch(generic);
+    return mgMatch?.group(1)?.trim() ?? '';
   }
 
   Future<void> _selectTime(BuildContext context) async {
@@ -215,6 +229,16 @@ class _AddMedicineSheetState extends State<AddMedicineSheet> {
                       validator: (value) =>
                           value == null || value.isEmpty ? 'Please enter medicine name' : null,
                     ),
+
+                    if (_isLoading)
+                      Padding(
+                        padding: const EdgeInsets.only(top: 12),
+                        child: LinearProgressIndicator(
+                          minHeight: 3,
+                          backgroundColor: palette.surfaceVariant.withValues(alpha: 0.4),
+                          color: palette.primary,
+                        ),
+                      ),
                     
                     // Search Results List
                     if (_isSearching && _filteredMedicines.isNotEmpty)
@@ -232,8 +256,8 @@ class _AddMedicineSheetState extends State<AddMedicineSheet> {
                           separatorBuilder: (context, index) => Divider(height: 1, color: palette.surfaceVariant),
                           itemBuilder: (context, index) {
                             final med = _filteredMedicines[index];
-                            final commonName = (med['common_name'] ?? med['brand_name'] ?? '').toString();
-                            final genericName = (med['generic_name'] ?? '').toString();
+                            final commonName = (med['commonName'] ?? med['brandName'] ?? '').toString();
+                            final genericName = (med['genericName'] ?? '').toString();
                             final company = (med['company'] ?? '').toString();
                             final subtitleParts = [genericName, company].where((value) => value.isNotEmpty).toList();
                             final subtitle = subtitleParts.join(' | ');

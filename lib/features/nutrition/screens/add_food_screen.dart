@@ -1,11 +1,12 @@
 import 'package:flutter/material.dart';
-import 'package:hive_flutter/hive_flutter.dart';
 import 'package:animate_do/animate_do.dart';
+import 'package:provider/provider.dart';
 
 import '../../../core/theme/app_theme.dart';
 import '../../../core/widgets/glass_card.dart';
 import '../../../core/services/data_reference_service.dart';
 import '../models/food_model.dart';
+import '../../logs/provider/nutrition_provider.dart';
 
 class AddFoodScreen extends StatefulWidget {
   final FoodLog? foodLog;
@@ -80,7 +81,7 @@ class _AddFoodScreenState extends State<AddFoodScreen> {
         carbs: _selectedCarbs,
         fat: _selectedFat,
       );
-      Hive.box<FoodLog>('food_logs').add(log);
+      await context.read<NutritionProvider>().addFoodLog(log);
     }
 
     if (mounted) {

@@ -63,6 +63,9 @@ class WorkoutRepository {
 
   Future<void> saveAllWorkoutLogsLocally(List<WorkoutLog> logs) async {
     for (var log in logs) {
+      if (_workoutLogBox.containsKey(log.id)) {
+        continue;
+      }
       await _workoutLogBox.put(log.id, log);
     }
   }

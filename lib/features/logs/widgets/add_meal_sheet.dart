@@ -32,6 +32,12 @@ class _AddMealSheetState extends State<AddMealSheet> {
   double _baseCarbs = 0;
   double _baseFat = 0;
 
+  @override
+  void initState() {
+    super.initState();
+    DataReferenceService.preloadMealData();
+  }
+
   void _filterMeals(String query) {
     if (query.isEmpty) {
       setState(() {
@@ -42,7 +48,7 @@ class _AddMealSheetState extends State<AddMealSheet> {
     }
     setState(() {
       _isSearching = true;
-      _filteredMeals = DataReferenceService.searchFoods(query);
+      _filteredMeals = DataReferenceService.searchFoods(query, limit: 20);
     });
   }
 
