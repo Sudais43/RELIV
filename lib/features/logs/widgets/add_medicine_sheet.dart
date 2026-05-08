@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'package:reliv/core/widgets/app_alert_box.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/services/data_reference_service.dart';
 import '../../medication/models/medication_model.dart';
@@ -124,9 +125,14 @@ class _AddMedicineSheetState extends State<AddMedicineSheet> {
 
         if (mounted) {
           Navigator.pop(context);
-          ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(content: Text('Medicine added successfully!')),
+          AppAlertBox.showSuccessDialog(
+            context,
+            title: "Medicine added",
+            message: "Great job! Your medicine ${newMed.name} has been added to your list.",
           );
+          // ScaffoldMessenger.of(context).showSnackBar(
+          //   const SnackBar(content: Text('Medicine added successfully!')),
+          // );
         }
       } catch (e) {
         if (mounted) {

@@ -3,6 +3,7 @@ import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
 import 'package:hive_flutter/hive_flutter.dart';
 import 'package:reliv/auth_gate.dart';
+import 'package:reliv/core/services/log_service.dart';
 import 'package:reliv/firebase_options.dart';
 import 'package:provider/provider.dart';
 import 'features/logs/provider/meds_provider.dart';

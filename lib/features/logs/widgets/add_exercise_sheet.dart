@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'package:reliv/core/widgets/app_alert_box.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/services/analytics_service.dart';
 import '../../../core/services/exercise_service.dart';
@@ -113,9 +114,14 @@ class _AddExerciseSheetState extends State<AddExerciseSheet> {
 
         if (mounted) {
           Navigator.pop(context);
-          ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(content: Text('Exercise logged successfully!')),
+          await AppAlertBox.showSuccessDialog(
+            context,
+            title: "Exercise logged",
+            message: "Great job! Your exercise ${newLog.exerciseName} has been saved to your logs.",
           );
+          // ScaffoldMessenger.of(context).showSnackBar(
+          //   const SnackBar(content: Text('Exercise logged successfully!')),
+          // );
         }
       } catch (e) {
         if (mounted) {

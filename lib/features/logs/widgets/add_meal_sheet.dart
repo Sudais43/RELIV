@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'package:reliv/core/widgets/app_alert_box.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../nutrition/models/food_model.dart';
 import '../provider/nutrition_provider.dart';
@@ -60,7 +61,7 @@ class _AddMealSheetState extends State<AddMealSheet> {
     _baseCarbs = (meal['carbs'] as num?)?.toDouble() ?? 0;
     _baseFat = (meal['fat'] as num?)?.toDouble() ?? 0;
     _updateCalculatedNutrition();
-    
+
     setState(() {
       _isSearching = false;
       _filteredMeals = [];
@@ -112,22 +113,28 @@ class _AddMealSheetState extends State<AddMealSheet> {
 
         if (mounted) {
           Navigator.pop(context);
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(
-              content: Text(
-                calories != null && protein != null && carbs != null && fat != null
-                    ? 'Meal logged: ${newMeal.mealName} - $calories kcal (P: $protein g, C: $carbs g, F: $fat g)'
-                    : 'Meal logged successfully!',
-              ),
-              backgroundColor: Colors.green,
-            ),
+          // ScaffoldMessenger.of(context).showSnackBar(
+          //   SnackBar(
+          //     content: Text(
+          //       calories != null && protein != null && carbs != null && fat != null
+          //           ? 'Meal logged: ${newMeal.mealName} - $calories kcal (P: $protein g, C: $carbs g, F: $fat g)'
+          //           : 'Meal logged successfully!',
+          //     ),
+          //     backgroundColor: Colors.green,
+          //   ),
+          // );
+          if (!mounted) return;
+          await AppAlertBox.showSuccessDialog(
+            context,
+            title: "Meal logged",
+            message: "Nice work! ${newMeal.mealName} is Saved to your logs.",
           );
         }
       } catch (e) {
         if (mounted) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(content: Text('Error logging meal: $e')),
-          );
+          ScaffoldMessenger.of(
+            context,
+          ).showSnackBar(SnackBar(content: Text('Error logging meal: $e')));
         }
       }
     }
@@ -180,10 +187,7 @@ class _AddMealSheetState extends State<AddMealSheet> {
               const SizedBox(height: 4),
               Text(
                 'Add your meal to track nutrition',
-                style: TextStyle(
-                  fontSize: 14,
-                  color: palette.textSecondary,
-                ),
+                style: TextStyle(fontSize: 14, color: palette.textSecondary),
               ),
               const SizedBox(height: 24),
 
@@ -194,27 +198,31 @@ class _AddMealSheetState extends State<AddMealSheet> {
                 decoration: InputDecoration(
                   labelText: 'Meal Name',
                   hintText: 'e.g., Oatmeal & Banana',
-                  prefixIcon: Icon(Icons.restaurant_menu, color: palette.textTertiary),
+                  prefixIcon: Icon(
+                    Icons.restaurant_menu,
+                    color: palette.textTertiary,
+                  ),
                   filled: true,
                   fillColor: palette.background,
                   border: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(12),
                     borderSide: BorderSide.none,
                   ),
-                  suffixIcon: _isSearching 
-                    ? IconButton(
-                        icon: const Icon(Icons.close),
-                        onPressed: () {
-                          _nameController.clear();
-                          _filterMeals('');
-                        },
-                      )
-                    : null,
+                  suffixIcon: _isSearching
+                      ? IconButton(
+                          icon: const Icon(Icons.close),
+                          onPressed: () {
+                            _nameController.clear();
+                            _filterMeals('');
+                          },
+                        )
+                      : null,
                 ),
-                validator: (value) =>
-                    value == null || value.isEmpty ? 'Please enter a meal name' : null,
+                validator: (value) => value == null || value.isEmpty
+                    ? 'Please enter a meal name'
+                    : null,
               ),
-              
+
               // Search Results List
               if (_isSearching && _filteredMeals.isNotEmpty)
                 Container(
@@ -228,21 +236,28 @@ class _AddMealSheetState extends State<AddMealSheet> {
                   child: ListView.separated(
                     shrinkWrap: true,
                     itemCount: _filteredMeals.length,
-                    separatorBuilder: (context, index) => Divider(height: 1, color: palette.border),
+                    separatorBuilder: (context, index) =>
+                        Divider(height: 1, color: palette.border),
                     itemBuilder: (context, index) {
                       final meal = _filteredMeals[index];
                       return ListTile(
-                        title: Text(meal['name'], style: TextStyle(color: palette.textPrimary)),
+                        title: Text(
+                          meal['name'],
+                          style: TextStyle(color: palette.textPrimary),
+                        ),
                         subtitle: Text(
                           '${meal['calories']} kcal • P ${meal['protein'] ?? 0}g • C ${meal['carbs'] ?? 0}g • F ${meal['fat'] ?? 0}g',
-                          style: TextStyle(color: palette.textSecondary, fontSize: 12),
+                          style: TextStyle(
+                            color: palette.textSecondary,
+                            fontSize: 12,
+                          ),
                         ),
                         onTap: () => _selectMeal(meal),
                       );
                     },
                   ),
                 ),
-              
+
               const SizedBox(height: 16),
 
               // Meal Type Dropdown
@@ -251,19 +266,27 @@ class _AddMealSheetState extends State<AddMealSheet> {
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 16),
                 decoration: BoxDecoration(
-                  border: Border.all(color: palette.textTertiary.withValues(alpha: 0.3)),
+                  border: Border.all(
+                    color: palette.textTertiary.withValues(alpha: 0.3),
+                  ),
                   borderRadius: BorderRadius.circular(12),
                 ),
                 child: DropdownButtonHideUnderline(
                   child: DropdownButton<String>(
                     value: _mealType,
                     isExpanded: true,
-                    icon: Icon(Icons.keyboard_arrow_down, color: palette.textPrimary),
+                    icon: Icon(
+                      Icons.keyboard_arrow_down,
+                      color: palette.textPrimary,
+                    ),
                     dropdownColor: palette.surface,
                     items: _mealTypes.map((String type) {
                       return DropdownMenuItem<String>(
                         value: type,
-                        child: Text(type, style: TextStyle(color: palette.textPrimary)),
+                        child: Text(
+                          type,
+                          style: TextStyle(color: palette.textPrimary),
+                        ),
                       );
                     }).toList(),
                     onChanged: (String? newValue) {
@@ -283,17 +306,23 @@ class _AddMealSheetState extends State<AddMealSheet> {
                   Expanded(
                     flex: 2,
                     child: _buildNumberInput(
-                      context, 
-                      'Quantity (Servings)', 
-                      _quantityController, 
+                      context,
+                      'Quantity (Servings)',
+                      _quantityController,
                       'x',
-                      onChanged: (val) => setState(() => _updateCalculatedNutrition()),
+                      onChanged: (val) =>
+                          setState(() => _updateCalculatedNutrition()),
                     ),
                   ),
                   const SizedBox(width: 16),
                   Expanded(
                     flex: 3,
-                    child: _buildNumberInput(context, 'Total Calories', _caloriesController, 'kcal'),
+                    child: _buildNumberInput(
+                      context,
+                      'Total Calories',
+                      _caloriesController,
+                      'kcal',
+                    ),
                   ),
                 ],
               ),
@@ -303,11 +332,21 @@ class _AddMealSheetState extends State<AddMealSheet> {
               Row(
                 children: [
                   Expanded(
-                    child: _buildNumberInput(context, 'Protein (g)', _proteinController, 'g'),
+                    child: _buildNumberInput(
+                      context,
+                      'Protein (g)',
+                      _proteinController,
+                      'g',
+                    ),
                   ),
                   const SizedBox(width: 16),
                   Expanded(
-                    child: _buildNumberInput(context, 'Carbs (g)', _carbsController, 'g'),
+                    child: _buildNumberInput(
+                      context,
+                      'Carbs (g)',
+                      _carbsController,
+                      'g',
+                    ),
                   ),
                 ],
               ),
@@ -317,7 +356,12 @@ class _AddMealSheetState extends State<AddMealSheet> {
               Row(
                 children: [
                   Expanded(
-                    child: _buildNumberInput(context, 'Fat (g)', _fatController, 'g'),
+                    child: _buildNumberInput(
+                      context,
+                      'Fat (g)',
+                      _fatController,
+                      'g',
+                    ),
                   ),
                   const SizedBox(width: 16),
                   const Spacer(),
@@ -333,7 +377,9 @@ class _AddMealSheetState extends State<AddMealSheet> {
                       onPressed: () => Navigator.pop(context),
                       style: OutlinedButton.styleFrom(
                         foregroundColor: palette.textPrimary,
-                        side: BorderSide(color: palette.textTertiary.withValues(alpha: 0.3)),
+                        side: BorderSide(
+                          color: palette.textTertiary.withValues(alpha: 0.3),
+                        ),
                         padding: const EdgeInsets.symmetric(vertical: 16),
                         shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(12),
@@ -355,7 +401,10 @@ class _AddMealSheetState extends State<AddMealSheet> {
                           borderRadius: BorderRadius.circular(12),
                         ),
                       ),
-                      child: const Text('Add Meal', style: TextStyle(fontWeight: FontWeight.bold)),
+                      child: const Text(
+                        'Add Meal',
+                        style: TextStyle(fontWeight: FontWeight.bold),
+                      ),
                     ),
                   ),
                 ],
@@ -367,7 +416,13 @@ class _AddMealSheetState extends State<AddMealSheet> {
     );
   }
 
-  Widget _buildNumberInput(BuildContext context, String label, TextEditingController controller, String suffix, {Function(String)? onChanged}) {
+  Widget _buildNumberInput(
+    BuildContext context,
+    String label,
+    TextEditingController controller,
+    String suffix, {
+    Function(String)? onChanged,
+  }) {
     final palette = AppTheme.colors(context);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -381,22 +436,31 @@ class _AddMealSheetState extends State<AddMealSheet> {
           style: TextStyle(color: palette.textPrimary),
           decoration: InputDecoration(
             hintText: '0',
-            hintStyle: TextStyle(color: palette.textTertiary.withValues(alpha: 0.5)),
+            hintStyle: TextStyle(
+              color: palette.textTertiary.withValues(alpha: 0.5),
+            ),
             suffixText: suffix,
             suffixStyle: TextStyle(color: palette.textTertiary, fontSize: 12),
             border: OutlineInputBorder(
               borderRadius: BorderRadius.circular(12),
-              borderSide: BorderSide(color: palette.textTertiary.withValues(alpha: 0.3)),
+              borderSide: BorderSide(
+                color: palette.textTertiary.withValues(alpha: 0.3),
+              ),
             ),
             enabledBorder: OutlineInputBorder(
               borderRadius: BorderRadius.circular(12),
-              borderSide: BorderSide(color: palette.textTertiary.withValues(alpha: 0.3)),
+              borderSide: BorderSide(
+                color: palette.textTertiary.withValues(alpha: 0.3),
+              ),
             ),
             focusedBorder: OutlineInputBorder(
               borderRadius: BorderRadius.circular(12),
               borderSide: BorderSide(color: palette.primary),
             ),
-            contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+            contentPadding: const EdgeInsets.symmetric(
+              horizontal: 16,
+              vertical: 14,
+            ),
           ),
         ),
       ],
