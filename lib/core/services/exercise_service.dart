@@ -6,6 +6,24 @@ import 'package:hive_flutter/hive_flutter.dart';
 
 import '../../features/exercise/models/exercise_model.dart';
 
+/// Background isolate task: Parse exercises JSON.
+///
+/// This is run via compute() to keep UI responsive during JSON parsing.
+Future<List<Map<String, dynamic>>> _parseExercisesIsolateTask(
+  String rawJson,
+) async {
+  try {
+    final decoded = jsonDecode(rawJson);
+    if (decoded is! List) {
+      throw StateError('Expected root to be a List, got ${decoded.runtimeType}');
+    }
+    return decoded.whereType<Map<String, dynamic>>().toList(growable: false);
+  } catch (e) {
+    debugPrint('Error parsing exercises JSON: $e');
+    return <Map<String, dynamic>>[];
+  }
+}
+
 class ExerciseService {
   ExerciseService._();
 
@@ -66,19 +84,28 @@ class ExerciseService {
       return;
     }
 
-    final rawData = await rootBundle.loadString(seedAssetPath);
-    final decoded = jsonDecode(rawData);
-    if (decoded is! List) {
-      throw StateError('Exercises asset is not a JSON list.');
-    }
+    try {
+      final rawData = await rootBundle.loadString(seedAssetPath);
+      
+      // Parse JSON in background isolate to avoid UI lag
+      final items = await compute(_parseExercisesIsolateTask, rawData);
 
-    final uniqueExercises = <String, Exercise>{};
-    for (final item in decoded.whereType<Map<String, dynamic>>()) {
-      final exercise = _normalizeExercise(item);
-      uniqueExercises[exercise.id] = exercise;
-    }
+      if (items.isEmpty) {
+        debugPrint('Warning: No exercises loaded from $seedAssetPath');
+        return;
+      }
 
-    await exercisesBox.putAll(uniqueExercises);
+      final uniqueExercises = <String, Exercise>{};
+      for (final item in items) {
+        final exercise = _normalizeExercise(item);
+        uniqueExercises[exercise.id] = exercise;
+      }
+
+      await exercisesBox.putAll(uniqueExercises);
+      debugPrint('Seeded ${uniqueExercises.length} exercises from $seedAssetPath');
+    } catch (e) {
+      debugPrint('Error seeding exercises: $e');
+    }
   }
 
   void _rebuildCache() {

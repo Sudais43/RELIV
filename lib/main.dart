@@ -27,6 +27,9 @@ import 'core/services/data_reference_service.dart';
 import 'core/services/exercise_service.dart';
 import 'core/services/sync_service.dart';
 import 'core/services/hive_legacy_adapters.dart';
+import 'core/services/local_data_handler.dart';
+import 'core/services/meal_search_handler.dart';
+import 'core/services/calculation_service.dart';
 import 'features/exercise/models/exercise_model.dart' as exercise_catalog;
 import 'features/exercise/models/exercise_log_model.dart' as exercise_log;
 
@@ -85,6 +88,8 @@ void main() async {
 
     await DataReferenceService.preloadReferenceData();
     await ExerciseService.instance.init();
+    await LocalDataHandler.instance.initialize();
+    await MealSearchHandler.instance.initialize();
     SyncService.instance.start();
 
     runApp(

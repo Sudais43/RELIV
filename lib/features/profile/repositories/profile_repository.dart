@@ -12,6 +12,8 @@ class ProfileRepository {
   }
 
   Future<void> saveProfileLocally(UserProfile profile) async {
+    // Mark as not synced when user edits locally
+    profile.needsSync = true;
     await _profileBox.put('current_user', profile);
   }
 
@@ -20,7 +22,14 @@ class ProfileRepository {
       await _firestore
           .collection('users')
           .doc(userId)
-          .set(profile.toMap(), SetOptions(merge: true));
+          .set({
+            ...profile.toMap(),
+            'profileComplete': true,
+            'needsProfileOnboarding': false,
+          }, SetOptions(merge: true));
+      // Mark local profile as synced
+      profile.isSynced = true;
+      await _profileBox.put('current_user', profile);
     } catch (e) {
       debugPrint("Profile sync failed: $e");
     }
@@ -30,7 +39,17 @@ class ProfileRepository {
     try {
       final doc = await _firestore.collection('users').doc(userId).get();
       if (doc.exists && doc.data() != null) {
-        return UserProfile.fromMap(doc.data()!);
+        final data = doc.data()!;
+        final profileComplete = data['profileComplete'] == true;
+        final hasUsableProfile = (data['name'] ?? '').toString().trim().isNotEmpty &&
+            ((data['weightKg'] as num?)?.toDouble() ?? 0.0) > 0 &&
+            ((data['heightCm'] as num?)?.toDouble() ?? 0.0) > 0;
+
+        if (!profileComplete && !hasUsableProfile) {
+          return null;
+        }
+
+        return UserProfile.fromMap(data);
       }
     } catch (e) {
       debugPrint("Failed to fetch profile: $e");

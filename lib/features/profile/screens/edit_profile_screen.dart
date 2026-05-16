@@ -145,10 +145,10 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
     // Create profile with safely parsed data
     final profile = UserProfile(
       name: _nameController.text.trim(),
-      age: age,
+      age: age.clamp(1, 120),
       gender: _gender,
-      weightKg: weight,
-      heightCm: height,
+      weightKg: weight.clamp(30, 300),
+      heightCm: height.clamp(100, 250),
       allergies: allergies,
       conditions: conditions,
     );

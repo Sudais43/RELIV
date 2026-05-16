@@ -2,6 +2,7 @@ import 'dart:async';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/widgets.dart';
+import 'package:hive_flutter/hive_flutter.dart';
 import 'package:google_sign_in/google_sign_in.dart';
 
 class AuthService {
@@ -69,14 +70,45 @@ class AuthService {
       UserCredential userCredential =
           await _firebaseAuth.signInWithCredential(credential);
 
-      // 6. Create/Update user in Firestore (Using Google details)
+      // 6. Check if this is the first sign-in (document exists?)
       if (userCredential.user != null) {
-        await _createUserInFirestore(
-          userCredential.user!,
-          email: googleUser.email,
-          displayName: googleUser.displayName,
-          photoUrl: googleUser.photoUrl,
-        );
+        final docRef = _firestore.collection('users').doc(userCredential.user!.uid);
+        final snapshot = await docRef.get();
+        final firstTime = !snapshot.exists;
+
+        if (firstTime) {
+          await docRef.set({
+            'uid': userCredential.user!.uid,
+            'email': googleUser.email,
+            'displayName': googleUser.displayName ?? '',
+            'photoUrl': googleUser.photoUrl ?? '',
+            'profileComplete': false,
+            'needsProfileOnboarding': true,
+            'createdAt': FieldValue.serverTimestamp(),
+            'lastLogin': FieldValue.serverTimestamp(),
+          }, SetOptions(merge: true));
+        } else {
+          await _createUserInFirestore(
+            userCredential.user!,
+            email: googleUser.email,
+            displayName: googleUser.displayName,
+            photoUrl: googleUser.photoUrl,
+          );
+        }
+
+        // Flag onboarding locally if needed so UI can react immediately
+        try {
+          final settings = Hive.box('settings');
+          if (firstTime) {
+            await settings.put('needs_profile_onboarding', true);
+            await settings.put('profile_onboarding_required', true);
+          } else {
+            await settings.put('needs_profile_onboarding', false);
+            await settings.put('profile_onboarding_required', false);
+          }
+        } catch (e) {
+          debugPrint('Could not write onboarding flag to Hive: $e');
+        }
       }
 
       return userCredential;

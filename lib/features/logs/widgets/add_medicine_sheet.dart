@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:reliv/core/widgets/app_alert_box.dart';
 import '../../../core/theme/app_theme.dart';
-import '../../../core/services/data_reference_service.dart';
+import '../../../core/services/medicine_service.dart';
 import '../../medication/models/medication_model.dart';
 import '../provider/meds_provider.dart';
 
@@ -33,7 +33,7 @@ class _AddMedicineSheetState extends State<AddMedicineSheet> {
   }
 
   Future<void> _preloadMedicines() async {
-    await DataReferenceService.preloadMedicineData();
+    await MedicineService.instance.initialize();
     if (mounted) {
       setState(() {
         _isLoading = false;
@@ -41,7 +41,7 @@ class _AddMedicineSheetState extends State<AddMedicineSheet> {
     }
   }
 
-  void _filterMedicines(String query) {
+  Future<void> _filterMedicines(String query) async {
     if (query.isEmpty) {
       setState(() {
         _filteredMedicines = [];
@@ -51,13 +51,28 @@ class _AddMedicineSheetState extends State<AddMedicineSheet> {
     }
     setState(() {
       _isSearching = true;
-      _filteredMedicines = DataReferenceService.searchMedicines(query, limit: 20);
+    });
+
+    final searchToken = query.trim();
+    final results = await MedicineService.instance.search(query, limit: 20);
+    if (!mounted) return;
+
+    // Ignore stale async responses when user has already typed a new query.
+    if (_nameController.text.trim() != searchToken) {
+      return;
+    }
+
+    setState(() {
+      _filteredMedicines = results;
+      _isSearching = false;
     });
   }
 
   void _selectMedicine(Map<String, dynamic> med) {
-    _nameController.text = (med['commonName'] ?? med['brandName'] ?? '').toString();
-    _selectedMedicineId = med['id']?.toString();
+    final commonName = (med['commonName'] ?? '').toString();
+    final brandName = (med['brandName'] ?? '').toString();
+    _nameController.text = commonName.isNotEmpty ? commonName : brandName;
+    _selectedMedicineId = (med['id'] ?? '').toString();
 
     final extractedDosage = _resolveDosage(med);
     if (extractedDosage.isNotEmpty) {
@@ -247,7 +262,7 @@ class _AddMedicineSheetState extends State<AddMedicineSheet> {
                       ),
                     
                     // Search Results List
-                    if (_isSearching && _filteredMedicines.isNotEmpty)
+                    if (_filteredMedicines.isNotEmpty)
                       Container(
                         constraints: const BoxConstraints(maxHeight: 200),
                         margin: const EdgeInsets.only(top: 8),

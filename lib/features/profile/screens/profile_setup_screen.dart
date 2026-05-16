@@ -408,21 +408,21 @@ class _ProfileSetupScreenState extends State<ProfileSetupScreen> {
 
           Text('Height: ${_heightCm.round()} cm', style: AppTheme.subHeader(context: context).copyWith(fontSize: 16)),
           Slider(
-            value: _heightCm,
+            value: _heightCm.clamp(100, 250).toDouble(),
             min: 100,
             max: 250,
             activeColor: palette.primary,
-            onChanged: (val) => setState(() => _heightCm = val),
+            onChanged: (val) => setState(() => _heightCm = val.clamp(100, 250).toDouble()),
           ),
 
           const SizedBox(height: 24),
           Text('Weight: ${_weightKg.round()} kg', style: AppTheme.subHeader(context: context).copyWith(fontSize: 16)),
           Slider(
-            value: _weightKg,
+            value: _weightKg.clamp(30, 200).toDouble(),
             min: 30,
             max: 200,
             activeColor: palette.primary,
-            onChanged: (val) => setState(() => _weightKg = val),
+            onChanged: (val) => setState(() => _weightKg = val.clamp(30, 200).toDouble()),
           ),
 
           const SizedBox(height: 32),
