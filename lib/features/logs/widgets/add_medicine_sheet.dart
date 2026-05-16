@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:reliv/core/widgets/app_alert_box.dart';
+import 'dart:async';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/services/medicine_service.dart';
 import '../../medication/models/medication_model.dart';
@@ -24,6 +25,7 @@ class _AddMedicineSheetState extends State<AddMedicineSheet> {
   bool _isSearching = false;
   String? _selectedMedicineId;
   bool _isLoading = true;
+  Timer? _debounceTimer;
 
   @override
   void initState() {
@@ -42,6 +44,8 @@ class _AddMedicineSheetState extends State<AddMedicineSheet> {
   }
 
   Future<void> _filterMedicines(String query) async {
+    _debounceTimer?.cancel();
+
     if (query.isEmpty) {
       setState(() {
         _filteredMedicines = [];
@@ -49,22 +53,26 @@ class _AddMedicineSheetState extends State<AddMedicineSheet> {
       });
       return;
     }
-    setState(() {
-      _isSearching = true;
-    });
 
     final searchToken = query.trim();
-    final results = await MedicineService.instance.search(query, limit: 20);
-    if (!mounted) return;
+    _debounceTimer = Timer(const Duration(milliseconds: 120), () async {
+      if (!mounted) return;
+      setState(() {
+        _isSearching = true;
+      });
 
-    // Ignore stale async responses when user has already typed a new query.
-    if (_nameController.text.trim() != searchToken) {
-      return;
-    }
+      final results = await MedicineService.instance.search(query, limit: 20);
+      if (!mounted) return;
 
-    setState(() {
-      _filteredMedicines = results;
-      _isSearching = false;
+      // Ignore stale async responses when user has already typed a new query.
+      if (_nameController.text.trim() != searchToken) {
+        return;
+      }
+
+      setState(() {
+        _filteredMedicines = results;
+        _isSearching = false;
+      });
     });
   }
 
@@ -161,6 +169,7 @@ class _AddMedicineSheetState extends State<AddMedicineSheet> {
 
   @override
   void dispose() {
+    _debounceTimer?.cancel();
     _nameController.dispose();
     _dosageController.dispose();
     _timeController.dispose();

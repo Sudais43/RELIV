@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:reliv/core/services/calculation_service.dart';
 import 'package:reliv/core/services/local_data_handler.dart';
@@ -303,7 +305,7 @@ class _ExerciseCalorieCalculatorState extends State<ExerciseCalorieCalculator> {
 /// ```dart
 /// MedicineSearchField(
 ///   onMedicineSelected: (medicine) {
-///     print('Selected: ${medicine.brandName}');
+///     print('Selected: ${medicine['commonName'] ?? medicine['brandName']}');
 ///   },
 /// )
 /// ```
@@ -326,6 +328,7 @@ class _MedicineSearchFieldState extends State<MedicineSearchField> {
   List<Map<String, dynamic>> _searchResults = [];
   bool _isSearching = false;
   bool _isInitialized = false;
+  Timer? _debounceTimer;
 
   @override
   void initState() {
@@ -345,31 +348,37 @@ class _MedicineSearchFieldState extends State<MedicineSearchField> {
     final query = _controller.text.trim();
     widget.onQueryChanged?.call(query);
 
+    _debounceTimer?.cancel();
+
     if (query.isEmpty) {
       setState(() => _searchResults = []);
       return;
     }
 
-    setState(() => _isSearching = true);
+    _debounceTimer = Timer(const Duration(milliseconds: 120), () async {
+      if (!mounted) return;
 
-    try {
-      final results = await LocalDataHandler.instance.searchMedicines(
-        query,
-        limit: 10,
-      );
+      setState(() => _isSearching = true);
 
-      if (mounted) {
-        setState(() {
-          _searchResults = results;
-          _isSearching = false;
-        });
+      try {
+        final results = await LocalDataHandler.instance.searchMedicines(
+          query,
+          limit: 10,
+        );
+
+        if (mounted && _controller.text.trim() == query) {
+          setState(() {
+            _searchResults = results;
+            _isSearching = false;
+          });
+        }
+      } catch (e) {
+        if (mounted) {
+          debugPrint('Search error: $e');
+          setState(() => _isSearching = false);
+        }
       }
-    } catch (e) {
-      if (mounted) {
-        debugPrint('Search error: $e');
-        setState(() => _isSearching = false);
-      }
-    }
+    });
   }
 
   @override
@@ -448,6 +457,7 @@ class _MedicineSearchFieldState extends State<MedicineSearchField> {
 
   @override
   void dispose() {
+    _debounceTimer?.cancel();
     _controller.dispose();
     super.dispose();
   }
