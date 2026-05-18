@@ -205,21 +205,39 @@ class DataReferenceService {
     };
   }
 
+  // Intentionally map-based for medicine search/index performance.
+  // Using Map<String, dynamic> keeps normalization and prefix indexing lightweight
+  // and avoids model object churn in the autocomplete path.
   static Map<String, dynamic> _normalizeMedicineRecord(Map<String, dynamic> med) {
-    final id = med['medication_id'] ?? med['id'] ?? med['common_name'] ?? med['brand_name'];
+    final id = _asString(
+      med['medication_id'] ?? med['id'] ?? med['common_name'] ?? med['brand_name'],
+    );
+    final commonName = _asString(med['common_name'] ?? med['brand_name']);
+    final brandName = _asString(med['brand_name'] ?? commonName);
+
     return {
-      'id': id?.toString() ?? '',
-      'commonName': med['common_name'] ?? med['brand_name'] ?? '',
-      'brandName': med['brand_name'] ?? '',
-      'genericName': med['generic_name'] ?? '',
-      'company': med['company'] ?? '',
-      'form': med['form'] ?? '',
-      'dosage': med['prescribed_dosage'],
-      'instructions': med['usage_instructions'],
-      'indication': med['indication'],
+      'id': id,
+      'commonName': commonName,
+      'brandName': brandName,
+      'genericName': _asString(med['generic_name']),
+      'company': _asString(med['company']),
+      'form': _asString(med['form']),
+      'dosage': _nullableString(med['prescribed_dosage']),
+      'instructions': _nullableString(med['usage_instructions']),
+      'indication': _nullableString(med['indication']),
       'source': 'medicines_total.json',
-      'raw': med,
+      'raw': Map<String, dynamic>.from(med),
     };
+  }
+
+  static String _asString(dynamic value) {
+    if (value == null) return '';
+    return value.toString().trim();
+  }
+
+  static String? _nullableString(dynamic value) {
+    final text = _asString(value);
+    return text.isEmpty ? null : text;
   }
 
   static int _toInt(dynamic value) {

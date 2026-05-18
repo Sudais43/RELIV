@@ -28,6 +28,8 @@ import 'core/services/data_reference_service.dart';
 import 'core/services/exercise_service.dart';
 import 'core/services/sync_service.dart';
 import 'core/services/hive_legacy_adapters.dart';
+import 'core/services/local_data_handler.dart';
+import 'core/services/meal_search_handler.dart';
 import 'features/exercise/models/exercise_model.dart' as exercise_catalog;
 import 'features/exercise/models/exercise_log_model.dart' as exercise_log;
 
@@ -46,11 +48,6 @@ void main() async {
 
     final notificationService = NotificationService();
     await notificationService.init();
-
-    await notificationService.cancelDailyCheckIn();
-
-    await notificationService.scheduleDailyCheckIn();
-    await notificationService.scheduleWaterIntakeReminders();
 
     // Initialize medicine notification handler
     MedicineNotificationHandler().init(notificationService);
@@ -88,8 +85,21 @@ void main() async {
     );
     await Hive.openBox<exercise_log.ExerciseLog>(LogService.logsBoxName);
 
+    final settingsBox = Hive.box('settings');
+    final notificationsEnabled =
+        settingsBox.get('notifications_enabled', defaultValue: true) == true;
+    if (notificationsEnabled) {
+      await notificationService.cancelDailyCheckIn();
+      await notificationService.scheduleDailyCheckIn(skipToday: true);
+      await notificationService.scheduleWaterIntakeReminders();
+    } else {
+      await notificationService.cancelAllMedicineNotifications();
+    }
+
     await DataReferenceService.preloadReferenceData();
     await ExerciseService.instance.init();
+    await LocalDataHandler.instance.initialize();
+    await MealSearchHandler.instance.initialize();
     SyncService.instance.start();
 
     runApp(
@@ -150,8 +160,19 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
   void didChangeAppLifecycleState(AppLifecycleState state) {
     // TODO: implement didChangeAppLifecycleState
     if (state == AppLifecycleState.resumed) {
+      if (!Hive.isBoxOpen('settings')) {
+        return;
+      }
+      final notificationsEnabled =
+          Hive.box(
+            'settings',
+          ).get('notifications_enabled', defaultValue: true) ==
+          true;
+      if (!notificationsEnabled) {
+        return;
+      }
       NotificationService().cancelDailyCheckIn();
-      NotificationService().scheduleDailyCheckIn();
+      NotificationService().scheduleDailyCheckIn(skipToday: true);
     }
   }
 

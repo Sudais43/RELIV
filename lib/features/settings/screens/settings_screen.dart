@@ -1,11 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:hive_flutter/hive_flutter.dart';
 import 'package:animate_do/animate_do.dart';
+import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 import 'package:reliv/core/services/notification_service.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/widgets/glass_card.dart';
 import '../../auth/services/auth_service.dart';
+import '../../medication/models/medication_model.dart';
 import '../../profile/screens/profile_setup_screen.dart';
 import '../../profile/provider/profile_provider.dart';
 import '../provider/theme_mode_provider.dart';
@@ -19,7 +21,138 @@ class SettingsScreen extends StatefulWidget {
 }
 
 class _SettingsScreenState extends State<SettingsScreen> {
-  bool _notificationsEnabled = true; // Mock toggle state
+  bool _notificationsEnabled = true;
+
+  @override
+  void initState() {
+    super.initState();
+    _loadNotificationSettings();
+  }
+
+  Future<void> _loadNotificationSettings() async {
+    final settingsBox = Hive.box('settings');
+    if (!settingsBox.containsKey('notifications_enabled')) {
+      await settingsBox.put('notifications_enabled', true);
+    }
+
+    final enabled =
+        settingsBox.get('notifications_enabled', defaultValue: true) == true;
+    if (mounted) {
+      setState(() => _notificationsEnabled = enabled);
+    }
+  }
+
+  void _showSnack(String message) {
+    if (!mounted) return;
+    ScaffoldMessenger.of(
+      context,
+    ).showSnackBar(SnackBar(content: Text(message)));
+  }
+
+  String _getMedId(Medication med) {
+    return "${med.name}_${med.time}";
+  }
+
+  int _generateNotificationId(Medication med) {
+    final hash = _getMedId(med).hashCode;
+    return (hash < 0 ? -hash : hash) & 0x7FFFFFFF;
+  }
+
+  TimeOfDay? _parseTimeOfDay(String raw) {
+    try {
+      final parsed = DateFormat.jm().parseStrict(raw.trim());
+      return TimeOfDay(hour: parsed.hour, minute: parsed.minute);
+    } catch (_) {}
+
+    try {
+      final parsed = DateFormat.Hm().parseStrict(raw.trim());
+      return TimeOfDay(hour: parsed.hour, minute: parsed.minute);
+    } catch (_) {}
+
+    final match = RegExp(r'(\d{1,2})\D+(\d{2})').firstMatch(raw);
+    if (match == null) return null;
+
+    var hour = int.tryParse(match.group(1) ?? '');
+    final minute = int.tryParse(match.group(2) ?? '');
+    if (hour == null || minute == null) return null;
+
+    final lower = raw.toLowerCase();
+    if (lower.contains('pm') && hour < 12) {
+      hour += 12;
+    }
+    if (lower.contains('am') && hour == 12) {
+      hour = 0;
+    }
+
+    if (hour < 0 || hour > 23 || minute < 0 || minute > 59) return null;
+    return TimeOfDay(hour: hour, minute: minute);
+  }
+
+  Future<void> _rescheduleNotifications() async {
+    final notificationService = NotificationService();
+    final settingsBox = Hive.box('settings');
+
+    await notificationService.cancelDailyCheckIn();
+    await notificationService.scheduleDailyCheckIn(skipToday: true);
+    await notificationService.scheduleWaterIntakeReminders();
+
+    final playSound =
+        settingsBox.get('play_alarm_sound', defaultValue: true) == true;
+    final enabledIds =
+        (settingsBox.get('enabled_reminder_ids') as List?)
+            ?.cast<String>()
+            .toSet() ??
+        <String>{};
+
+    if (enabledIds.isEmpty) return;
+
+    final medsBox = Hive.box<Medication>('medications');
+    for (final med in medsBox.values) {
+      if (!enabledIds.contains(_getMedId(med))) {
+        continue;
+      }
+
+      final parsedTime = _parseTimeOfDay(med.time);
+      if (parsedTime == null) {
+        debugPrint('Skipping reminder for ${med.name}: invalid time');
+        continue;
+      }
+
+      await notificationService.scheduleMedicineReminder(
+        notificationId: _generateNotificationId(med),
+        medicationName: med.name,
+        dosage: med.dosage,
+        scheduledTime: parsedTime,
+        medicationId: med.id ?? 'unknown',
+        playSound: playSound,
+      );
+    }
+  }
+
+  Future<void> _setNotificationsEnabled(bool value) async {
+    final settingsBox = Hive.box('settings');
+
+    if (value) {
+      final granted = await NotificationService()
+          .requestNotificationPermission();
+      if (!granted) {
+        _showSnack('Notification permission denied');
+        return;
+      }
+    }
+
+    if (mounted) {
+      setState(() => _notificationsEnabled = value);
+    }
+
+    await settingsBox.put('notifications_enabled', value);
+
+    if (value) {
+      await _rescheduleNotifications();
+    } else {
+      await NotificationService().cancelAllMedicineNotifications();
+    }
+  }
 
   // 1. Logout Logic
   Future<void> _signOut(BuildContext context) async {
@@ -241,11 +374,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                         title: "Notifications",
                         subtitle: "Daily medication reminders",
                         value: _notificationsEnabled,
-                        onChanged: (value) {
-                          setState(() {
-                            _notificationsEnabled = value;
-                          });
-                        },
+                        onChanged: _setNotificationsEnabled,
                       ),
                       Divider(
                         height: 1,

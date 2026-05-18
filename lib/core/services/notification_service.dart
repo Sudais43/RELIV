@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:flutter_timezone/flutter_timezone.dart';
+import 'package:hive_flutter/hive_flutter.dart';
 import 'package:timezone/data/latest_all.dart' as tz;
 import 'package:timezone/timezone.dart' as tz;
 
@@ -163,6 +164,11 @@ class NotificationService {
       await init();
     }
 
+    if (!_isNotificationsEnabled()) {
+      debugPrint('Notifications disabled. Skipping schedule.');
+      return false;
+    }
+
     final granted = await requestNotificationPermission();
     if (!granted) {
       debugPrint('Notification permission denied. Skipping schedule.');
@@ -176,6 +182,20 @@ class NotificationService {
       }
     }
 
+    return true;
+  }
+
+  bool _isNotificationsEnabled() {
+    try {
+      if (Hive.isBoxOpen('settings')) {
+        return Hive.box(
+              'settings',
+            ).get('notifications_enabled', defaultValue: true) ==
+            true;
+      }
+    } catch (e) {
+      debugPrint('Notification setting read failed: $e');
+    }
     return true;
   }
 
@@ -340,16 +360,23 @@ class NotificationService {
     return true; // Web or other platforms
   }
 
-  Future<void> scheduleDailyCheckIn() async {
+  Future<void> scheduleDailyCheckIn({bool skipToday = false}) async {
     if (!_initialized) {
       await init();
+    }
+
+    if (!_isNotificationsEnabled()) {
+      debugPrint('Notifications disabled. Skipping daily check-in schedule.');
+      return;
     }
 
     final now = tz.TZDateTime.now(tz.local);
     var schedule = tz.TZDateTime(tz.local, now.year, now.month, now.day, 12, 0);
     // var schedule = now.add(const Duration(minutes: 3));
 
-    if (schedule.isBefore(now)) {
+    if (skipToday) {
+      schedule = schedule.add(const Duration(days: 1));
+    } else if (schedule.isBefore(now)) {
       schedule = schedule.add(const Duration(days: 1));
     }
 
@@ -384,7 +411,9 @@ class NotificationService {
       matchDateTimeComponents: DateTimeComponents.time,
     );
 
-    debugPrint("Daily check-in scheduled for $schedule");
+    debugPrint(
+      "Daily check-in scheduled for $schedule (skipToday: $skipToday)",
+    );
   }
 
   Future<void> cancelDailyCheckIn() async {

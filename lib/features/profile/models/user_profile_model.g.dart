@@ -29,13 +29,14 @@ class UserProfileAdapter extends TypeAdapter<UserProfile> {
       sleepWindow: fields[9] as String?,
       mealTimings: (fields[10] as List?)?.cast<String>(),
       stressLevel: fields[11] as String?,
+      isSynced: fields[12] == null ? false : fields[12] as bool,
     );
   }
 
   @override
   void write(BinaryWriter writer, UserProfile obj) {
     writer
-      ..writeByte(12)
+      ..writeByte(13)
       ..writeByte(0)
       ..write(obj.name)
       ..writeByte(1)
@@ -60,6 +61,9 @@ class UserProfileAdapter extends TypeAdapter<UserProfile> {
       ..write(obj.mealTimings)
       ..writeByte(11)
       ..write(obj.stressLevel);
+    writer
+      ..writeByte(12)
+      ..write(obj.isSynced);
   }
 
   @override

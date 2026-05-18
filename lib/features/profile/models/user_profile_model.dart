@@ -40,12 +40,19 @@ class UserProfile extends HiveObject {
   @HiveField(11)
   final String? stressLevel; // "Low", "Moderate", "High"
 
+  @HiveField(12, defaultValue: false)
+  bool isSynced;
+
+  bool get needsSync => !isSynced;
+
+  set needsSync(bool value) => isSynced = !value;
+
   UserProfile({
     required this.name,
-    required this.age,
+    required int age,
     required this.gender,
-    required this.weightKg,
-    required this.heightCm,
+    required double weightKg,
+    required double heightCm,
     required this.allergies,
     required this.conditions,
     this.ethnicity,
@@ -53,7 +60,10 @@ class UserProfile extends HiveObject {
     this.sleepWindow,
     this.mealTimings,
     this.stressLevel,
-  });
+    this.isSynced = false,
+  })  : age = _clampInt(age, 1, 120),
+        weightKg = _clampDouble(weightKg, 30, 300),
+        heightCm = _clampDouble(heightCm, 100, 250);
 
   Map<String, dynamic> toMap() {
     return {
@@ -69,16 +79,17 @@ class UserProfile extends HiveObject {
       'sleepWindow': sleepWindow,
       'mealTimings': mealTimings,
       'stressLevel': stressLevel,
+      'isSynced': isSynced,
     };
   }
 
   factory UserProfile.fromMap(Map<String, dynamic> map) {
     return UserProfile(
       name: map['name'] ?? '',
-      age: map['age'] ?? 0,
+      age: (map['age'] as num?)?.round() ?? 30,
       gender: map['gender'] ?? '',
-      weightKg: (map['weightKg'] as num?)?.toDouble() ?? 0.0,
-      heightCm: (map['heightCm'] as num?)?.toDouble() ?? 0.0,
+      weightKg: (map['weightKg'] as num?)?.toDouble() ?? 70.0,
+      heightCm: (map['heightCm'] as num?)?.toDouble() ?? 170.0,
       allergies: List<String>.from(map['allergies'] ?? []),
       conditions: List<String>.from(map['conditions'] ?? []),
       ethnicity: map['ethnicity'],
@@ -86,6 +97,19 @@ class UserProfile extends HiveObject {
       sleepWindow: map['sleepWindow'],
       mealTimings: map['mealTimings'] != null ? List<String>.from(map['mealTimings']) : null,
       stressLevel: map['stressLevel'],
+      isSynced: map['isSynced'] ?? false,
     );
+  }
+
+  static int _clampInt(int value, int min, int max) {
+    if (value < min) return min;
+    if (value > max) return max;
+    return value;
+  }
+
+  static double _clampDouble(double value, double min, double max) {
+    if (value < min) return min;
+    if (value > max) return max;
+    return value;
   }
 }
