@@ -20,27 +20,33 @@ class AddPrescriptionSheet extends StatelessWidget {
           showDialog(
             context: context,
             barrierDismissible: false,
-            builder: (context) => const Center(child: CircularProgressIndicator()),
+            builder: (context) =>
+                const Center(child: CircularProgressIndicator()),
           );
         }
 
         // Process Image
         final inputImage = InputImage.fromFilePath(image.path);
-        final textRecognizer = TextRecognizer(script: TextRecognitionScript.latin);
-        final RecognizedText recognizedText = await textRecognizer.processImage(inputImage);
-        
+        final textRecognizer = TextRecognizer(
+          script: TextRecognitionScript.latin,
+        );
+        final RecognizedText recognizedText = await textRecognizer.processImage(
+          inputImage,
+        );
+
         String extractedText = recognizedText.text;
         await textRecognizer.close();
 
         // Simple Parsing Logic (Mock-ish)
         String name = "New Medication";
         String dosage = "Unknown Dosage";
-        
+
         final lines = extractedText.split('\n');
         if (lines.isNotEmpty) {
-          name = lines.first; 
+          name = lines.first;
           for (var line in lines) {
-            if (line.toLowerCase().contains('mg') || line.toLowerCase().contains('ml')) {
+            if (line.toLowerCase().contains('mg') ||
+                line.toLowerCase().contains('ml')) {
               dosage = line;
               break;
             }
@@ -53,13 +59,14 @@ class AddPrescriptionSheet extends StatelessWidget {
             name: name.length > 20 ? name.substring(0, 20) : name,
             dosage: dosage,
             time: "09:00",
+            startDate: DateTime.now(),
           );
-          
+
           await context.read<MedsProvider>().addMedication(newMed);
 
           Navigator.pop(context); // Close loading dialog
           Navigator.pop(context); // Close sheet
-          
+
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
               content: Text('Added $name from prescription'),
@@ -71,9 +78,9 @@ class AddPrescriptionSheet extends StatelessWidget {
     } catch (e) {
       if (context.mounted) {
         Navigator.pop(context); // Close loading if open
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Failed to process image: $e')),
-        );
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text('Failed to process image: $e')));
       }
     }
   }
@@ -111,7 +118,10 @@ class AddPrescriptionSheet extends StatelessWidget {
                   ),
                   child: Icon(Icons.camera_alt, color: palette.primary),
                 ),
-                title: Text('Take Photo', style: TextStyle(color: palette.textPrimary)),
+                title: Text(
+                  'Take Photo',
+                  style: TextStyle(color: palette.textPrimary),
+                ),
                 onTap: () {
                   Navigator.pop(context);
                   _pickImage(context, ImageSource.camera);
@@ -126,7 +136,10 @@ class AddPrescriptionSheet extends StatelessWidget {
                   ),
                   child: Icon(Icons.photo_library, color: palette.primary),
                 ),
-                title: Text('Choose from Gallery', style: TextStyle(color: palette.textPrimary)),
+                title: Text(
+                  'Choose from Gallery',
+                  style: TextStyle(color: palette.textPrimary),
+                ),
                 onTap: () {
                   Navigator.pop(context);
                   _pickImage(context, ImageSource.gallery);
@@ -174,10 +187,7 @@ class AddPrescriptionSheet extends StatelessWidget {
           Text(
             'Upload a prescription image or enter details manually',
             textAlign: TextAlign.center,
-            style: TextStyle(
-              fontSize: 14,
-              color: palette.textSecondary,
-            ),
+            style: TextStyle(fontSize: 14, color: palette.textSecondary),
           ),
           const SizedBox(height: 32),
           SizedBox(
@@ -195,10 +205,7 @@ class AddPrescriptionSheet extends StatelessWidget {
               ),
               child: const Text(
                 'Upload Image',
-                style: TextStyle(
-                  fontSize: 16,
-                  fontWeight: FontWeight.w600,
-                ),
+                style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
               ),
             ),
           ),
@@ -217,7 +224,9 @@ class AddPrescriptionSheet extends StatelessWidget {
               },
               style: OutlinedButton.styleFrom(
                 foregroundColor: palette.textPrimary,
-                side: BorderSide(color: palette.textTertiary.withValues(alpha: 0.3)),
+                side: BorderSide(
+                  color: palette.textTertiary.withValues(alpha: 0.3),
+                ),
                 padding: const EdgeInsets.symmetric(vertical: 16),
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(12),
@@ -225,23 +234,15 @@ class AddPrescriptionSheet extends StatelessWidget {
               ),
               child: const Text(
                 'Enter Manually',
-                style: TextStyle(
-                  fontSize: 16,
-                  fontWeight: FontWeight.w600,
-                ),
+                style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
               ),
             ),
           ),
           const SizedBox(height: 12),
           TextButton(
             onPressed: () => Navigator.pop(context),
-            style: TextButton.styleFrom(
-              foregroundColor: palette.textSecondary,
-            ),
-            child: const Text(
-              'Cancel',
-              style: TextStyle(fontSize: 16),
-            ),
+            style: TextButton.styleFrom(foregroundColor: palette.textSecondary),
+            child: const Text('Cancel', style: TextStyle(fontSize: 16)),
           ),
           const SizedBox(height: 16),
         ],

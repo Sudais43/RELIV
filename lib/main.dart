@@ -21,6 +21,7 @@ import 'features/profile/models/user_profile_model.dart';
 import 'features/workout/models/workout_model.dart';
 import 'features/nutrition/models/meal_plan_model.dart';
 import 'features/workout/models/workout_log_model.dart';
+import 'features/logs/models/water_intake_log.dart';
 import 'features/settings/provider/theme_mode_provider.dart';
 import 'package:firebase_app_check/firebase_app_check.dart';
 import 'core/services/data_reference_service.dart';
@@ -43,13 +44,13 @@ void main() async {
     // Google Sign-In initialization is handled automatically when needed
     // or can be configured via GoogleSignIn() constructor options.
 
-
     final notificationService = NotificationService();
     await notificationService.init();
 
     await notificationService.cancelDailyCheckIn();
 
     await notificationService.scheduleDailyCheckIn();
+    await notificationService.scheduleWaterIntakeReminders();
 
     // Initialize medicine notification handler
     MedicineNotificationHandler().init(notificationService);
@@ -70,17 +71,21 @@ void main() async {
 
     // Register medication log adapter
     Hive.registerAdapter(MedicationLog.MedicationAdapter());
+    Hive.registerAdapter(WaterIntakeLogAdapter());
 
     await Hive.openBox<UserProfile>('user_profile');
     await Hive.openBox('settings');
     await Hive.openBox<Medication>('medications');
     await Hive.openBox<MedicationLog.Medication>('medication_logs');
+    await Hive.openBox<WaterIntakeLog>('water_intake_logs');
     await Hive.openBox<FoodLog>('food_logs');
     await Hive.openBox<ActivityLog>('activity_logs');
     await Hive.openBox<WorkoutPlan>('workout_plans');
     await Hive.openBox<MealPlan>('meal_plans');
     await Hive.openBox<WorkoutLog>('workout_logs');
-    await Hive.openBox<exercise_catalog.Exercise>(ExerciseService.exercisesBoxName);
+    await Hive.openBox<exercise_catalog.Exercise>(
+      ExerciseService.exercisesBoxName,
+    );
     await Hive.openBox<exercise_log.ExerciseLog>(LogService.logsBoxName);
 
     await DataReferenceService.preloadReferenceData();
@@ -125,8 +130,8 @@ class MyApp extends StatefulWidget {
   @override
   State<MyApp> createState() => _MyAppState();
 }
-class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
 
+class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
   @override
   void initState() {
     // TODO: implement initState
@@ -139,19 +144,16 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
     // TODO: implement dispose
     WidgetsBinding.instance.removeObserver(this);
     super.dispose();
-
   }
 
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
     // TODO: implement didChangeAppLifecycleState
-    if(state == AppLifecycleState.resumed){
+    if (state == AppLifecycleState.resumed) {
       NotificationService().cancelDailyCheckIn();
       NotificationService().scheduleDailyCheckIn();
     }
   }
-
-
 
   @override
   Widget build(BuildContext context) {

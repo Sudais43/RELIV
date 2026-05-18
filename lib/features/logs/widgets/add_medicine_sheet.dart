@@ -51,12 +51,16 @@ class _AddMedicineSheetState extends State<AddMedicineSheet> {
     }
     setState(() {
       _isSearching = true;
-      _filteredMedicines = DataReferenceService.searchMedicines(query, limit: 20);
+      _filteredMedicines = DataReferenceService.searchMedicines(
+        query,
+        limit: 20,
+      );
     });
   }
 
   void _selectMedicine(Map<String, dynamic> med) {
-    _nameController.text = (med['commonName'] ?? med['brandName'] ?? '').toString();
+    _nameController.text = (med['commonName'] ?? med['brandName'] ?? '')
+        .toString();
     _selectedMedicineId = med['id']?.toString();
 
     final extractedDosage = _resolveDosage(med);
@@ -68,7 +72,7 @@ class _AddMedicineSheetState extends State<AddMedicineSheet> {
     if (instructions.isNotEmpty) {
       _instructionsController.text = instructions;
     }
-    
+
     setState(() {
       _isSearching = false;
       _filteredMedicines = [];
@@ -92,7 +96,10 @@ class _AddMedicineSheetState extends State<AddMedicineSheet> {
       return parenMatch.group(1)?.trim() ?? '';
     }
 
-    final mgMatch = RegExp(r'(\d+\s*mg[^,]*)', caseSensitive: false).firstMatch(generic);
+    final mgMatch = RegExp(
+      r'(\d+\s*mg[^,]*)',
+      caseSensitive: false,
+    ).firstMatch(generic);
     return mgMatch?.group(1)?.trim() ?? '';
   }
 
@@ -118,6 +125,7 @@ class _AddMedicineSheetState extends State<AddMedicineSheet> {
         time: _timeController.text,
         medicineId: _selectedMedicineId,
         instructions: _instructionsController.text,
+        startDate: DateTime.now(),
       );
 
       try {
@@ -128,7 +136,8 @@ class _AddMedicineSheetState extends State<AddMedicineSheet> {
           AppAlertBox.showSuccessDialog(
             context,
             title: "Medicine added",
-            message: "Great job! Your medicine ${newMed.name} has been added to your list.",
+            message:
+                "Great job! Your medicine ${newMed.name} has been added to your list.",
           );
           // ScaffoldMessenger.of(context).showSnackBar(
           //   const SnackBar(content: Text('Medicine added successfully!')),
@@ -136,9 +145,9 @@ class _AddMedicineSheetState extends State<AddMedicineSheet> {
         }
       } catch (e) {
         if (mounted) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(content: Text('Error adding medicine: $e')),
-          );
+          ScaffoldMessenger.of(
+            context,
+          ).showSnackBar(SnackBar(content: Text('Error adding medicine: $e')));
         }
       }
     }
@@ -180,7 +189,7 @@ class _AddMedicineSheetState extends State<AddMedicineSheet> {
               ),
             ),
           ),
-          
+
           Expanded(
             child: SingleChildScrollView(
               padding: const EdgeInsets.symmetric(horizontal: 24),
@@ -215,25 +224,29 @@ class _AddMedicineSheetState extends State<AddMedicineSheet> {
                       decoration: InputDecoration(
                         labelText: 'Medicine Name',
                         hintText: 'e.g., Panadol',
-                        prefixIcon: Icon(Icons.medication, color: palette.textTertiary),
+                        prefixIcon: Icon(
+                          Icons.medication,
+                          color: palette.textTertiary,
+                        ),
                         filled: true,
                         fillColor: palette.background,
                         border: OutlineInputBorder(
                           borderRadius: BorderRadius.circular(12),
                           borderSide: BorderSide.none,
                         ),
-                        suffixIcon: _isSearching 
-                          ? IconButton(
-                              icon: const Icon(Icons.close),
-                              onPressed: () {
-                                _nameController.clear();
-                                _filterMedicines('');
-                              },
-                            )
-                          : null,
+                        suffixIcon: _isSearching
+                            ? IconButton(
+                                icon: const Icon(Icons.close),
+                                onPressed: () {
+                                  _nameController.clear();
+                                  _filterMedicines('');
+                                },
+                              )
+                            : null,
                       ),
-                      validator: (value) =>
-                          value == null || value.isEmpty ? 'Please enter medicine name' : null,
+                      validator: (value) => value == null || value.isEmpty
+                          ? 'Please enter medicine name'
+                          : null,
                     ),
 
                     if (_isLoading)
@@ -241,11 +254,13 @@ class _AddMedicineSheetState extends State<AddMedicineSheet> {
                         padding: const EdgeInsets.only(top: 12),
                         child: LinearProgressIndicator(
                           minHeight: 3,
-                          backgroundColor: palette.surfaceVariant.withValues(alpha: 0.4),
+                          backgroundColor: palette.surfaceVariant.withValues(
+                            alpha: 0.4,
+                          ),
                           color: palette.primary,
                         ),
                       ),
-                    
+
                     // Search Results List
                     if (_isSearching && _filteredMedicines.isNotEmpty)
                       Container(
@@ -259,19 +274,32 @@ class _AddMedicineSheetState extends State<AddMedicineSheet> {
                         child: ListView.separated(
                           shrinkWrap: true,
                           itemCount: _filteredMedicines.length,
-                          separatorBuilder: (context, index) => Divider(height: 1, color: palette.surfaceVariant),
+                          separatorBuilder: (context, index) =>
+                              Divider(height: 1, color: palette.surfaceVariant),
                           itemBuilder: (context, index) {
                             final med = _filteredMedicines[index];
-                            final commonName = (med['commonName'] ?? med['brandName'] ?? '').toString();
-                            final genericName = (med['genericName'] ?? '').toString();
+                            final commonName =
+                                (med['commonName'] ?? med['brandName'] ?? '')
+                                    .toString();
+                            final genericName = (med['genericName'] ?? '')
+                                .toString();
                             final company = (med['company'] ?? '').toString();
-                            final subtitleParts = [genericName, company].where((value) => value.isNotEmpty).toList();
+                            final subtitleParts = [
+                              genericName,
+                              company,
+                            ].where((value) => value.isNotEmpty).toList();
                             final subtitle = subtitleParts.join(' | ');
                             return ListTile(
-                              title: Text(commonName, style: TextStyle(color: palette.textPrimary)),
+                              title: Text(
+                                commonName,
+                                style: TextStyle(color: palette.textPrimary),
+                              ),
                               subtitle: Text(
                                 subtitle,
-                                style: TextStyle(color: palette.textSecondary, fontSize: 12),
+                                style: TextStyle(
+                                  color: palette.textSecondary,
+                                  fontSize: 12,
+                                ),
                                 maxLines: 2,
                                 overflow: TextOverflow.ellipsis,
                               ),
@@ -280,7 +308,7 @@ class _AddMedicineSheetState extends State<AddMedicineSheet> {
                           },
                         ),
                       ),
-                    
+
                     const SizedBox(height: 16),
 
                     // Dosage
@@ -289,7 +317,10 @@ class _AddMedicineSheetState extends State<AddMedicineSheet> {
                       decoration: InputDecoration(
                         labelText: 'Dosage',
                         hintText: 'e.g., 500mg',
-                        prefixIcon: Icon(Icons.scale, color: palette.textTertiary),
+                        prefixIcon: Icon(
+                          Icons.scale,
+                          color: palette.textTertiary,
+                        ),
                         filled: true,
                         fillColor: palette.background,
                         border: OutlineInputBorder(
@@ -310,7 +341,10 @@ class _AddMedicineSheetState extends State<AddMedicineSheet> {
                       onTap: () => _selectTime(context),
                       decoration: InputDecoration(
                         labelText: 'Time',
-                        prefixIcon: Icon(Icons.access_time, color: palette.textTertiary),
+                        prefixIcon: Icon(
+                          Icons.access_time,
+                          color: palette.textTertiary,
+                        ),
                         filled: true,
                         fillColor: palette.background,
                         border: OutlineInputBorder(
@@ -329,7 +363,10 @@ class _AddMedicineSheetState extends State<AddMedicineSheet> {
                       decoration: InputDecoration(
                         labelText: 'Instructions / Notes',
                         hintText: 'e.g., Take after food',
-                        prefixIcon: Icon(Icons.notes, color: palette.textTertiary),
+                        prefixIcon: Icon(
+                          Icons.notes,
+                          color: palette.textTertiary,
+                        ),
                         filled: true,
                         fillColor: palette.background,
                         border: OutlineInputBorder(

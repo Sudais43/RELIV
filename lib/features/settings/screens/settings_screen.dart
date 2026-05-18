@@ -301,44 +301,6 @@ class _SettingsScreenState extends State<SettingsScreen> {
 
               const SizedBox(height: 24),
 
-              // ElevatedButton(
-              //   onPressed: () async {
-              //     debugPrint("Testing Immediate Notification...");
-              //     try {
-              //       await NotificationService().showSimple(
-              //         999,
-              //         title: "Test Alert",
-              //         body: "If you see this, permissions work!",
-              //       );
-              //       debugPrint("Show method completed.");
-              //     } catch (e) {
-              //       debugPrint("Notification Failed: $e");
-              //     }
-              //   },
-              //   child: const Text("Test Immediate Notification"),
-              // ),
-
-              ElevatedButton(
-                onPressed: () async {
-                  final now = TimeOfDay.now();
-                  final testTime = TimeOfDay(
-                    hour: now.hour,
-                    minute: (now.minute + 2) % 60,
-                  );
-                  await NotificationService().scheduleNotification(
-                    id: 9999,
-                    title: 'Test Notification',
-                    body: 'This is a test',
-                    scheduledTime: testTime,
-                    playSound: true,
-                  );
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    const SnackBar(content: Text('Test scheduled for 2 mins from now')),
-                  );
-                },
-                child: const Text('Test Notification'),
-              ),
-
               // App Info
               FadeInUp(
                 duration: const Duration(milliseconds: 400),

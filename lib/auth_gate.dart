@@ -10,7 +10,6 @@ import 'features/logs/provider/nutrition_provider.dart';
 import 'features/logs/provider/workout_provider.dart';
 import 'features/onboarding/screens/onboarding_screen.dart';
 import 'features/profile/screens/profile_setup_screen.dart';
-import 'features/profile/models/user_profile_model.dart';
 import 'features/profile/provider/profile_provider.dart';
 
 class AuthGate extends StatefulWidget {

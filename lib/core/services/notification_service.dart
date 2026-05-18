@@ -5,10 +5,20 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:flutter_timezone/flutter_timezone.dart';
-import 'package:timezone/data/latest.dart' as tz;
+import 'package:timezone/data/latest_all.dart' as tz;
 import 'package:timezone/timezone.dart' as tz;
 
+import 'water_intake_service.dart';
+
 typedef NotificationCallback = Future<void> Function(NotificationResponse);
+
+bool _isWaterLogResponse(NotificationResponse response) {
+  final isAction =
+      response.notificationResponseType ==
+      NotificationResponseType.selectedNotificationAction;
+  return response.actionId == NotificationService.waterLogActionId ||
+      (isAction && response.payload == 'water');
+}
 
 // ✅ Move this OUTSIDE the class, at the top level of the file
 @pragma('vm:entry-point')
@@ -18,12 +28,20 @@ Future<void> handleBackgroundNotificationResponse(
   debugPrint('Background notification response: ${response.actionId}');
   // Note: You CANNOT access NotificationService._instance here directly
   // in a background isolate. Keep this minimal.
+  if (_isWaterLogResponse(response)) {
+    await WaterIntakeService.addGlassInBackground();
+  }
 }
 
 class NotificationService {
   NotificationService._internal();
   static final NotificationService _instance = NotificationService._internal();
   factory NotificationService() => _instance;
+
+  static const String waterLogActionId = 'LOG_WATER';
+  static const int _waterIntakeBaseId = 32000;
+  static const int _waterStartHour = 9;
+  static const int _waterEndHour = 21;
 
   final FlutterLocalNotificationsPlugin _plugin =
       FlutterLocalNotificationsPlugin();
@@ -46,7 +64,7 @@ class NotificationService {
 
     // Android init with action buttons
     const AndroidInitializationSettings androidInitSettings =
-        AndroidInitializationSettings('@mipmap/ic_launcher');
+        AndroidInitializationSettings('@drawable/not_icon');
 
     // iOS/macOS init
     const DarwinInitializationSettings darwinInitSettings =
@@ -72,8 +90,15 @@ class NotificationService {
     // Timezone initialization for zoned scheduling
     try {
       tz.initializeTimeZones();
-      final timezoneInfo = await FlutterTimezone.getLocalTimezone();
-      tz.setLocalLocation(tz.getLocation(timezoneInfo.identifier));
+      final Object timezoneInfo = await FlutterTimezone.getLocalTimezone();
+      final String timezoneName = _resolveTimezoneName(timezoneInfo);
+      try {
+        tz.setLocalLocation(tz.getLocation(timezoneName));
+      } catch (e) {
+        // Fall back if the device timezone isn't in the tz database.
+        debugPrint('Unknown timezone "$timezoneName", defaulting to UTC: $e');
+        tz.setLocalLocation(tz.getLocation('UTC'));
+      }
     } catch (e) {
       debugPrint('Timezone initialization error: $e');
     }
@@ -113,6 +138,45 @@ class NotificationService {
           >();
       await androidPlugin?.requestExactAlarmsPermission();
     }
+  }
+
+  String _resolveTimezoneName(Object timezoneInfo) {
+    if (timezoneInfo is String) {
+      return timezoneInfo;
+    }
+
+    try {
+      final dynamic dyn = timezoneInfo;
+      final identifier = dyn.identifier;
+      if (identifier is String) {
+        return identifier;
+      }
+    } catch (e) {
+      debugPrint('Failed to read timezone identifier: $e');
+    }
+
+    return 'UTC';
+  }
+
+  Future<bool> _ensureSchedulingReady() async {
+    if (!_initialized) {
+      await init();
+    }
+
+    final granted = await requestNotificationPermission();
+    if (!granted) {
+      debugPrint('Notification permission denied. Skipping schedule.');
+      return false;
+    }
+
+    if (Platform.isAndroid) {
+      final canSchedule = await canScheduleExactAlarms();
+      if (!canSchedule) {
+        await requestExactAlarmPermission();
+      }
+    }
+
+    return true;
   }
 
   Future<void> _createAndroidChannels(
@@ -156,6 +220,12 @@ class NotificationService {
         'General',
         description: 'General notifications',
         importance: Importance.defaultImportance,
+      ),
+      AndroidNotificationChannel(
+        'reliv_water_channel',
+        'Water Intake Reminders',
+        description: 'Hourly water intake reminders',
+        importance: Importance.high,
       ),
     ];
 
@@ -215,6 +285,11 @@ class NotificationService {
     debugPrint('Notification response action: ${response.actionId}');
     debugPrint('Notification response payload: ${response.payload}');
 
+    if (_isWaterLogResponse(response)) {
+      await WaterIntakeService.addGlass();
+      return;
+    }
+
     if (response.actionId != null) {
       if (_instance._onNotificationAction != null) {
         await _instance._onNotificationAction!(response);
@@ -249,18 +324,18 @@ class NotificationService {
       return result ?? false;
     }
 
-    if (!kIsWeb && Platform.isMacOS) {
-      final macPlugin = _plugin
-          .resolvePlatformSpecificImplementation<
-            MacOSFlutterLocalNotificationsPlugin
-          >();
-      final result = await macPlugin?.requestPermissions(
-        alert: true,
-        badge: true,
-        sound: true,
-      );
-      return result ?? false;
-    }
+    // if (!kIsWeb && Platform.isMacOS) {
+    //   final macPlugin = _plugin
+    //       .resolvePlatformSpecificImplementation<
+    //         MacOSFlutterLocalNotificationsPlugin
+    //       >();
+    //   final result = await macPlugin?.requestPermissions(
+    //     alert: true,
+    //     badge: true,
+    //     sound: true,
+    //   );
+    //   return result ?? false;
+    // }
 
     return true; // Web or other platforms
   }
@@ -271,60 +346,53 @@ class NotificationService {
     }
 
     final now = tz.TZDateTime.now(tz.local);
-    var schedule = tz.TZDateTime(
-      tz.local,
-      now.year,
-      now.month,
-      now.day,
-      12,
-      0,
-    );
+    var schedule = tz.TZDateTime(tz.local, now.year, now.month, now.day, 12, 0);
     // var schedule = now.add(const Duration(minutes: 3));
 
-    if(schedule.isBefore(now)){
+    if (schedule.isBefore(now)) {
       schedule = schedule.add(const Duration(days: 1));
     }
 
-    const AndroidNotificationDetails androidDetails = AndroidNotificationDetails(
-        'reliv_daily_checkin',
-        'Daily Check-In',
-        channelDescription: 'Remind you to check your health status',
-        importance:  Importance.max,
-        priority: Priority.max,
-        channelShowBadge: true,
-        playSound: true
-    );
+    const AndroidNotificationDetails androidDetails =
+        AndroidNotificationDetails(
+          'reliv_daily_checkin',
+          'Daily Check-In',
+          channelDescription: 'Remind you to check your health status',
+          importance: Importance.max,
+          priority: Priority.max,
+          channelShowBadge: true,
+          playSound: true,
+        );
 
     const DarwinNotificationDetails darwinDetails = DarwinNotificationDetails();
 
     const NotificationDetails details = NotificationDetails(
-      android:  androidDetails,
+      android: androidDetails,
       iOS: darwinDetails,
     );
 
     const int dailyCheckInId = 9999;
 
     await _plugin.zonedSchedule(
-        id: dailyCheckInId,
-        title: 'Good Afternoon ☀️',
-        body: "You haven't checked in today. Open Reliv to see your daily health plan",
-        scheduledDate: schedule,
-        notificationDetails: details,
-        androidScheduleMode: AndroidScheduleMode.exactAllowWhileIdle,
-        matchDateTimeComponents: DateTimeComponents.time
+      id: dailyCheckInId,
+      title: 'Good Afternoon ☀️',
+      body:
+          "You haven't checked in today. Open Reliv to see your daily health plan",
+      scheduledDate: schedule,
+      notificationDetails: details,
+      androidScheduleMode: AndroidScheduleMode.exactAllowWhileIdle,
+      matchDateTimeComponents: DateTimeComponents.time,
     );
 
     debugPrint("Daily check-in scheduled for $schedule");
   }
 
   Future<void> cancelDailyCheckIn() async {
-    try{
+    try {
       const int dailyCheckInId = 9999;
-      await _plugin.cancel(
-          id: dailyCheckInId
-      );
+      await _plugin.cancel(id: dailyCheckInId);
       debugPrint("Daily check-in cancelled (App was opened)");
-    }catch(e){
+    } catch (e) {
       debugPrint("Daily check-in cancellation failed: $e");
     }
   }
@@ -337,9 +405,7 @@ class NotificationService {
     required String medicationId,
     bool playSound = true,
   }) async {
-    if (!_initialized) {
-      await init();
-    }
+    if (!await _ensureSchedulingReady()) return;
     final now = DateTime.now();
     var scheduled = DateTime(
       now.year,
@@ -406,6 +472,78 @@ class NotificationService {
     );
   }
 
+  Future<void> scheduleWaterIntakeReminders({
+    int startHour = _waterStartHour,
+    int endHour = _waterEndHour,
+  }) async {
+    if (!await _ensureSchedulingReady()) return;
+
+    // Clear existing water reminders so action settings are updated.
+    await cancelWaterIntakeReminders(startHour: startHour, endHour: endHour);
+
+    final now = DateTime.now();
+
+    const logWaterAction = AndroidNotificationAction(
+      waterLogActionId,
+      'Log Water',
+      showsUserInterface: false,
+      cancelNotification: true,
+    );
+
+    final AndroidNotificationDetails androidDetails =
+        AndroidNotificationDetails(
+          'reliv_water_channel',
+          'Water Intake Reminders',
+          channelDescription: 'Hourly water intake reminders',
+          importance: Importance.high,
+          priority: Priority.high,
+          playSound: true,
+          enableVibration: true,
+          actions: [logWaterAction],
+          autoCancel: true,
+        );
+
+    const DarwinNotificationDetails darwinDetails = DarwinNotificationDetails(
+      presentSound: true,
+    );
+
+    final NotificationDetails details = NotificationDetails(
+      android: androidDetails,
+      iOS: darwinDetails,
+      macOS: darwinDetails,
+    );
+
+    for (var hour = startHour; hour <= endHour; hour++) {
+      var scheduled = DateTime(now.year, now.month, now.day, hour, 0);
+
+      if (scheduled.isBefore(now)) {
+        scheduled = scheduled.add(const Duration(days: 1));
+      }
+
+      final tzScheduled = tz.TZDateTime.from(scheduled, tz.local);
+      final notificationId = _waterIntakeBaseId + hour;
+
+      await _zonedScheduleWithFallback(
+        id: notificationId,
+        title: 'Time to drink water',
+        body: 'Stay hydrated. Tap to log a glass.',
+        scheduledDate: tzScheduled,
+        notificationDetails: details,
+        matchDateTimeComponents: DateTimeComponents.time,
+        payload: 'water',
+      );
+    }
+  }
+
+  Future<void> cancelWaterIntakeReminders({
+    int startHour = _waterStartHour,
+    int endHour = _waterEndHour,
+  }) async {
+    for (var hour = startHour; hour <= endHour; hour++) {
+      await cancelNotification(_waterIntakeBaseId + hour);
+    }
+  }
+
   Future<void> scheduleNotification({
     required int id,
     required String title,
@@ -418,13 +556,7 @@ class NotificationService {
       throw ArgumentError('Notification ID must be positive. Got: $id');
     }
 
-    // Check initialization
-    if (!_initialized) {
-      debugPrint(
-        'WARNING: NotificationService not initialized. Initializing now...',
-      );
-      await init();
-    }
+    if (!await _ensureSchedulingReady()) return;
 
     try {
       final now = DateTime.now();
@@ -551,35 +683,5 @@ class NotificationService {
       }
     }
     return null;
-  }
-
-  Future<void> showSimple(
-    int id, {
-    required String title,
-    required String body,
-  }) async {
-    const AndroidNotificationDetails androidDetails =
-        AndroidNotificationDetails(
-          'reliv_default_channel',
-          'General',
-          channelDescription: 'General notifications',
-          importance: Importance.defaultImportance,
-          priority: Priority.defaultPriority,
-        );
-
-    const DarwinNotificationDetails darwinDetails = DarwinNotificationDetails();
-
-    const NotificationDetails details = NotificationDetails(
-      android: androidDetails,
-      iOS: darwinDetails,
-      macOS: darwinDetails,
-    );
-
-    await _plugin.show(
-      id: id,
-      title: title,
-      body: body,
-      notificationDetails: details,
-    );
   }
 }

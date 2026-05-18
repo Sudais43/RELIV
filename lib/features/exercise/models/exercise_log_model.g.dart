@@ -1,4 +1,10 @@
+// GENERATED CODE - DO NOT MODIFY BY HAND
+
 part of 'exercise_log_model.dart';
+
+// **************************************************************************
+// TypeAdapterGenerator
+// **************************************************************************
 
 class ExerciseLogAdapter extends TypeAdapter<ExerciseLog> {
   @override
@@ -10,7 +16,6 @@ class ExerciseLogAdapter extends TypeAdapter<ExerciseLog> {
     final fields = <int, dynamic>{
       for (int i = 0; i < numOfFields; i++) reader.readByte(): reader.read(),
     };
-
     return ExerciseLog(
       id: fields[4] as String?,
       exerciseId: fields[0] as String,
@@ -42,5 +47,7 @@ class ExerciseLogAdapter extends TypeAdapter<ExerciseLog> {
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
-      other is ExerciseLogAdapter && runtimeType == other.runtimeType && typeId == other.typeId;
+      other is ExerciseLogAdapter &&
+          runtimeType == other.runtimeType &&
+          typeId == other.typeId;
 }
