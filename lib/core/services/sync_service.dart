@@ -50,7 +50,9 @@ class SyncService {
     });
 
     // Listen for network connectivity changes and trigger an immediate sync when online
-    _connectivitySubscription ??= Connectivity().onConnectivityChanged.listen((result) {
+    _connectivitySubscription ??= Connectivity().onConnectivityChanged.listen((
+      result,
+    ) {
       if (result != ConnectivityResult.none) {
         unawaited(syncNow());
       }
@@ -81,6 +83,7 @@ class SyncService {
       await _syncFoodLogs(user.uid);
       await _syncWorkoutLogs(user.uid);
       await _syncMedications(user.uid);
+      await _syncWaterIntakeLogs(user.uid);
     } finally {
       _isSyncing = false;
     }
@@ -100,33 +103,54 @@ class SyncService {
 
       // 2) Food logs
       final foodBox = Hive.box('food_logs');
-      final pendingFood = foodBox.values.where((e) => (e as dynamic).isSynced == false).toList(growable: false);
+      final pendingFood = foodBox.values
+          .where((e) => (e as dynamic).isSynced == false)
+          .toList(growable: false);
       for (final f in pendingFood) {
         final map = (f as dynamic).toMap();
-        final docRef = _firestore.collection('users').doc(userId).collection('food_logs').doc(map['id']);
+        final docRef = _firestore
+            .collection('users')
+            .doc(userId)
+            .collection('food_logs')
+            .doc(map['id']);
         batch.set(docRef, map, SetOptions(merge: true));
       }
 
       // 3) Workout logs
       final workoutBox = Hive.box('workout_logs');
-      final pendingWorkout = workoutBox.values.where((e) => (e as dynamic).isSynced == false).toList(growable: false);
+      final pendingWorkout = workoutBox.values
+          .where((e) => (e as dynamic).isSynced == false)
+          .toList(growable: false);
       for (final w in pendingWorkout) {
         final map = (w as dynamic).toMap();
-        final docRef = _firestore.collection('users').doc(userId).collection('workout_logs').doc(map['id']);
+        final docRef = _firestore
+            .collection('users')
+            .doc(userId)
+            .collection('workout_logs')
+            .doc(map['id']);
         batch.set(docRef, map, SetOptions(merge: true));
       }
 
       // 4) Medications
       final medsBox = Hive.box('medications');
-      final pendingMeds = medsBox.values.where((e) => (e as dynamic).isSynced == false).toList(growable: false);
+      final pendingMeds = medsBox.values
+          .where((e) => (e as dynamic).isSynced == false)
+          .toList(growable: false);
       for (final m in pendingMeds) {
         final map = (m as dynamic).toMap();
-        final docRef = _firestore.collection('users').doc(userId).collection('medications').doc(map['id']);
+        final docRef = _firestore
+            .collection('users')
+            .doc(userId)
+            .collection('medications')
+            .doc(map['id']);
         batch.set(docRef, map, SetOptions(merge: true));
       }
 
       // If nothing to do, return early
-      if (profile == null && pendingFood.isEmpty && pendingWorkout.isEmpty && pendingMeds.isEmpty) {
+      if (profile == null &&
+          pendingFood.isEmpty &&
+          pendingWorkout.isEmpty &&
+          pendingMeds.isEmpty) {
         return;
       }
 

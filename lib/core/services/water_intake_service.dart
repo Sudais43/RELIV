@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:ui';
 
 import 'package:firebase_auth/firebase_auth.dart';
@@ -17,9 +18,13 @@ class WaterIntakeService {
 
   static Future<void> addGlass({int amount = 1}) async {
     final box = await _openBox();
+    final user = FirebaseAuth.instance.currentUser;
     for (var i = 0; i < amount; i++) {
       final log = WaterIntakeLog(timestamp: DateTime.now(), amount: 1);
       await box.put(log.id, log);
+      if (user != null) {
+        unawaited(_repository.syncLog(log, user.uid));
+      }
     }
   }
 

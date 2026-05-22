@@ -80,16 +80,19 @@ class _AuthGateState extends State<AuthGate> {
 
         // Unauthenticated State
         final settingsBox = Hive.box('settings');
-        final onboardingComplete = settingsBox.get(
-          'onboarding_complete',
-          defaultValue: false,
+        return ValueListenableBuilder(
+          valueListenable: settingsBox.listenable(
+            keys: ['onboarding_complete'],
+          ),
+          builder: (context, box, _) {
+            final onboardingComplete =
+                box.get('onboarding_complete', defaultValue: false) == true;
+            if (onboardingComplete) {
+              return const EnhancedLoginScreen();
+            }
+            return const OnboardingScreen();
+          },
         );
-
-        if (onboardingComplete) {
-          return const EnhancedLoginScreen();
-        } else {
-          return const OnboardingScreen();
-        }
       },
     );
   }
