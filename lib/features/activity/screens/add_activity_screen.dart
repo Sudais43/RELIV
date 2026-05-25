@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:hive_flutter/hive_flutter.dart';
 import 'package:animate_do/animate_do.dart';
@@ -18,6 +20,7 @@ class _AddActivityScreenState extends State<AddActivityScreen> {
   final _nameController = TextEditingController();
   double _duration = 30; // Default 30 mins
   int _estimatedCalories = 0;
+  Timer? _debounceTimer;
 
   @override
   void initState() {
@@ -26,21 +29,54 @@ class _AddActivityScreenState extends State<AddActivityScreen> {
   }
 
   void _updateCalorieEstimate() {
-    if (_nameController.text.isNotEmpty) {
+    final name = _nameController.text.trim();
+    if (name.isEmpty) {
+      if (_estimatedCalories != 0) {
+        setState(() {
+          _estimatedCalories = 0;
+        });
+      }
+      return;
+    }
+
+    final nextCalories = DataReferenceService.calculateCaloriesBurned(
+      activityName: name,
+      durationMinutes: _duration.toInt(),
+    );
+    if (nextCalories != _estimatedCalories) {
       setState(() {
-        _estimatedCalories = DataReferenceService.calculateCaloriesBurned(
-          activityName: _nameController.text,
-          durationMinutes: _duration.toInt(),
-        );
+        _estimatedCalories = nextCalories;
       });
     }
+  }
+
+  void _scheduleCalorieEstimate() {
+    _debounceTimer?.cancel();
+    final name = _nameController.text.trim();
+    if (name.isEmpty) {
+      if (_estimatedCalories != 0) {
+        setState(() {
+          _estimatedCalories = 0;
+        });
+      }
+      return;
+    }
+    _debounceTimer = Timer(const Duration(milliseconds: 150), () {
+      if (!mounted) return;
+      _updateCalorieEstimate();
+    });
+  }
+
+  void _onNameChanged(String value) {
+    _nameController.text = value;
+    _scheduleCalorieEstimate();
   }
 
   void _onActivitySelected(Map<String, dynamic> activity) {
     setState(() {
       _nameController.text = activity['name'] as String;
-      _updateCalorieEstimate();
     });
+    _scheduleCalorieEstimate();
   }
 
   void _save() async {
@@ -142,134 +178,148 @@ class _AddActivityScreenState extends State<AddActivityScreen> {
               delay: const Duration(milliseconds: 100),
               child: Autocomplete<Map<String, dynamic>>(
                 optionsBuilder: (TextEditingValue textEditingValue) {
-                  if (textEditingValue.text.isEmpty) {
+                  if (textEditingValue.text.trim().length < 2) {
                     return const Iterable<Map<String, dynamic>>.empty();
                   }
-                  return DataReferenceService.searchActivities(textEditingValue.text);
+                  return DataReferenceService.searchActivities(
+                    textEditingValue.text,
+                  );
                 },
                 displayStringForOption: (Map<String, dynamic> option) =>
                     option['name'] as String,
                 onSelected: _onActivitySelected,
-                fieldViewBuilder: (
-                  BuildContext context,
-                  TextEditingController fieldController,
-                  FocusNode focusNode,
-                  VoidCallback onFieldSubmitted,
-                ) {
-                  // Sync with main controller
-                  fieldController.text = _nameController.text;
-                  fieldController.addListener(() {
-                    _nameController.text = fieldController.text;
-                    _updateCalorieEstimate();
-                  });
+                fieldViewBuilder:
+                    (
+                      BuildContext context,
+                      TextEditingController fieldController,
+                      FocusNode focusNode,
+                      VoidCallback onFieldSubmitted,
+                    ) {
+                      // Sync with main controller
+                      if (fieldController.text != _nameController.text) {
+                        fieldController.text = _nameController.text;
+                        fieldController.selection = TextSelection.fromPosition(
+                          TextPosition(offset: fieldController.text.length),
+                        );
+                      }
 
-                  return GlassCard(
-                    child: TextField(
-                      controller: fieldController,
-                      focusNode: focusNode,
-                      autofocus: true,
-                      decoration: InputDecoration(
-                        hintText: "e.g., Running, Cricket, Yoga...",
-                        border: InputBorder.none,
-                        prefixIcon: Icon(
-                          Icons.directions_run,
-                          color: palette.error,
+                      return GlassCard(
+                        child: TextField(
+                          controller: fieldController,
+                          focusNode: focusNode,
+                          autofocus: true,
+                          onChanged: _onNameChanged,
+                          decoration: InputDecoration(
+                            hintText: "e.g., Running, Cricket, Yoga...",
+                            border: InputBorder.none,
+                            prefixIcon: Icon(
+                              Icons.directions_run,
+                              color: palette.error,
+                            ),
+                            filled: false,
+                            contentPadding: const EdgeInsets.symmetric(
+                              horizontal: 16,
+                              vertical: 16,
+                            ),
+                          ),
+                          style: AppTheme.body().copyWith(
+                            fontSize: 16,
+                            color: palette.textPrimary,
+                          ),
                         ),
-                        filled: false,
-                        contentPadding: const EdgeInsets.symmetric(
-                          horizontal: 16,
-                          vertical: 16,
-                        ),
-                      ),
-                      style: AppTheme.body().copyWith(
-                        fontSize: 16,
-                        color: palette.textPrimary,
-                      ),
-                    ),
-                  );
-                },
-                optionsViewBuilder: (
-                  BuildContext context,
-                  AutocompleteOnSelected<Map<String, dynamic>> onSelected,
-                  Iterable<Map<String, dynamic>> options,
-                ) {
-                  return Align(
-                    alignment: Alignment.topLeft,
-                    child: Material(
-                      elevation: 8,
-                      borderRadius: BorderRadius.circular(12),
-                      child: Container(
-                        width: MediaQuery.of(context).size.width - 48,
-                        constraints: const BoxConstraints(maxHeight: 300),
-                        decoration: BoxDecoration(
-                          color: palette.surface,
+                      );
+                    },
+                optionsViewBuilder:
+                    (
+                      BuildContext context,
+                      AutocompleteOnSelected<Map<String, dynamic>> onSelected,
+                      Iterable<Map<String, dynamic>> options,
+                    ) {
+                      return Align(
+                        alignment: Alignment.topLeft,
+                        child: Material(
+                          elevation: 8,
                           borderRadius: BorderRadius.circular(12),
-                        ),
-                        child: ListView.builder(
-                          padding: const EdgeInsets.symmetric(vertical: 8),
-                          shrinkWrap: true,
-                          itemCount: options.length,
-                          itemBuilder: (BuildContext context, int index) {
-                            final activity = options.elementAt(index);
-                            return InkWell(
-                              onTap: () => onSelected(activity),
-                              child: Padding(
-                                padding: const EdgeInsets.symmetric(
-                                  horizontal: 16,
-                                  vertical: 12,
-                                ),
-                                child: Row(
-                                  children: [
-                                    Container(
-                                      padding: const EdgeInsets.all(8),
-                                      decoration: BoxDecoration(
-                                        color: palette.error.withValues(alpha: 0.1),
-                                        borderRadius: BorderRadius.circular(8),
-                                      ),
-                                      child: Icon(
-                                        Icons.fitness_center,
-                                        color: palette.error,
-                                        size: 20,
-                                      ),
+                          child: Container(
+                            width: MediaQuery.of(context).size.width - 48,
+                            constraints: const BoxConstraints(maxHeight: 300),
+                            decoration: BoxDecoration(
+                              color: palette.surface,
+                              borderRadius: BorderRadius.circular(12),
+                            ),
+                            child: ListView.builder(
+                              padding: const EdgeInsets.symmetric(vertical: 8),
+                              shrinkWrap: true,
+                              itemCount: options.length,
+                              itemBuilder: (BuildContext context, int index) {
+                                final activity = options.elementAt(index);
+                                return InkWell(
+                                  onTap: () => onSelected(activity),
+                                  child: Padding(
+                                    padding: const EdgeInsets.symmetric(
+                                      horizontal: 16,
+                                      vertical: 12,
                                     ),
-                                    const SizedBox(width: 12),
-                                    Expanded(
-                                      child: Text(
-                                        activity['name'] as String,
-                                        style: AppTheme.body().copyWith(
-                                          fontWeight: FontWeight.w500,
-                                          color: palette.textPrimary,
+                                    child: Row(
+                                      children: [
+                                        Container(
+                                          padding: const EdgeInsets.all(8),
+                                          decoration: BoxDecoration(
+                                            color: palette.error.withValues(
+                                              alpha: 0.1,
+                                            ),
+                                            borderRadius: BorderRadius.circular(
+                                              8,
+                                            ),
+                                          ),
+                                          child: Icon(
+                                            Icons.fitness_center,
+                                            color: palette.error,
+                                            size: 20,
+                                          ),
                                         ),
-                                      ),
-                                    ),
-                                    Container(
-                                      padding: const EdgeInsets.symmetric(
-                                        horizontal: 8,
-                                        vertical: 4,
-                                      ),
-                                      decoration: BoxDecoration(
-                                        color: palette.primary.withValues(alpha: 0.1),
-                                        borderRadius: BorderRadius.circular(6),
-                                      ),
-                                      child: Text(
-                                        'MET ${activity['met']}',
-                                        style: TextStyle(
-                                          color: palette.primary,
-                                          fontSize: 12,
-                                          fontWeight: FontWeight.w600,
+                                        const SizedBox(width: 12),
+                                        Expanded(
+                                          child: Text(
+                                            activity['name'] as String,
+                                            style: AppTheme.body().copyWith(
+                                              fontWeight: FontWeight.w500,
+                                              color: palette.textPrimary,
+                                            ),
+                                          ),
                                         ),
-                                      ),
+                                        Container(
+                                          padding: const EdgeInsets.symmetric(
+                                            horizontal: 8,
+                                            vertical: 4,
+                                          ),
+                                          decoration: BoxDecoration(
+                                            color: palette.primary.withValues(
+                                              alpha: 0.1,
+                                            ),
+                                            borderRadius: BorderRadius.circular(
+                                              6,
+                                            ),
+                                          ),
+                                          child: Text(
+                                            'MET ${activity['met']}',
+                                            style: TextStyle(
+                                              color: palette.primary,
+                                              fontSize: 12,
+                                              fontWeight: FontWeight.w600,
+                                            ),
+                                          ),
+                                        ),
+                                      ],
                                     ),
-                                  ],
-                                ),
-                              ),
-                            );
-                          },
+                                  ),
+                                );
+                              },
+                            ),
+                          ),
                         ),
-                      ),
-                    ),
-                  );
-                },
+                      );
+                    },
               ),
             ),
 
@@ -298,9 +348,9 @@ class _AddActivityScreenState extends State<AddActivityScreen> {
                           color: palette.textSecondary,
                         ),
                       ),
-                      
+
                       const SizedBox(height: 32),
-                      
+
                       // Slider
                       SliderTheme(
                         data: SliderThemeData(
@@ -322,14 +372,14 @@ class _AddActivityScreenState extends State<AddActivityScreen> {
                           onChanged: (val) {
                             setState(() {
                               _duration = val;
-                              _updateCalorieEstimate();
                             });
+                            _scheduleCalorieEstimate();
                           },
                         ),
                       ),
-                      
+
                       const SizedBox(height: 8),
-                      
+
                       // Min and Max labels
                       Row(
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -468,6 +518,7 @@ class _AddActivityScreenState extends State<AddActivityScreen> {
 
   @override
   void dispose() {
+    _debounceTimer?.cancel();
     _nameController.dispose();
     super.dispose();
   }

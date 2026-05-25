@@ -1,10 +1,8 @@
-import 'package:cloud_firestore/cloud_firestore.dart';
-import 'package:firebase_auth/firebase_auth.dart';
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:animate_do/animate_do.dart';
-import 'package:google_generative_ai/google_generative_ai.dart';
-import 'package:intl/intl.dart';
 import 'package:reliv/features/ai/services/chat_service.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/theme/color_system.dart';
@@ -23,6 +21,8 @@ class _AIChatScreenState extends State<AIChatScreen> {
   // 1. Initialize the Service here
   final ChatService _chatService = ChatService();
 
+  static const int _maxStoredMessages = 300;
+
   final List<ChatMessage> _messages = [];
 
   final TextEditingController _controller = TextEditingController();
@@ -30,6 +30,9 @@ class _AIChatScreenState extends State<AIChatScreen> {
   bool _isTyping = false;
   bool _isDbLoading = true;
   Box? _chatBox;
+  Timer? _scrollDebounce;
+  DateTime? _lastScrollAt;
+  static const Duration _scrollThrottle = Duration(milliseconds: 200);
 
   @override
   void initState() {
@@ -39,7 +42,7 @@ class _AIChatScreenState extends State<AIChatScreen> {
 
   Future<void> _initHive() async {
     _chatBox = await Hive.openBox('chat_history');
-    _loadMessages();
+    await _loadMessages();
   }
 
   bool _isSameDay(DateTime date1, DateTime date2) {
@@ -48,84 +51,138 @@ class _AIChatScreenState extends State<AIChatScreen> {
         date1.day == date2.day;
   }
 
-  String _formatDateLabel(DateTime date){
+  String _formatDateLabel(DateTime date) {
     final now = DateTime.now();
     final today = DateTime(now.year, now.month, now.day);
     final yesterday = today.subtract(const Duration(days: 1));
     final messageDate = DateTime(date.year, date.month, date.day);
 
-    if(messageDate == today){
+    if (messageDate == today) {
       return "Today";
-    }else if(messageDate == yesterday){
+    } else if (messageDate == yesterday) {
       return "Yesterday";
-    }else{
+    } else {
       return "${date.day}/${date.month}/${date.year}";
     }
   }
 
-  void _loadMessages() {
+  void _trimMessagesIfNeeded() {
+    if (_messages.length <= _maxStoredMessages) {
+      return;
+    }
+    final overflow = _messages.length - _maxStoredMessages;
+    _messages.removeRange(0, overflow);
+  }
+
+  Map<String, dynamic> _messageToMap(ChatMessage message) {
+    return {
+      'text': message.text,
+      'isUser': message.isUser,
+      'timestamp': message.timestamp.toIso8601String(),
+    };
+  }
+
+  ChatMessage _messageFromMap(Map<String, dynamic> map) {
+    return ChatMessage(
+      text: map['text']?.toString() ?? '',
+      isUser: map['isUser'] == true,
+      timestamp:
+          DateTime.tryParse(map['timestamp']?.toString() ?? '') ??
+          DateTime.now(),
+    );
+  }
+
+  Future<void> _migrateLegacyMessages(List<dynamic> legacy) async {
+    if (_chatBox == null) return;
+    if (legacy.isEmpty) {
+      await _chatBox!.delete('messages');
+      return;
+    }
+
+    for (final raw in legacy) {
+      if (raw is Map) {
+        final map = Map<String, dynamic>.from(raw);
+        await _chatBox!.add(map);
+      }
+    }
+    await _chatBox!.delete('messages');
+  }
+
+  Future<void> _trimStoredMessagesIfNeeded() async {
+    if (_chatBox == null) return;
+    final keys = _chatBox!.keys.whereType<int>().toList()..sort();
+    if (keys.length <= _maxStoredMessages) {
+      return;
+    }
+    final overflow = keys.length - _maxStoredMessages;
+    await _chatBox!.deleteAll(keys.take(overflow));
+  }
+
+  Future<void> _appendMessage(ChatMessage message) async {
+    if (_chatBox == null) return;
+    await _chatBox!.add(_messageToMap(message));
+    await _trimStoredMessagesIfNeeded();
+  }
+
+  Future<void> _loadMessages() async {
+    if (_chatBox == null) return;
     final storedMessages = _chatBox!.get('messages');
-    if (storedMessages == null || storedMessages.isEmpty) {
+    if (storedMessages is List) {
+      await _migrateLegacyMessages(storedMessages);
+    }
+
+    final keys = _chatBox!.keys.whereType<int>().toList()..sort();
+    if (keys.isEmpty) {
       // Add default welcome message
-      _messages.add(
-        ChatMessage(
-          text:
-              "Hello! I'm your Reliv AI health companion. How can I assist you with your health goals today?",
-          isUser: false,
-          timestamp: DateTime.now().subtract(const Duration(minutes: 1)),
-        ),
+      final welcome = ChatMessage(
+        text:
+            "Hello! I'm your Reliv AI health companion. How can I assist you with your health goals today?",
+        isUser: false,
+        timestamp: DateTime.now().subtract(const Duration(minutes: 1)),
       );
-      _saveMessages();
+      _messages.add(welcome);
+      await _appendMessage(welcome);
     } else {
-      final List<ChatMessage> loaded = [];
-      for (var msg in storedMessages) {
-        final map = Map<String, dynamic>.from(msg);
-        loaded.add(
-          ChatMessage(
-            text: map['text'] as String,
-            isUser: map['isUser'] as bool,
-            timestamp: DateTime.parse(map['timestamp'] as String),
-          ),
-        );
+      final List<ChatMessage> loaded = <ChatMessage>[];
+      for (final key in keys) {
+        final raw = _chatBox!.get(key);
+        if (raw is Map) {
+          loaded.add(_messageFromMap(Map<String, dynamic>.from(raw)));
+        }
       }
       _messages.addAll(loaded);
     }
+    _trimMessagesIfNeeded();
+    unawaited(_trimStoredMessagesIfNeeded());
+    if (!mounted) return;
     setState(() {
       _isDbLoading = false;
     });
     _scrollToBottom();
   }
 
-  void _saveMessages() {
-    if (_chatBox == null) return;
-    final data = _messages
-        .map(
-          (m) => {
-            'text': m.text,
-            'isUser': m.isUser,
-            'timestamp': m.timestamp.toIso8601String(),
-          },
-        )
-        .toList();
-    _chatBox!.put('messages', data);
-  }
-
   void _handleSend() async {
+    if (_isTyping) return;
     final text = _controller.text.trim();
     if (text.isEmpty) return;
 
     HapticFeedback.lightImpact();
 
     // 2. Update UI: Add User Message
+    final userMessage = ChatMessage(
+      text: text,
+      isUser: true,
+      timestamp: DateTime.now(),
+    );
+
     setState(() {
-      _messages.add(
-        ChatMessage(text: text, isUser: true, timestamp: DateTime.now()),
-      );
+      _messages.add(userMessage);
+      _trimMessagesIfNeeded();
       _controller.clear();
       _isTyping = true;
     });
 
-    _saveMessages();
+    unawaited(_appendMessage(userMessage));
 
     _scrollToBottom();
 
@@ -134,31 +191,41 @@ class _AIChatScreenState extends State<AIChatScreen> {
     final responseText = await _chatService.sendMessage(text);
 
     if (mounted) {
+      final aiMessage = ChatMessage(
+        text: responseText,
+        isUser: false,
+        timestamp: DateTime.now(),
+      );
       setState(() {
         _isTyping = false;
         // 4. Update UI: Add AI Response
-        _messages.add(
-          ChatMessage(
-            text: responseText,
-            isUser: false,
-            timestamp: DateTime.now(),
-          ),
-        );
+        _messages.add(aiMessage);
+        _trimMessagesIfNeeded();
       });
-      _saveMessages();
+      unawaited(_appendMessage(aiMessage));
       _scrollToBottom();
     }
   }
 
   void _scrollToBottom() {
-    Future.delayed(const Duration(milliseconds: 100), () {
-      if (_scrollController.hasClients) {
-        _scrollController.animateTo(
-          _scrollController.position.maxScrollExtent,
-          duration: const Duration(milliseconds: 300),
-          curve: Curves.easeOut,
-        );
+    _scrollDebounce?.cancel();
+    _scrollDebounce = Timer(const Duration(milliseconds: 80), () {
+      if (!mounted || !_scrollController.hasClients) {
+        return;
       }
+
+      final now = DateTime.now();
+      if (_lastScrollAt != null &&
+          now.difference(_lastScrollAt!) < _scrollThrottle) {
+        return;
+      }
+      _lastScrollAt = now;
+
+      _scrollController.animateTo(
+        _scrollController.position.maxScrollExtent,
+        duration: const Duration(milliseconds: 300),
+        curve: Curves.easeOut,
+      );
     });
   }
 
@@ -206,35 +273,45 @@ class _AIChatScreenState extends State<AIChatScreen> {
 
                       final message = _messages[index];
                       bool showDateHeader = false;
+                      final shouldAnimate =
+                          index >=
+                          (_messages.length - 3).clamp(0, _messages.length);
 
-                      if(index == 0){
+                      if (index == 0) {
                         showDateHeader = true;
-                      }else{
+                      } else {
                         final prevMessage = _messages[index - 1];
-                        if (!_isSameDay(message.timestamp, prevMessage.timestamp)) {
-                          showDateHeader = true; // The day changed! Show the header.
+                        if (!_isSameDay(
+                          message.timestamp,
+                          prevMessage.timestamp,
+                        )) {
+                          showDateHeader =
+                              true; // The day changed! Show the header.
                         }
                       }
 
+                      final bubble = _ChatBubble(
+                        message: message.text,
+                        isUser: message.isUser,
+                        isDark: isDark,
+                        palette: palette,
+                      );
+
                       return Column(
                         children: [
-
                           if (showDateHeader)
                             DateDivider(
                               dateText: _formatDateLabel(message.timestamp),
                               palette: palette,
                             ),
-
-                          FadeInUp(
-                            duration: const Duration(milliseconds: 400),
-                            from: 20,
-                            child: _ChatBubble(
-                              message: message.text,
-                              isUser: message.isUser,
-                              isDark: isDark,
-                              palette: palette,
-                            ),
-                          ),
+                          if (shouldAnimate)
+                            FadeInUp(
+                              duration: const Duration(milliseconds: 400),
+                              from: 20,
+                              child: bubble,
+                            )
+                          else
+                            bubble,
                         ],
                       );
                     },
@@ -245,12 +322,21 @@ class _AIChatScreenState extends State<AIChatScreen> {
                 _ChatInputBar(
                   controller: _controller,
                   onSend: _handleSend,
+                  isSending: _isTyping,
                   isDark: isDark,
                   palette: palette,
                 ),
               ],
             ),
     );
+  }
+
+  @override
+  void dispose() {
+    _scrollDebounce?.cancel();
+    _controller.dispose();
+    _scrollController.dispose();
+    super.dispose();
   }
 
   void _showAIExplanation(BuildContext context) {
@@ -292,9 +378,7 @@ class _ChatBubble extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final bubbleColor = isUser
-        ? palette.primary
-        : palette.surface;
+    final bubbleColor = isUser ? palette.primary : palette.surface;
 
     final textColor = isUser ? AppColors.snow : palette.textPrimary;
 
@@ -356,12 +440,14 @@ class _ChatBubble extends StatelessWidget {
 class _ChatInputBar extends StatelessWidget {
   final TextEditingController controller;
   final VoidCallback onSend;
+  final bool isSending;
   final bool isDark;
   final ColorPalette palette;
 
   const _ChatInputBar({
     required this.controller,
     required this.onSend,
+    required this.isSending,
     required this.isDark,
     required this.palette,
   });
@@ -396,7 +482,7 @@ class _ChatInputBar extends StatelessWidget {
                 controller: controller,
                 maxLines: null,
                 textInputAction: TextInputAction.send,
-                onSubmitted: (_) => onSend(),
+                onSubmitted: isSending ? null : (_) => onSend(),
                 style: TextStyle(color: palette.textPrimary, fontSize: 15),
                 decoration: InputDecoration(
                   hintText: 'Ask about your health...',
@@ -413,11 +499,23 @@ class _ChatInputBar extends StatelessWidget {
             ),
           ),
           const SizedBox(width: 8),
+          if (isSending)
+            Padding(
+              padding: const EdgeInsets.only(right: 8),
+              child: Text(
+                'Sending...',
+                style: TextStyle(
+                  color: palette.textSecondary,
+                  fontSize: 12,
+                  fontWeight: FontWeight.w500,
+                ),
+              ),
+            ),
           Material(
-            color: palette.primary,
+            color: isSending ? palette.surfaceVariant : palette.primary,
             borderRadius: BorderRadius.circular(28),
             child: InkWell(
-              onTap: onSend,
+              onTap: isSending ? null : onSend,
               borderRadius: BorderRadius.circular(28),
               child: Container(
                 width: 48,
@@ -425,7 +523,9 @@ class _ChatInputBar extends StatelessWidget {
                 alignment: Alignment.center,
                 child: Icon(
                   Icons.arrow_upward_rounded,
-                  color: palette.onPrimary,
+                  color: isSending
+                      ? palette.textPrimary.withValues(alpha: 0.5)
+                      : palette.onPrimary,
                   size: 22,
                 ),
               ),
