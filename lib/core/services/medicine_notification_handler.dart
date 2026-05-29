@@ -40,6 +40,7 @@ class MedicineNotificationHandler {
   /// Log medicine as taken from notification action
   Future<void> _logMedicineTaken({required String medicationId}) async {
     try {
+      await _ensureHiveReady();
       final user = FirebaseAuth.instance.currentUser;
       if (user == null) {
         debugPrint('User not authenticated. Cannot log medicine.');
@@ -50,7 +51,8 @@ class MedicineNotificationHandler {
       final medicationBox = Hive.box<PlanModel.Medication>('medications');
       final originalMed = medicationBox.values.firstWhere(
         (med) => med.id == medicationId,
-        orElse: () => PlanModel.Medication(name: 'Unknown', dosage: '', time: ''),
+        orElse: () =>
+            PlanModel.Medication(name: 'Unknown', dosage: '', time: ''),
       );
 
       if (originalMed.name == 'Unknown' && originalMed.dosage == '') {
@@ -84,6 +86,31 @@ class MedicineNotificationHandler {
       );
     } catch (e) {
       debugPrint('Error logging medicine as taken: $e');
+    }
+  }
+
+  Future<void> _ensureHiveReady() async {
+    try {
+      await _openRequiredBoxes();
+    } catch (e) {
+      await Hive.initFlutter();
+      await _openRequiredBoxes();
+    }
+  }
+
+  Future<void> _openRequiredBoxes() async {
+    if (!Hive.isAdapterRegistered(0)) {
+      Hive.registerAdapter(PlanModel.MedicationAdapter());
+    }
+    if (!Hive.isAdapterRegistered(10)) {
+      Hive.registerAdapter(LogModel.MedicationAdapter());
+    }
+
+    if (!Hive.isBoxOpen('medications')) {
+      await Hive.openBox<PlanModel.Medication>('medications');
+    }
+    if (!Hive.isBoxOpen('medication_logs')) {
+      await Hive.openBox<LogModel.Medication>('medication_logs');
     }
   }
 
@@ -136,7 +163,9 @@ class MedicineNotificationHandler {
 
       final timeStr =
           '${reminderTime.hour.toString().padLeft(2, '0')}:${reminderTime.minute.toString().padLeft(2, '0')}';
-      debugPrint('Medicine reminder scheduled: $medicationName at $timeStr (ID: $notificationId)');
+      debugPrint(
+        'Medicine reminder scheduled: $medicationName at $timeStr (ID: $notificationId)',
+      );
     } catch (e) {
       debugPrint('Error scheduling medicine reminder: $e');
     }
@@ -147,7 +176,9 @@ class MedicineNotificationHandler {
     try {
       final notificationId = medicationId.hashCode & 0x7FFFFFFF;
       await _notificationService.cancelNotification(notificationId);
-      debugPrint('Medicine reminder canceled: $medicationId (ID: $notificationId)');
+      debugPrint(
+        'Medicine reminder canceled: $medicationId (ID: $notificationId)',
+      );
     } catch (e) {
       debugPrint('Error canceling medicine reminder: $e');
     }

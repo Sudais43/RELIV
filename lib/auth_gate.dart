@@ -10,7 +10,6 @@ import 'features/logs/provider/nutrition_provider.dart';
 import 'features/logs/provider/workout_provider.dart';
 import 'features/onboarding/screens/onboarding_screen.dart';
 import 'features/profile/screens/profile_setup_screen.dart';
-import 'features/profile/models/user_profile_model.dart';
 import 'features/profile/provider/profile_provider.dart';
 
 class AuthGate extends StatefulWidget {
@@ -81,16 +80,19 @@ class _AuthGateState extends State<AuthGate> {
 
         // Unauthenticated State
         final settingsBox = Hive.box('settings');
-        final onboardingComplete = settingsBox.get(
-          'onboarding_complete',
-          defaultValue: false,
+        return ValueListenableBuilder(
+          valueListenable: settingsBox.listenable(
+            keys: ['onboarding_complete'],
+          ),
+          builder: (context, box, _) {
+            final onboardingComplete =
+                box.get('onboarding_complete', defaultValue: false) == true;
+            if (onboardingComplete) {
+              return const EnhancedLoginScreen();
+            }
+            return const OnboardingScreen();
+          },
         );
-
-        if (onboardingComplete) {
-          return const EnhancedLoginScreen();
-        } else {
-          return const OnboardingScreen();
-        }
       },
     );
   }

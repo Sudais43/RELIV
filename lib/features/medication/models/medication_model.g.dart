@@ -24,13 +24,14 @@ class MedicationAdapter extends TypeAdapter<Medication> {
       medicineId: fields[3] as String?,
       instructions: fields[4] as String?,
       isSynced: fields[5] == null ? false : fields[5] as bool,
+      startDate: fields[7] as DateTime?,
     );
   }
 
   @override
   void write(BinaryWriter writer, Medication obj) {
     writer
-      ..writeByte(7)
+      ..writeByte(8)
       ..writeByte(0)
       ..write(obj.name)
       ..writeByte(1)
@@ -44,7 +45,9 @@ class MedicationAdapter extends TypeAdapter<Medication> {
       ..writeByte(5)
       ..write(obj.isSynced)
       ..writeByte(6)
-      ..write(obj.id);
+      ..write(obj.id)
+      ..writeByte(7)
+      ..write(obj.startDate);
   }
 
   @override

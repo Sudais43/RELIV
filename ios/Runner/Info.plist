@@ -45,5 +45,11 @@
 	<true/>
 	<key>UIApplicationSupportsIndirectInputEvents</key>
 	<true/>
+	<key>NSHealthShareUsageDescription</key>
+	<string>Reliv needs access to health data to show steps and heart rate.</string>
+	<key>NSHealthUpdateUsageDescription</key>
+	<string>Reliv writes health data only when you choose to log it.</string>
+	<key>NSMotionUsageDescription</key>
+	<string>Reliv uses motion data to calculate steps.</string>
 </dict>
 </plist>

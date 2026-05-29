@@ -110,6 +110,7 @@ class _AddMedicationScreenState extends State<AddMedicationScreen> {
           : _dosageController.text,
       time: _formatTimeOfDay(_selectedTime),
       isSynced: widget.existingMedication?.isSynced ?? false,
+      startDate: widget.existingMedication?.startDate ?? DateTime.now(),
     );
 
     try {

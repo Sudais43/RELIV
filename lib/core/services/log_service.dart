@@ -1,6 +1,5 @@
 import 'package:hive_flutter/hive_flutter.dart';
 
-import '../../features/exercise/models/exercise_model.dart';
 import '../../features/exercise/models/exercise_log_model.dart';
 import 'exercise_service.dart';
 
@@ -60,7 +59,7 @@ class LogService {
     final invalidKeys = <dynamic>[];
     for (final entry in logsBox.toMap().entries) {
       final value = entry.value;
-      if (value is! ExerciseLog || !ExerciseService.instance.hasExercise(value.exerciseId)) {
+      if (!ExerciseService.instance.hasExercise(value.exerciseId)) {
         invalidKeys.add(entry.key);
       }
     }

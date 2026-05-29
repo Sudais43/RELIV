@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../medication/models/medication_model.dart';
@@ -25,6 +26,8 @@ class MedicationCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final palette = AppTheme.colors(context);
     final displayInstructions = instructions ?? medication.instructions;
+    final displayStartDate =
+        startDate ?? _formatStartDate(medication.startDate);
 
     return Container(
       decoration: BoxDecoration(
@@ -57,23 +60,25 @@ class MedicationCard extends StatelessWidget {
                     children: [
                       Text(
                         medication.name,
-                        style: AppTheme.subHeader(context: context).copyWith(
-                          fontWeight: FontWeight.bold,
-                          fontSize: 17,
-                        ),
+                        style: AppTheme.subHeader(
+                          context: context,
+                        ).copyWith(fontWeight: FontWeight.bold, fontSize: 17),
                       ),
                       const SizedBox(height: 4),
                       Text(
                         '${medication.dosage} • ${medication.time}',
-                        style: AppTheme.body(context: context).copyWith(
-                          color: palette.textSecondary,
-                          fontSize: 13,
-                        ),
+                        style: AppTheme.body(
+                          context: context,
+                        ).copyWith(color: palette.textSecondary, fontSize: 13),
                       ),
                     ],
                   ),
                 ),
-                _buildStatusPill(context, medication.isSynced ? 'Synced' : 'Local', palette),
+                _buildStatusPill(
+                  context,
+                  medication.isSynced ? 'Synced' : 'Local',
+                  palette,
+                ),
                 const SizedBox(width: 8),
                 PopupMenuButton<String>(
                   icon: Icon(Icons.more_vert, color: palette.textSecondary),
@@ -130,25 +135,28 @@ class MedicationCard extends StatelessWidget {
                       children: [
                         Row(
                           children: [
-                            Icon(Icons.calendar_today_rounded, 
-                              size: 14, color: palette.textTertiary),
+                            Icon(
+                              Icons.calendar_today_rounded,
+                              size: 14,
+                              color: palette.textTertiary,
+                            ),
                             const SizedBox(width: 6),
                             Text(
                               "Started",
-                              style: AppTheme.caption(context: context).copyWith(
-                                color: palette.textTertiary,
-                                fontSize: 11,
-                              ),
+                              style: AppTheme.caption(context: context)
+                                  .copyWith(
+                                    color: palette.textTertiary,
+                                    fontSize: 11,
+                                  ),
                             ),
                           ],
                         ),
                         const SizedBox(height: 6),
                         Text(
-                          startDate ?? 'Nov 1, 2025',
-                          style: AppTheme.body(context: context).copyWith(
-                            fontWeight: FontWeight.w600,
-                            fontSize: 13,
-                          ),
+                          displayStartDate,
+                          style: AppTheme.body(
+                            context: context,
+                          ).copyWith(fontWeight: FontWeight.w600, fontSize: 13),
                         ),
                       ],
                     ),
@@ -169,15 +177,19 @@ class MedicationCard extends StatelessWidget {
                       children: [
                         Row(
                           children: [
-                            Icon(Icons.info_outline_rounded, 
-                              size: 14, color: palette.textTertiary),
+                            Icon(
+                              Icons.info_outline_rounded,
+                              size: 14,
+                              color: palette.textTertiary,
+                            ),
                             const SizedBox(width: 6),
                             Text(
                               "Instructions",
-                              style: AppTheme.caption(context: context).copyWith(
-                                color: palette.textTertiary,
-                                fontSize: 11,
-                              ),
+                              style: AppTheme.caption(context: context)
+                                  .copyWith(
+                                    color: palette.textTertiary,
+                                    fontSize: 11,
+                                  ),
                             ),
                           ],
                         ),
@@ -186,10 +198,9 @@ class MedicationCard extends StatelessWidget {
                           displayInstructions ?? 'Take with food',
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
-                          style: AppTheme.body(context: context).copyWith(
-                            fontWeight: FontWeight.w600,
-                            fontSize: 13,
-                          ),
+                          style: AppTheme.body(
+                            context: context,
+                          ).copyWith(fontWeight: FontWeight.w600, fontSize: 13),
                         ),
                       ],
                     ),
@@ -201,14 +212,19 @@ class MedicationCard extends StatelessWidget {
 
           // 3. Footer Action (Details)
           InkWell(
-            onTap: () => _showDetailsDialog(context, palette, displayInstructions),
-            borderRadius: const BorderRadius.vertical(bottom: Radius.circular(20)),
+            onTap: () =>
+                _showDetailsDialog(context, palette, displayInstructions),
+            borderRadius: const BorderRadius.vertical(
+              bottom: Radius.circular(20),
+            ),
             child: Container(
               width: double.infinity,
               padding: const EdgeInsets.symmetric(vertical: 12),
               decoration: BoxDecoration(
                 color: palette.primary.withValues(alpha: 0.05),
-                borderRadius: const BorderRadius.vertical(bottom: Radius.circular(20)),
+                borderRadius: const BorderRadius.vertical(
+                  bottom: Radius.circular(20),
+                ),
               ),
               child: Center(
                 child: Text(
@@ -231,7 +247,8 @@ class MedicationCard extends StatelessWidget {
     Navigator.push(
       context,
       MaterialPageRoute(
-        builder: (context) => AddMedicationScreen(existingMedication: medication),
+        builder: (context) =>
+            AddMedicationScreen(existingMedication: medication),
       ),
     );
   }
@@ -242,7 +259,10 @@ class MedicationCard extends StatelessWidget {
       context: context,
       builder: (context) => AlertDialog(
         backgroundColor: palette.surface,
-        title: Text('Delete Medication?', style: TextStyle(color: palette.textPrimary)),
+        title: Text(
+          'Delete Medication?',
+          style: TextStyle(color: palette.textPrimary),
+        ),
         content: Text(
           'Are you sure you want to delete "${medication.name}"?',
           style: TextStyle(color: palette.textSecondary),
@@ -250,7 +270,10 @@ class MedicationCard extends StatelessWidget {
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context),
-            child: Text('Cancel', style: TextStyle(color: palette.textSecondary)),
+            child: Text(
+              'Cancel',
+              style: TextStyle(color: palette.textSecondary),
+            ),
           ),
           TextButton(
             onPressed: () async {
@@ -272,7 +295,11 @@ class MedicationCard extends StatelessWidget {
     );
   }
 
-  void _showDetailsDialog(BuildContext context, dynamic palette, String? displayInstructions) {
+  void _showDetailsDialog(
+    BuildContext context,
+    dynamic palette,
+    String? displayInstructions,
+  ) {
     showDialog(
       context: context,
       builder: (context) => Dialog(
@@ -301,13 +328,15 @@ class MedicationCard extends StatelessWidget {
                       children: [
                         Text(
                           medication.name,
-                          style: AppTheme.header(context: context).copyWith(fontSize: 18),
+                          style: AppTheme.header(
+                            context: context,
+                          ).copyWith(fontSize: 18),
                         ),
                         Text(
                           '${medication.dosage} • ${medication.time}',
-                          style: AppTheme.body(context: context).copyWith(
-                            color: palette.textSecondary,
-                          ),
+                          style: AppTheme.body(
+                            context: context,
+                          ).copyWith(color: palette.textSecondary),
                         ),
                       ],
                     ),
@@ -315,13 +344,26 @@ class MedicationCard extends StatelessWidget {
                 ],
               ),
               const SizedBox(height: 24),
-              _buildDialogSection(context, 'Why you are taking it', 
-                'Prescribed to maintain healthy levels and support overall well-being.', palette),
+              _buildDialogSection(
+                context,
+                'Why you are taking it',
+                'Prescribed to maintain healthy levels and support overall well-being.',
+                palette,
+              ),
               const SizedBox(height: 16),
-              _buildDialogSection(context, 'Instructions', 
-                displayInstructions ?? 'Take with food in the morning', palette),
+              _buildDialogSection(
+                context,
+                'Instructions',
+                displayInstructions ?? 'Take with food in the morning',
+                palette,
+              ),
               const SizedBox(height: 16),
-              _buildDialogSection(context, 'Prescriber', prescriber ?? 'Dr. Sarah', palette),
+              _buildDialogSection(
+                context,
+                'Prescriber',
+                prescriber ?? 'Dr. Sarah',
+                palette,
+              ),
               const SizedBox(height: 24),
               SizedBox(
                 width: double.infinity,
@@ -337,29 +379,42 @@ class MedicationCard extends StatelessWidget {
     );
   }
 
-  Widget _buildDialogSection(BuildContext context, String title, String content, dynamic palette) {
+  String _formatStartDate(DateTime? date) {
+    if (date == null) {
+      return 'Not set';
+    }
+    return DateFormat.yMMMd().format(date.toLocal());
+  }
+
+  Widget _buildDialogSection(
+    BuildContext context,
+    String title,
+    String content,
+    dynamic palette,
+  ) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
           title,
-          style: AppTheme.caption(context: context).copyWith(
-            color: palette.textTertiary,
-            fontWeight: FontWeight.bold,
-          ),
+          style: AppTheme.caption(
+            context: context,
+          ).copyWith(color: palette.textTertiary, fontWeight: FontWeight.bold),
         ),
         const SizedBox(height: 4),
         Text(
           content,
-          style: AppTheme.body(context: context).copyWith(
-            fontSize: 14,
-          ),
+          style: AppTheme.body(context: context).copyWith(fontSize: 14),
         ),
       ],
     );
   }
 
-  Widget _buildStatusPill(BuildContext context, String status, dynamic palette) {
+  Widget _buildStatusPill(
+    BuildContext context,
+    String status,
+    dynamic palette,
+  ) {
     final bool isSynced = status == 'Synced';
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),

@@ -27,6 +27,9 @@ class Medication extends HiveObject {
   @HiveField(6)
   String? id;
 
+  @HiveField(7)
+  final DateTime? startDate;
+
   Medication({
     String? id,
     required this.name,
@@ -35,6 +38,7 @@ class Medication extends HiveObject {
     this.medicineId,
     this.instructions,
     this.isSynced = false,
+    this.startDate,
   }) : id = id ?? 'MED_${const Uuid().v4()}';
 
   Map<String, dynamic> toMap() {
@@ -46,10 +50,19 @@ class Medication extends HiveObject {
       'medicineId': medicineId,
       'instructions': instructions,
       'isSynced': isSynced,
+      'startDate': startDate?.toIso8601String(),
     };
   }
 
   factory Medication.fromMap(Map<String, dynamic> map) {
+    final rawStartDate = map['startDate'];
+    DateTime? parsedStartDate;
+    if (rawStartDate is String) {
+      parsedStartDate = DateTime.tryParse(rawStartDate);
+    } else if (rawStartDate is int) {
+      parsedStartDate = DateTime.fromMillisecondsSinceEpoch(rawStartDate);
+    }
+
     return Medication(
       id: map['id'],
       name: map['name'],
@@ -58,6 +71,7 @@ class Medication extends HiveObject {
       medicineId: map['medicineId'],
       instructions: map['instructions'],
       isSynced: map['isSynced'] ?? false,
+      startDate: parsedStartDate,
     );
   }
 }

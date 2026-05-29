@@ -219,7 +219,6 @@ class MealSearchHandler {
       if (entry.key == _seedFlagKey) continue;
 
       final json = entry.value;
-      if (json is! Map<dynamic, dynamic>) continue;
 
       try {
         final meal = MealData(

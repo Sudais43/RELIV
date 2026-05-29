@@ -8,9 +8,11 @@ import 'package:hive_flutter/hive_flutter.dart';
 
 import '../../features/logs/repositories/meds_repository.dart';
 import '../../features/logs/repositories/nutrition_repository.dart';
+import '../../features/logs/repositories/water_intake_repository.dart';
 import '../../features/logs/repositories/workout_repository.dart';
 import '../../features/medication/models/medication_model.dart';
 import '../../features/nutrition/models/food_model.dart';
+import '../../features/logs/models/water_intake_log.dart';
 import '../../features/workout/models/workout_log_model.dart';
 import '../../features/profile/models/user_profile_model.dart';
 
@@ -24,6 +26,7 @@ class SyncService {
   final NutritionRepository _nutritionRepository = NutritionRepository();
   final WorkoutRepository _workoutRepository = WorkoutRepository();
   final MedsRepository _medsRepository = MedsRepository();
+  final WaterIntakeRepository _waterIntakeRepository = WaterIntakeRepository();
 
   Timer? _timer;
   StreamSubscription<User?>? _authSubscription;
@@ -33,7 +36,9 @@ class SyncService {
   int _retryCount = 0;
 
   void start({Duration interval = defaultInterval}) {
-    _authSubscription ??= FirebaseAuth.instance.authStateChanges().listen((user) {
+    _authSubscription ??= FirebaseAuth.instance.authStateChanges().listen((
+      user,
+    ) {
       if (user != null) {
         unawaited(syncNow());
       }
@@ -45,7 +50,9 @@ class SyncService {
     });
 
     // Listen for network connectivity changes and trigger an immediate sync when online
-    _connectivitySubscription ??= Connectivity().onConnectivityChanged.listen((result) {
+    _connectivitySubscription ??= Connectivity().onConnectivityChanged.listen((
+      result,
+    ) {
       if (result != ConnectivityResult.none) {
         unawaited(syncNow());
       }
@@ -73,8 +80,10 @@ class SyncService {
 
     _isSyncing = true;
     try {
-      // Perform batched sync for all pending records including profile
-      await _performBatchSync(user.uid);
+      await _syncFoodLogs(user.uid);
+      await _syncWorkoutLogs(user.uid);
+      await _syncMedications(user.uid);
+      await _syncWaterIntakeLogs(user.uid);
     } finally {
       _isSyncing = false;
     }
@@ -94,33 +103,54 @@ class SyncService {
 
       // 2) Food logs
       final foodBox = Hive.box('food_logs');
-      final pendingFood = foodBox.values.where((e) => (e as dynamic).isSynced == false).toList(growable: false);
+      final pendingFood = foodBox.values
+          .where((e) => (e as dynamic).isSynced == false)
+          .toList(growable: false);
       for (final f in pendingFood) {
         final map = (f as dynamic).toMap();
-        final docRef = _firestore.collection('users').doc(userId).collection('food_logs').doc(map['id']);
+        final docRef = _firestore
+            .collection('users')
+            .doc(userId)
+            .collection('food_logs')
+            .doc(map['id']);
         batch.set(docRef, map, SetOptions(merge: true));
       }
 
       // 3) Workout logs
       final workoutBox = Hive.box('workout_logs');
-      final pendingWorkout = workoutBox.values.where((e) => (e as dynamic).isSynced == false).toList(growable: false);
+      final pendingWorkout = workoutBox.values
+          .where((e) => (e as dynamic).isSynced == false)
+          .toList(growable: false);
       for (final w in pendingWorkout) {
         final map = (w as dynamic).toMap();
-        final docRef = _firestore.collection('users').doc(userId).collection('workout_logs').doc(map['id']);
+        final docRef = _firestore
+            .collection('users')
+            .doc(userId)
+            .collection('workout_logs')
+            .doc(map['id']);
         batch.set(docRef, map, SetOptions(merge: true));
       }
 
       // 4) Medications
       final medsBox = Hive.box('medications');
-      final pendingMeds = medsBox.values.where((e) => (e as dynamic).isSynced == false).toList(growable: false);
+      final pendingMeds = medsBox.values
+          .where((e) => (e as dynamic).isSynced == false)
+          .toList(growable: false);
       for (final m in pendingMeds) {
         final map = (m as dynamic).toMap();
-        final docRef = _firestore.collection('users').doc(userId).collection('medications').doc(map['id']);
+        final docRef = _firestore
+            .collection('users')
+            .doc(userId)
+            .collection('medications')
+            .doc(map['id']);
         batch.set(docRef, map, SetOptions(merge: true));
       }
 
       // If nothing to do, return early
-      if (profile == null && pendingFood.isEmpty && pendingWorkout.isEmpty && pendingMeds.isEmpty) {
+      if (profile == null &&
+          pendingFood.isEmpty &&
+          pendingWorkout.isEmpty &&
+          pendingMeds.isEmpty) {
         return;
       }
 
@@ -160,7 +190,9 @@ class SyncService {
 
   Future<void> _syncFoodLogs(String userId) async {
     final box = Hive.box<FoodLog>('food_logs');
-    final pending = box.values.where((log) => !log.isSynced).toList(growable: false);
+    final pending = box.values
+        .where((log) => !log.isSynced)
+        .toList(growable: false);
     for (final log in pending) {
       await _nutritionRepository.syncFoodLog(log, userId);
     }
@@ -168,7 +200,9 @@ class SyncService {
 
   Future<void> _syncWorkoutLogs(String userId) async {
     final box = Hive.box<WorkoutLog>('workout_logs');
-    final pending = box.values.where((log) => !log.isSynced).toList(growable: false);
+    final pending = box.values
+        .where((log) => !log.isSynced)
+        .toList(growable: false);
     for (final log in pending) {
       await _workoutRepository.syncWorkoutLog(log, userId);
     }
@@ -176,9 +210,21 @@ class SyncService {
 
   Future<void> _syncMedications(String userId) async {
     final box = Hive.box<Medication>('medications');
-    final pending = box.values.where((med) => !med.isSynced).toList(growable: false);
+    final pending = box.values
+        .where((med) => !med.isSynced)
+        .toList(growable: false);
     for (final med in pending) {
       await _medsRepository.syncMedication(med, userId);
+    }
+  }
+
+  Future<void> _syncWaterIntakeLogs(String userId) async {
+    final box = Hive.box<WaterIntakeLog>('water_intake_logs');
+    final pending = box.values
+        .where((log) => !log.isSynced)
+        .toList(growable: false);
+    for (final log in pending) {
+      await _waterIntakeRepository.syncLog(log, userId);
     }
   }
 }

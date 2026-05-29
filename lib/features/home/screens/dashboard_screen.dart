@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
+import 'package:health/health.dart';
 import 'package:hive_flutter/hive_flutter.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/theme/color_system.dart';
+import '../../../core/widgets/glass_card.dart';
 import '../../../core/services/notification_service.dart';
 import '../../nutrition/models/food_model.dart';
 import '../../workout/models/workout_log_model.dart';
@@ -23,31 +25,106 @@ class DashboardScreen extends StatefulWidget {
   State<DashboardScreen> createState() => _DashboardScreenState();
 }
 
-class _DashboardScreenState extends State<DashboardScreen> with AutomaticKeepAliveClientMixin {
-  
+class _DashboardScreenState extends State<DashboardScreen>
+    with AutomaticKeepAliveClientMixin, WidgetsBindingObserver {
   @override
   bool get wantKeepAlive => true;
 
   final HealthService _healthService = HealthService();
   int _steps = 0;
   double _heartRate = 0.0;
+  bool _healthPermissionDenied = false;
+  HealthConnectSdkStatus? _healthConnectStatus;
+  bool _hideHealthBanner = false;
 
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
     _requestNotificationPermission();
+    _refreshHealthConnectStatus();
     _fetchHealthData();
   }
 
-  Future<void> _fetchHealthData() async {
-    final steps = await _healthService.getTodaySteps();
-    final hr = await _healthService.getLatestHeartRate();
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) {
+      _fetchHealthData();
+    }
+  }
+
+  Future<void> _fetchHealthData({bool forcePermissionRequest = false}) async {
+    final status = await _refreshHealthConnectStatus();
+    if (status != null && status != HealthConnectSdkStatus.sdkAvailable) {
+      if (mounted) {
+        setState(() {
+          _healthPermissionDenied = false;
+          _steps = 0;
+          _heartRate = 0.0;
+        });
+      }
+      return;
+    }
+
+    if (_healthPermissionDenied && !forcePermissionRequest) {
+      return;
+    }
+
+    final hasPermissions = await _healthService.requestPermissions();
+    if (!hasPermissions) {
+      if (mounted) {
+        setState(() {
+          _healthPermissionDenied = true;
+          _steps = 0;
+          _heartRate = 0.0;
+        });
+      }
+      return;
+    }
+
+    final steps = await _healthService.getTodaySteps(ensurePermissions: false);
+    final hr = await _healthService.getLatestHeartRate(
+      ensurePermissions: false,
+    );
     if (mounted) {
       setState(() {
+        _healthPermissionDenied = false;
         _steps = steps;
         _heartRate = hr;
       });
     }
+  }
+
+  Future<HealthConnectSdkStatus?> _refreshHealthConnectStatus({
+    bool promptToInstall = false,
+  }) async {
+    final status = await _healthService.getHealthConnectStatus(
+      promptToInstall: promptToInstall,
+    );
+
+    if (mounted) {
+      setState(() {
+        _healthConnectStatus = status;
+      });
+    }
+
+    return status;
+  }
+
+  Future<void> _promptInstallHealthConnect() async {
+    await _refreshHealthConnectStatus(promptToInstall: true);
+  }
+
+  void _dismissHealthBanner() {
+    setState(() {
+      _hideHealthBanner = true;
+    });
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    super.dispose();
   }
 
   Future<void> _requestNotificationPermission() async {
@@ -55,7 +132,9 @@ class _DashboardScreenState extends State<DashboardScreen> with AutomaticKeepAli
     if (!granted && mounted) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: const Text('⚠️ Notification permission denied. Medication reminders will not work.'),
+          content: const Text(
+            '⚠️ Notification permission denied. Medication reminders will not work.',
+          ),
           backgroundColor: AppTheme.colors(context).warning,
           duration: const Duration(seconds: 4),
         ),
@@ -78,72 +157,189 @@ class _DashboardScreenState extends State<DashboardScreen> with AutomaticKeepAli
     return Scaffold(
       backgroundColor: palette.background,
       body: Container(
-        decoration: BoxDecoration(
-
-        ),
+        decoration: BoxDecoration(),
         child: SafeArea(
           child: Consumer<ProfileProvider>(
             builder: (context, profileProvider, _) {
               final profile = profileProvider.profile;
               final userName = profile?.name ?? 'User';
               final medCount = context.watch<MedsProvider>().medications.length;
+              final healthBanner = _buildHealthConnectBanner(palette);
 
               return SingleChildScrollView(
                 padding: const EdgeInsets.all(24),
                 child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  // 1. Header
-                  Text(
-                    '${_greeting()}, $userName!',
-                    style: AppTheme.header(context: context).copyWith(fontSize: 22),
-                  ),
-                  const SizedBox(height: 4),
-                  Text(
-                    "Here's your health overview",
-                    style: AppTheme.body(context: context).copyWith(color: palette.textSecondary),
-                  ),
-                  const SizedBox(height: 24),
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    // 1. Header
+                    Text(
+                      '${_greeting()}, $userName!',
+                      style: AppTheme.header(
+                        context: context,
+                      ).copyWith(fontSize: 22),
+                    ),
+                    const SizedBox(height: 4),
+                    Text(
+                      "Here's your health overview",
+                      style: AppTheme.body(
+                        context: context,
+                      ).copyWith(color: palette.textSecondary),
+                    ),
+                    const SizedBox(height: 24),
 
-                  // 2. Daily Streaks Card
-                  ValueListenableBuilder(
-                    valueListenable: Hive.box<WorkoutLog>('workout_logs').listenable(),
-                    builder: (context, Box<WorkoutLog> workoutBox, _) {
-                      return ValueListenableBuilder(
-                        valueListenable: Hive.box<FoodLog>('food_logs').listenable(),
-                        builder: (context, Box<FoodLog> foodBox, _) {
-                          return _buildDailyStreaksCard(palette, medCount);
-                        },
-                      );
-                    },
-                  ),
-                  const SizedBox(height: 24),
+                    if (healthBanner != null) ...[
+                      healthBanner,
+                      const SizedBox(height: 8),
+                    ],
 
-                  // 3. Today's Progress
-                  Text("Today's Progress", style: AppTheme.subHeader(context: context)),
-                  const SizedBox(height: 16),
-                  _buildProgressSection(palette, medCount),
-                  const SizedBox(height: 24),
+                    // 2. Daily Streaks Card
+                    ValueListenableBuilder(
+                      valueListenable: Hive.box<WorkoutLog>(
+                        'workout_logs',
+                      ).listenable(),
+                      builder: (context, Box<WorkoutLog> workoutBox, _) {
+                        return ValueListenableBuilder(
+                          valueListenable: Hive.box<FoodLog>(
+                            'food_logs',
+                          ).listenable(),
+                          builder: (context, Box<FoodLog> foodBox, _) {
+                            return _buildDailyStreaksCard(palette, medCount);
+                          },
+                        );
+                      },
+                    ),
+                    const SizedBox(height: 24),
 
-                  // 4. Health Metrics
-                  Text("Health Metrics", style: AppTheme.subHeader(context: context)),
-                  const SizedBox(height: 16),
-                  _buildHealthMetricsGrid(palette, profile),
-                  const SizedBox(height: 24),
+                    // 3. Today's Progress
+                    Text(
+                      "Today's Progress",
+                      style: AppTheme.subHeader(context: context),
+                    ),
+                    const SizedBox(height: 16),
+                    _buildProgressSection(palette, medCount),
+                    const SizedBox(height: 24),
 
-                  // 5. Analytics Banner
-                  _buildAnalyticsBanner(palette),
-                  const SizedBox(height: 24),
+                    // 4. Health Metrics
+                    Text(
+                      "Health Metrics",
+                      style: AppTheme.subHeader(context: context),
+                    ),
+                    const SizedBox(height: 16),
+                    _buildHealthMetricsGrid(palette, profile),
+                    const SizedBox(height: 24),
 
-                  // 6. Add Prescription Button
-                  _buildAddPrescriptionButton(palette),
-                  const SizedBox(height: 24),
-                ],
+                    // 5. Analytics Banner
+                    _buildAnalyticsBanner(palette),
+                    const SizedBox(height: 24),
+
+                    // 6. Add Prescription Button
+                    _buildAddPrescriptionButton(palette),
+                    const SizedBox(height: 24),
+                  ],
+                ),
+              );
+            },
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget? _buildHealthConnectBanner(ColorPalette palette) {
+    if (_hideHealthBanner) return null;
+
+    final status = _healthConnectStatus;
+    final needsInstall =
+        status == HealthConnectSdkStatus.sdkUnavailableProviderUpdateRequired;
+    final unavailable = status == HealthConnectSdkStatus.sdkUnavailable;
+
+    if (!needsInstall && !unavailable && !_healthPermissionDenied) {
+      return null;
+    }
+
+    String title = 'Health Connect unavailable';
+    String message =
+        'Health Connect is not available on this device. Try a physical Android device with Google Play services.';
+    IconData icon = Icons.link_off_rounded;
+
+    if (needsInstall) {
+      title = 'Install Health Connect';
+      message =
+          'Install or update Health Connect to enable steps, heart rate, and activity calories.';
+      icon = Icons.download_rounded;
+    } else if (_healthPermissionDenied) {
+      title = 'Health permissions needed';
+      message =
+          'Allow Health Connect permissions to show steps and heart rate.';
+      icon = Icons.privacy_tip_outlined;
+    }
+
+    return GlassCard(
+      color: palette.warning.withValues(alpha: 0.08),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Icon(icon, color: palette.warning, size: 22),
+              const SizedBox(width: 8),
+              Expanded(
+                child: Text(
+                  title,
+                  style: AppTheme.subHeader(
+                    context: context,
+                  ).copyWith(fontSize: 16, color: palette.textPrimary),
+                ),
               ),
-            );
-          },
-        ),
-        ),
+            ],
+          ),
+          const SizedBox(height: 8),
+          Text(
+            message,
+            style: AppTheme.body(
+              context: context,
+            ).copyWith(color: palette.textSecondary),
+          ),
+          if (needsInstall) ...[
+            const SizedBox(height: 12),
+            ElevatedButton.icon(
+              onPressed: _promptInstallHealthConnect,
+              icon: const Icon(Icons.open_in_new_rounded),
+              label: const Text('Install Health Connect'),
+              style: ElevatedButton.styleFrom(
+                backgroundColor: palette.primary,
+                foregroundColor: palette.surface,
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(16),
+                ),
+              ),
+            ),
+          ],
+          if (_healthPermissionDenied && !needsInstall && !unavailable) ...[
+            const SizedBox(height: 12),
+            OutlinedButton.icon(
+              onPressed: () => _fetchHealthData(forcePermissionRequest: true),
+              icon: const Icon(Icons.lock_open_rounded),
+              label: const Text('Grant Permissions'),
+              style: OutlinedButton.styleFrom(
+                foregroundColor: palette.primary,
+                side: BorderSide(color: palette.primary),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(16),
+                ),
+              ),
+            ),
+          ],
+          const SizedBox(height: 8),
+          TextButton(
+            onPressed: _dismissHealthBanner,
+            style: TextButton.styleFrom(
+              foregroundColor: palette.textSecondary,
+              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+            ),
+            child: const Text('Not now'),
+          ),
+        ],
       ),
     );
   }
@@ -151,23 +347,29 @@ class _DashboardScreenState extends State<DashboardScreen> with AutomaticKeepAli
   Widget _buildDailyStreaksCard(ColorPalette palette, int medCount) {
     // Calculate today's logs
     final today = DateTime.now();
-    
+
     // Exercise logs
     final workoutBox = Hive.box<WorkoutLog>('workout_logs');
-    final exerciseCount = workoutBox.values.where((log) => 
-      log.timestamp.year == today.year && 
-      log.timestamp.month == today.month && 
-      log.timestamp.day == today.day
-    ).length;
-    
+    final exerciseCount = workoutBox.values
+        .where(
+          (log) =>
+              log.timestamp.year == today.year &&
+              log.timestamp.month == today.month &&
+              log.timestamp.day == today.day,
+        )
+        .length;
+
     // Nutrition logs
     final foodBox = Hive.box<FoodLog>('food_logs');
-    final nutritionCount = foodBox.values.where((log) => 
-      log.timestamp.year == today.year && 
-      log.timestamp.month == today.month && 
-      log.timestamp.day == today.day
-    ).length;
-    
+    final nutritionCount = foodBox.values
+        .where(
+          (log) =>
+              log.timestamp.year == today.year &&
+              log.timestamp.month == today.month &&
+              log.timestamp.day == today.day,
+        )
+        .length;
+
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.all(20),
@@ -200,9 +402,24 @@ class _DashboardScreenState extends State<DashboardScreen> with AutomaticKeepAli
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              _buildStreakItem(palette, "Medicine", "$medCount", Icons.medication_outlined),
-              _buildStreakItem(palette, "Exercise", "$exerciseCount", Icons.fitness_center_outlined),
-              _buildStreakItem(palette, "Nutrition", "$nutritionCount", Icons.apple_outlined),
+              _buildStreakItem(
+                palette,
+                "Medicine",
+                "$medCount",
+                Icons.medication_outlined,
+              ),
+              _buildStreakItem(
+                palette,
+                "Exercise",
+                "$exerciseCount",
+                Icons.fitness_center_outlined,
+              ),
+              _buildStreakItem(
+                palette,
+                "Nutrition",
+                "$nutritionCount",
+                Icons.apple_outlined,
+              ),
             ],
           ),
         ],
@@ -210,7 +427,12 @@ class _DashboardScreenState extends State<DashboardScreen> with AutomaticKeepAli
     );
   }
 
-  Widget _buildStreakItem(ColorPalette palette, String label, String count, IconData icon) {
+  Widget _buildStreakItem(
+    ColorPalette palette,
+    String label,
+    String count,
+    IconData icon,
+  ) {
     return Container(
       width: 90,
       padding: const EdgeInsets.symmetric(vertical: 12),
@@ -264,11 +486,14 @@ class _DashboardScreenState extends State<DashboardScreen> with AutomaticKeepAli
           valueListenable: Hive.box<WorkoutLog>('workout_logs').listenable(),
           builder: (context, Box<WorkoutLog> box, _) {
             final today = DateTime.now();
-            final todayLogs = box.values.where((log) =>
-              log.timestamp.year == today.year &&
-              log.timestamp.month == today.month &&
-              log.timestamp.day == today.day
-            ).length;
+            final todayLogs = box.values
+                .where(
+                  (log) =>
+                      log.timestamp.year == today.year &&
+                      log.timestamp.month == today.month &&
+                      log.timestamp.day == today.day,
+                )
+                .length;
 
             return _buildProgressCard(
               palette,
@@ -290,11 +515,14 @@ class _DashboardScreenState extends State<DashboardScreen> with AutomaticKeepAli
           valueListenable: Hive.box<FoodLog>('food_logs').listenable(),
           builder: (context, Box<FoodLog> box, _) {
             final today = DateTime.now();
-            final nutritionLogs = box.values.where((log) =>
-              log.timestamp.year == today.year &&
-              log.timestamp.month == today.month &&
-              log.timestamp.day == today.day
-            ).length;
+            final nutritionLogs = box.values
+                .where(
+                  (log) =>
+                      log.timestamp.year == today.year &&
+                      log.timestamp.month == today.month &&
+                      log.timestamp.day == today.day,
+                )
+                .length;
 
             return _buildProgressCard(
               palette,
@@ -325,80 +553,83 @@ class _DashboardScreenState extends State<DashboardScreen> with AutomaticKeepAli
     int? tabIndex,
   }) {
     return InkWell(
-      onTap: tabIndex != null ? () {
-        Navigator.push(
-          context,
-          MaterialPageRoute(
-            builder: (context) => LogsScreen(initialTabIndex: tabIndex),
-          ),
-        );
-      } : null,
+      onTap: tabIndex != null
+          ? () {
+              Navigator.push(
+                context,
+                MaterialPageRoute(
+                  builder: (context) => LogsScreen(initialTabIndex: tabIndex),
+                ),
+              );
+            }
+          : null,
       borderRadius: BorderRadius.circular(20),
       child: Container(
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: palette.surface,
-        borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: palette.surfaceVariant.withValues(alpha: 0.5)),
-      ),
-      child: Row(
-        children: [
-          Container(
-            padding: const EdgeInsets.all(12),
-            decoration: BoxDecoration(
-              color: iconBg,
-              borderRadius: BorderRadius.circular(12),
-            ),
-            child: Icon(icon, color: iconColor, size: 24),
+        padding: const EdgeInsets.all(16),
+        decoration: BoxDecoration(
+          color: palette.surface,
+          borderRadius: BorderRadius.circular(20),
+          border: Border.all(
+            color: palette.surfaceVariant.withValues(alpha: 0.5),
           ),
-          const SizedBox(width: 16),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  title,
-                  style: AppTheme.body(context: context).copyWith(
-                    fontWeight: FontWeight.w600,
-                    fontSize: 15,
-                  ),
-                ),
-                Text(
-                  subtitle,
-                  style: AppTheme.caption(context: context).copyWith(
-                    color: palette.textSecondary,
-                  ),
-                ),
-              ],
+        ),
+        child: Row(
+          children: [
+            Container(
+              padding: const EdgeInsets.all(12),
+              decoration: BoxDecoration(
+                color: iconBg,
+                borderRadius: BorderRadius.circular(12),
+              ),
+              child: Icon(icon, color: iconColor, size: 24),
             ),
-          ),
-          SizedBox(
-            width: 40,
-            height: 40,
-            child: Stack(
-              alignment: Alignment.center,
-              children: [
-                CircularProgressIndicator(
-                  value: progress,
-                  backgroundColor: iconBg,
-                  valueColor: AlwaysStoppedAnimation<Color>(iconColor),
-                  strokeWidth: 4,
-                ),
-                Text(
-                  progressLabel,
-                  style: TextStyle(
-                    fontSize: 10,
-                    fontWeight: FontWeight.bold,
-                    color: iconColor,
+            const SizedBox(width: 16),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    title,
+                    style: AppTheme.body(
+                      context: context,
+                    ).copyWith(fontWeight: FontWeight.w600, fontSize: 15),
                   ),
-                ),
-              ],
+                  Text(
+                    subtitle,
+                    style: AppTheme.caption(
+                      context: context,
+                    ).copyWith(color: palette.textSecondary),
+                  ),
+                ],
+              ),
             ),
-          ),
-          const SizedBox(width: 12),
-          Icon(Icons.chevron_right, color: palette.textTertiary),
-        ],
-      ),
+            SizedBox(
+              width: 40,
+              height: 40,
+              child: Stack(
+                alignment: Alignment.center,
+                children: [
+                  CircularProgressIndicator(
+                    value: progress,
+                    backgroundColor: iconBg,
+                    valueColor: AlwaysStoppedAnimation<Color>(iconColor),
+                    strokeWidth: 4,
+                  ),
+                  Text(
+                    progressLabel,
+                    style: TextStyle(
+                      fontSize: 10,
+                      fontWeight: FontWeight.bold,
+                      color: iconColor,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(width: 12),
+            Icon(Icons.chevron_right, color: palette.textTertiary),
+          ],
+        ),
       ),
     );
   }
@@ -407,7 +638,7 @@ class _DashboardScreenState extends State<DashboardScreen> with AutomaticKeepAli
     // Calculate BMI if profile exists
     String bmiValue = "--";
     Color bmiColor = palette.textPrimary;
-    
+
     if (profile != null && profile.heightCm > 0 && profile.weightKg > 0) {
       final heightM = profile.heightCm / 100;
       final bmi = profile.weightKg / (heightM * heightM);
@@ -427,20 +658,37 @@ class _DashboardScreenState extends State<DashboardScreen> with AutomaticKeepAli
 
     // Calculate Calories Target (BMR based on Harris-Benedict Equation)
     int targetCalories = 2000; // Default
-    if (profile != null && profile.heightCm > 0 && profile.weightKg > 0 && profile.age > 0) {
+    if (profile != null &&
+        profile.heightCm > 0 &&
+        profile.weightKg > 0 &&
+        profile.age > 0) {
       double bmr;
       if (profile.gender.toLowerCase() == 'male') {
-        bmr = 88.362 + (13.397 * profile.weightKg) + (4.799 * profile.heightCm) - (5.677 * profile.age);
+        bmr =
+            88.362 +
+            (13.397 * profile.weightKg) +
+            (4.799 * profile.heightCm) -
+            (5.677 * profile.age);
       } else {
-        bmr = 447.593 + (9.247 * profile.weightKg) + (3.098 * profile.heightCm) - (4.330 * profile.age);
+        bmr =
+            447.593 +
+            (9.247 * profile.weightKg) +
+            (3.098 * profile.heightCm) -
+            (4.330 * profile.age);
       }
 
       // Activity multiplier
       double multiplier = 1.2; // Sedentary
       switch (profile.activityLevel.toLowerCase()) {
-        case 'low': multiplier = 1.2; break;
-        case 'medium': multiplier = 1.55; break;
-        case 'high': multiplier = 1.9; break;
+        case 'low':
+          multiplier = 1.2;
+          break;
+        case 'medium':
+          multiplier = 1.55;
+          break;
+        case 'high':
+          multiplier = 1.9;
+          break;
       }
       targetCalories = (bmr * multiplier).toInt();
     }
@@ -450,18 +698,18 @@ class _DashboardScreenState extends State<DashboardScreen> with AutomaticKeepAli
     final workoutBox = Hive.box<WorkoutLog>('workout_logs');
     final activityBox = Hive.box<ActivityLog>('activity_logs');
     final today = DateTime.now();
-    
+
     for (var log in workoutBox.values) {
-      if (log.timestamp.year == today.year && 
-          log.timestamp.month == today.month && 
+      if (log.timestamp.year == today.year &&
+          log.timestamp.month == today.month &&
           log.timestamp.day == today.day) {
         caloriesBurned += log.caloriesBurned.toInt();
       }
     }
-    
+
     for (var log in activityBox.values) {
-      if (log.timestamp.year == today.year && 
-          log.timestamp.month == today.month && 
+      if (log.timestamp.year == today.year &&
+          log.timestamp.month == today.month &&
           log.timestamp.day == today.day) {
         caloriesBurned += (log.caloriesBurned ?? 0).toInt();
       }
@@ -481,9 +729,9 @@ class _DashboardScreenState extends State<DashboardScreen> with AutomaticKeepAli
           iconColor: palette.primary,
           iconBg: palette.primary.withValues(alpha: 0.1),
           label: "Heart Rate",
-          // value: "72 bpm", // Mock
-          // valueColor: palette.primary,
-          value: _heartRate > 0 ? "${_heartRate.toInt()} bpm" : "-- bpm",
+          value: _healthPermissionDenied
+              ? "-- bpm"
+              : (_heartRate > 0 ? "${_heartRate.toInt()} bpm" : "-- bpm"),
           valueColor: palette.activityColor,
         ),
         _buildMetricCard(
@@ -492,7 +740,14 @@ class _DashboardScreenState extends State<DashboardScreen> with AutomaticKeepAli
           iconColor: palette.info,
           iconBg: palette.info.withValues(alpha: 0.1),
           label: "Daily Steps",
-          value: _steps > 0 ? _steps.toString().replaceAllMapped(RegExp(r'(\d{1,3})(?=(\d{3})+(?!\d))'), (Match m) => '${m[1]},') : "0",
+          value: _healthPermissionDenied
+              ? "--"
+              : (_steps > 0
+                    ? _steps.toString().replaceAllMapped(
+                        RegExp(r'(\d{1,3})(?=(\d{3})+(?!\d))'),
+                        (Match m) => '${m[1]},',
+                      )
+                    : "0"),
           valueColor: palette.info,
         ),
         _buildMetricCard(
@@ -531,7 +786,9 @@ class _DashboardScreenState extends State<DashboardScreen> with AutomaticKeepAli
       decoration: BoxDecoration(
         color: palette.surface,
         borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: palette.surfaceVariant.withValues(alpha: 0.5)),
+        border: Border.all(
+          color: palette.surfaceVariant.withValues(alpha: 0.5),
+        ),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -552,10 +809,9 @@ class _DashboardScreenState extends State<DashboardScreen> with AutomaticKeepAli
               children: [
                 Text(
                   label,
-                  style: AppTheme.caption(context: context).copyWith(
-                    color: palette.textSecondary,
-                    fontSize: 11,
-                  ),
+                  style: AppTheme.caption(
+                    context: context,
+                  ).copyWith(color: palette.textSecondary, fontSize: 11),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                 ),
@@ -581,7 +837,10 @@ class _DashboardScreenState extends State<DashboardScreen> with AutomaticKeepAli
   Widget _buildAnalyticsBanner(ColorPalette palette) {
     return GestureDetector(
       onTap: () {
-        Navigator.push(context, MaterialPageRoute(builder: (_) => const AnalyticsScreen()));
+        Navigator.push(
+          context,
+          MaterialPageRoute(builder: (_) => const AnalyticsScreen()),
+        );
       },
       child: Container(
         width: double.infinity,

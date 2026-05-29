@@ -35,13 +35,16 @@ class _ReminderSetupSheetState extends State<ReminderSetupSheet> {
       _playAlarmSound = settingsBox.get('play_alarm_sound', defaultValue: true);
 
       final List<dynamic>? savedIds = settingsBox.get('enabled_reminder_ids');
+      final currentIds = _medications.map((m) => _getMedId(m)).toSet();
+
+      _selectedMedicationIds.clear();
+
       if (savedIds != null) {
-        _selectedMedicationIds.clear();
         _selectedMedicationIds.addAll(savedIds.cast<String>());
-      } else {
-        // First time: Select all by default
-        _selectedMedicationIds.addAll(_medications.map((m) => _getMedId(m)));
       }
+
+      // Remove selections for meds that no longer exist.
+      _selectedMedicationIds.removeWhere((id) => !currentIds.contains(id));
     });
   }
 
@@ -88,7 +91,6 @@ class _ReminderSetupSheetState extends State<ReminderSetupSheet> {
     return TimeOfDay(hour: hour, minute: minute);
   }
 
-
   Future<void> _saveReminders() async {
     final notificationService = NotificationService();
     final settingsBox = Hive.box('settings');
@@ -104,7 +106,7 @@ class _ReminderSetupSheetState extends State<ReminderSetupSheet> {
       return;
     }
     final canSchedule = await notificationService.canScheduleExactAlarms();
-    if(!canSchedule){
+    if (!canSchedule) {
       await notificationService.requestExactAlarmPermission();
     }
 
@@ -113,6 +115,10 @@ class _ReminderSetupSheetState extends State<ReminderSetupSheet> {
     await settingsBox.put(
       'enabled_reminder_ids',
       _selectedMedicationIds.toList(),
+    );
+    await settingsBox.put(
+      'known_reminder_ids',
+      _medications.map((med) => _getMedId(med)).toList(),
     );
 
     int scheduledCount = 0;

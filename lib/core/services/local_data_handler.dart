@@ -94,9 +94,6 @@ class LocalDataHandler {
       }
 
       final raw = entry.value;
-      if (raw is! Map<dynamic, dynamic>) {
-        continue;
-      }
 
       final normalized = _normalizeMedicineRecord(raw);
       final id = _asString(normalized['id']);
