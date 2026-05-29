@@ -25,6 +25,7 @@ class _AddMedicineSheetState extends State<AddMedicineSheet> {
   bool _isSearching = false;
   String? _selectedMedicineId;
   bool _isLoading = true;
+  bool _isSaving = false;
   Timer? _debounceTimer;
 
   @override
@@ -137,7 +138,13 @@ class _AddMedicineSheetState extends State<AddMedicineSheet> {
   }
 
   Future<void> _saveMedicine() async {
+    if (_isSaving) {
+      return;
+    }
     if (_formKey.currentState!.validate()) {
+      setState(() {
+        _isSaving = true;
+      });
       final newMed = Medication(
         name: _nameController.text,
         dosage: _dosageController.text,
@@ -167,6 +174,12 @@ class _AddMedicineSheetState extends State<AddMedicineSheet> {
           ScaffoldMessenger.of(
             context,
           ).showSnackBar(SnackBar(content: Text('Error adding medicine: $e')));
+        }
+      } finally {
+        if (mounted) {
+          setState(() {
+            _isSaving = false;
+          });
         }
       }
     }
@@ -402,7 +415,7 @@ class _AddMedicineSheetState extends State<AddMedicineSheet> {
                     SizedBox(
                       width: double.infinity,
                       child: ElevatedButton(
-                        onPressed: _saveMedicine,
+                        onPressed: _isSaving ? null : _saveMedicine,
                         style: ElevatedButton.styleFrom(
                           backgroundColor: const Color(0xFF2962FF),
                           foregroundColor: Colors.white,
@@ -412,13 +425,24 @@ class _AddMedicineSheetState extends State<AddMedicineSheet> {
                           ),
                           elevation: 0,
                         ),
-                        child: const Text(
-                          'Add Medicine',
-                          style: TextStyle(
-                            fontSize: 16,
-                            fontWeight: FontWeight.bold,
-                          ),
-                        ),
+                        child: _isSaving
+                            ? const SizedBox(
+                                height: 18,
+                                width: 18,
+                                child: CircularProgressIndicator(
+                                  strokeWidth: 2,
+                                  valueColor: AlwaysStoppedAnimation<Color>(
+                                    Colors.white,
+                                  ),
+                                ),
+                              )
+                            : const Text(
+                                'Add Medicine',
+                                style: TextStyle(
+                                  fontSize: 16,
+                                  fontWeight: FontWeight.bold,
+                                ),
+                              ),
                       ),
                     ),
                     const SizedBox(height: 24),

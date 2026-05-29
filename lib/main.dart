@@ -1,4 +1,6 @@
 // lib/main.dart
+import 'dart:async';
+
 import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
 import 'package:hive_flutter/hive_flutter.dart';
@@ -85,23 +87,6 @@ void main() async {
     );
     await Hive.openBox<exercise_log.ExerciseLog>(LogService.logsBoxName);
 
-    final settingsBox = Hive.box('settings');
-    final notificationsEnabled =
-        settingsBox.get('notifications_enabled', defaultValue: true) == true;
-    if (notificationsEnabled) {
-      await notificationService.cancelDailyCheckIn();
-      await notificationService.scheduleDailyCheckIn(skipToday: true);
-      await notificationService.scheduleWaterIntakeReminders();
-    } else {
-      await notificationService.cancelAllMedicineNotifications();
-    }
-
-    await DataReferenceService.preloadReferenceData();
-    await ExerciseService.instance.init();
-    await LocalDataHandler.instance.initialize();
-    await MealSearchHandler.instance.initialize();
-    SyncService.instance.start();
-
     runApp(
       MultiProvider(
         providers: [
@@ -114,6 +99,8 @@ void main() async {
         child: const MyApp(),
       ),
     );
+
+    unawaited(_runDeferredStartup(notificationService));
   } catch (e, stackTrace) {
     debugPrint('Initialization error: $e');
     runApp(
@@ -131,6 +118,35 @@ void main() async {
         ),
       ),
     );
+  }
+}
+
+Future<void> _runDeferredStartup(
+  NotificationService notificationService,
+) async {
+  try {
+    final settingsBox = Hive.box('settings');
+    final notificationsEnabled =
+        settingsBox.get('notifications_enabled', defaultValue: true) == true;
+    if (notificationsEnabled) {
+      await notificationService.cancelDailyCheckIn();
+      await notificationService.scheduleDailyCheckIn(skipToday: true);
+      await notificationService.scheduleWaterIntakeReminders();
+    } else {
+      await notificationService.cancelAllMedicineNotifications();
+    }
+
+    await Future.wait([
+      DataReferenceService.preloadReferenceData(),
+      ExerciseService.instance.init(),
+      LocalDataHandler.instance.initialize(),
+      MealSearchHandler.instance.initialize(),
+    ]);
+
+    SyncService.instance.start();
+  } catch (e, stackTrace) {
+    debugPrint('Deferred initialization error: $e');
+    debugPrint('$stackTrace');
   }
 }
 

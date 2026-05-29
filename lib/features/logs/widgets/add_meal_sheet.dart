@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:reliv/core/widgets/app_alert_box.dart';
@@ -32,6 +34,7 @@ class _AddMealSheetState extends State<AddMealSheet> {
   double _baseProtein = 0;
   double _baseCarbs = 0;
   double _baseFat = 0;
+  Timer? _debounceTimer;
 
   @override
   void initState() {
@@ -40,16 +43,23 @@ class _AddMealSheetState extends State<AddMealSheet> {
   }
 
   void _filterMeals(String query) {
-    if (query.isEmpty) {
+    _debounceTimer?.cancel();
+
+    final trimmed = query.trim();
+    if (trimmed.isEmpty) {
       setState(() {
         _filteredMeals = [];
         _isSearching = false;
       });
       return;
     }
-    setState(() {
-      _isSearching = true;
-      _filteredMeals = DataReferenceService.searchFoods(query, limit: 20);
+
+    _debounceTimer = Timer(const Duration(milliseconds: 150), () {
+      if (!mounted) return;
+      setState(() {
+        _isSearching = true;
+        _filteredMeals = DataReferenceService.searchFoods(trimmed, limit: 20);
+      });
     });
   }
 
@@ -81,6 +91,7 @@ class _AddMealSheetState extends State<AddMealSheet> {
 
   @override
   void dispose() {
+    _debounceTimer?.cancel();
     _nameController.dispose();
     _caloriesController.dispose();
     _proteinController.dispose();

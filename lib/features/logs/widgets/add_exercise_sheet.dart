@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:reliv/core/widgets/app_alert_box.dart';
@@ -28,35 +30,53 @@ class _AddExerciseSheetState extends State<AddExerciseSheet> {
   List<Exercise> _filteredExercises = [];
   bool _isSearching = false;
   Exercise? _selectedExercise;
+  bool _serviceReady = false;
+  Timer? _debounceTimer;
 
   @override
   void initState() {
     super.initState();
-    ExerciseService.instance.init();
+    ExerciseService.instance.init().then((_) {
+      if (mounted) {
+        setState(() {
+          _serviceReady = true;
+        });
+      }
+    });
     _durationController.addListener(_updateCalories);
     _weightController.addListener(_updateCalories);
   }
 
   void _filterExercises(String query) {
-    if (query.isEmpty) {
+    _debounceTimer?.cancel();
+
+    final trimmed = query.trim();
+    if (trimmed.isEmpty || !_serviceReady) {
       setState(() {
         _filteredExercises = [];
         _isSearching = false;
       });
       return;
     }
-    setState(() {
-      _isSearching = true;
-      _filteredExercises = ExerciseService.instance.search(query, limit: 20);
+
+    _debounceTimer = Timer(const Duration(milliseconds: 150), () {
+      if (!mounted) return;
+      setState(() {
+        _isSearching = true;
+        _filteredExercises = ExerciseService.instance.search(
+          trimmed,
+          limit: 20,
+        );
+      });
     });
   }
 
   void _selectExercise(Exercise exercise) {
     _selectedExercise = exercise;
     _nameController.text = exercise.name;
-    
+
     _updateCalories();
-    
+
     setState(() {
       _isSearching = false;
       _filteredExercises = [];
@@ -88,6 +108,7 @@ class _AddExerciseSheetState extends State<AddExerciseSheet> {
 
   @override
   void dispose() {
+    _debounceTimer?.cancel();
     _nameController.dispose();
     _durationController.dispose();
     _caloriesController.dispose();
@@ -117,7 +138,8 @@ class _AddExerciseSheetState extends State<AddExerciseSheet> {
           await AppAlertBox.showSuccessDialog(
             context,
             title: "Exercise logged",
-            message: "Great job! Your exercise ${newLog.exerciseName} has been saved to your logs.",
+            message:
+                "Great job! Your exercise ${newLog.exerciseName} has been saved to your logs.",
           );
           // ScaffoldMessenger.of(context).showSnackBar(
           //   const SnackBar(content: Text('Exercise logged successfully!')),
@@ -125,9 +147,9 @@ class _AddExerciseSheetState extends State<AddExerciseSheet> {
         }
       } catch (e) {
         if (mounted) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(content: Text('Error logging exercise: $e')),
-          );
+          ScaffoldMessenger.of(
+            context,
+          ).showSnackBar(SnackBar(content: Text('Error logging exercise: $e')));
         }
       }
     }
@@ -159,7 +181,7 @@ class _AddExerciseSheetState extends State<AddExerciseSheet> {
               ),
             ),
           ),
-          
+
           Expanded(
             child: SingleChildScrollView(
               padding: const EdgeInsets.symmetric(horizontal: 24),
@@ -192,27 +214,31 @@ class _AddExerciseSheetState extends State<AddExerciseSheet> {
                       decoration: InputDecoration(
                         labelText: 'Exercise Name',
                         hintText: 'e.g., Push-ups',
-                        prefixIcon: Icon(Icons.fitness_center, color: palette.textTertiary),
+                        prefixIcon: Icon(
+                          Icons.fitness_center,
+                          color: palette.textTertiary,
+                        ),
                         filled: true,
                         fillColor: palette.background,
                         border: OutlineInputBorder(
                           borderRadius: BorderRadius.circular(12),
                           borderSide: BorderSide.none,
                         ),
-                        suffixIcon: _isSearching 
-                          ? IconButton(
-                              icon: const Icon(Icons.close),
-                              onPressed: () {
-                                _nameController.clear();
-                                _filterExercises('');
-                              },
-                            )
-                          : null,
+                        suffixIcon: _isSearching
+                            ? IconButton(
+                                icon: const Icon(Icons.close),
+                                onPressed: () {
+                                  _nameController.clear();
+                                  _filterExercises('');
+                                },
+                              )
+                            : null,
                       ),
-                      validator: (value) =>
-                          value == null || value.isEmpty ? 'Please enter an exercise name' : null,
+                      validator: (value) => value == null || value.isEmpty
+                          ? 'Please enter an exercise name'
+                          : null,
                     ),
-                    
+
                     if (_isSearching && _filteredExercises.isNotEmpty)
                       Container(
                         constraints: const BoxConstraints(maxHeight: 200),
@@ -225,21 +251,28 @@ class _AddExerciseSheetState extends State<AddExerciseSheet> {
                         child: ListView.separated(
                           shrinkWrap: true,
                           itemCount: _filteredExercises.length,
-                          separatorBuilder: (context, index) => Divider(height: 1, color: palette.surfaceVariant),
+                          separatorBuilder: (context, index) =>
+                              Divider(height: 1, color: palette.surfaceVariant),
                           itemBuilder: (context, index) {
                             final exercise = _filteredExercises[index];
                             return ListTile(
-                              title: Text(exercise.name, style: TextStyle(color: palette.textPrimary)),
+                              title: Text(
+                                exercise.name,
+                                style: TextStyle(color: palette.textPrimary),
+                              ),
                               subtitle: Text(
                                 'MET: ${exercise.met}',
-                                style: TextStyle(color: palette.textSecondary, fontSize: 12),
+                                style: TextStyle(
+                                  color: palette.textSecondary,
+                                  fontSize: 12,
+                                ),
                               ),
                               onTap: () => _selectExercise(exercise),
                             );
                           },
                         ),
                       ),
-                    
+
                     const SizedBox(height: 16),
 
                     Row(
@@ -250,7 +283,10 @@ class _AddExerciseSheetState extends State<AddExerciseSheet> {
                             keyboardType: TextInputType.number,
                             decoration: InputDecoration(
                               labelText: 'Duration (min)',
-                              prefixIcon: Icon(Icons.timer, color: palette.textTertiary),
+                              prefixIcon: Icon(
+                                Icons.timer,
+                                color: palette.textTertiary,
+                              ),
                               filled: true,
                               fillColor: palette.background,
                               border: OutlineInputBorder(
@@ -258,8 +294,9 @@ class _AddExerciseSheetState extends State<AddExerciseSheet> {
                                 borderSide: BorderSide.none,
                               ),
                             ),
-                            validator: (value) =>
-                                value == null || value.isEmpty ? 'Required' : null,
+                            validator: (value) => value == null || value.isEmpty
+                                ? 'Required'
+                                : null,
                           ),
                         ),
                         const SizedBox(width: 16),
@@ -269,7 +306,10 @@ class _AddExerciseSheetState extends State<AddExerciseSheet> {
                             keyboardType: TextInputType.number,
                             decoration: InputDecoration(
                               labelText: 'Calories',
-                              prefixIcon: Icon(Icons.local_fire_department, color: palette.textTertiary),
+                              prefixIcon: Icon(
+                                Icons.local_fire_department,
+                                color: palette.textTertiary,
+                              ),
                               filled: true,
                               fillColor: palette.background,
                               border: OutlineInputBorder(
