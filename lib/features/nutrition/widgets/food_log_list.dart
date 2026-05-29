@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:hive_flutter/hive_flutter.dart';
 import 'package:intl/intl.dart';
+import '../../../core/constants/app_icons.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/widgets/glass_card.dart';
 import '../models/food_model.dart';
@@ -95,17 +96,6 @@ class FoodLogList extends StatelessWidget {
   }
 
   IconData _getMealIcon(String type) {
-    switch (type) {
-      case 'Breakfast':
-        return Icons.free_breakfast;
-      case 'Lunch':
-        return Icons.lunch_dining;
-      case 'Dinner':
-        return Icons.dinner_dining;
-      case 'Snack':
-        return Icons.cookie;
-      default:
-        return Icons.restaurant;
-    }
+    return AppIcons.mealTypeIcon(type);
   }
 }

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 import 'package:reliv/features/logs/provider/nutrition_provider.dart';
+import '../../../core/constants/app_icons.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../nutrition/models/food_model.dart';
 import '../../nutrition/models/meal_plan_model.dart';
@@ -29,7 +30,7 @@ class _NutritionTabState extends State<NutritionTab> {
       tag: 'Cardio',
       calories: '1800-2000',
       mealsCount: 3,
-      iconCode: Icons.favorite.codePoint,
+      iconKey: 'heart',
       colorValue: Colors.red.toARGB32(),
       sampleMeals: ['Daal Chawal', 'Bhindi Masala', 'Fish Curry', 'Fruit Chat'],
     ),
@@ -40,7 +41,7 @@ class _NutritionTabState extends State<NutritionTab> {
       tag: 'Weight Loss',
       calories: '1500-1800',
       mealsCount: 4,
-      iconCode: Icons.local_fire_department.codePoint,
+      iconKey: 'fire',
       colorValue: Colors.orange.toARGB32(),
       sampleMeals: [
         'Chicken Karahi (No Naan)',
@@ -56,7 +57,7 @@ class _NutritionTabState extends State<NutritionTab> {
       tag: 'Muscle',
       calories: '2200-2500',
       mealsCount: 5,
-      iconCode: Icons.fitness_center.codePoint,
+      iconKey: 'fitness',
       colorValue: Colors.blue.toARGB32(),
       sampleMeals: [
         'Chicken Biryani',
@@ -72,7 +73,7 @@ class _NutritionTabState extends State<NutritionTab> {
       tag: 'Balanced',
       calories: '2000',
       mealsCount: 3,
-      iconCode: Icons.restaurant.codePoint,
+      iconKey: 'restaurant',
       colorValue: Colors.green.toARGB32(),
       sampleMeals: ['Fish Curry', 'Salad', 'Raita', 'Dates'],
     ),
@@ -520,7 +521,7 @@ class _NutritionTabState extends State<NutritionTab> {
                 tag: plan.tag,
                 calories: plan.calories,
                 meals: plan.mealsCount,
-                icon: plan.icon,
+                icon: AppIcons.mealPlanIcon(plan.iconKey),
                 color: plan.color,
                 onTap: () {
                   Navigator.push(
@@ -532,7 +533,7 @@ class _NutritionTabState extends State<NutritionTab> {
                         tag: plan.tag,
                         calories: plan.calories,
                         meals: plan.mealsCount,
-                        icon: plan.icon,
+                        icon: AppIcons.mealPlanIcon(plan.iconKey),
                         color: plan.color,
                         sampleMeals: plan.sampleMeals,
                       ),

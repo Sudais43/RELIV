@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:hive/hive.dart';
+import '../../../core/constants/app_icons.dart';
 
 part 'meal_plan_model.g.dart';
 
@@ -24,7 +25,7 @@ class MealPlan extends HiveObject {
   final int mealsCount;
 
   @HiveField(6)
-  final int iconCode; // Store IconData.codePoint
+  final String iconKey;
 
   @HiveField(7)
   final int colorValue; // Store Color.value
@@ -39,11 +40,11 @@ class MealPlan extends HiveObject {
     required this.tag,
     required this.calories,
     required this.mealsCount,
-    required this.iconCode,
+    required this.iconKey,
     required this.colorValue,
     this.sampleMeals,
   });
 
-  IconData get icon => IconData(iconCode, fontFamily: 'MaterialIcons');
+  IconData get icon => AppIcons.mealPlanIcon(iconKey);
   Color get color => Color(colorValue);
 }

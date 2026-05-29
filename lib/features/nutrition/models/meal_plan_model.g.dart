@@ -23,7 +23,7 @@ class MealPlanAdapter extends TypeAdapter<MealPlan> {
       tag: fields[3] as String,
       calories: fields[4] as String,
       mealsCount: fields[5] as int,
-      iconCode: fields[6] as int,
+      iconKey: AppIcons.mealPlanKeyFromLegacy(fields[6]),
       colorValue: fields[7] as int,
       sampleMeals: (fields[8] as List?)?.cast<String>(),
     );
@@ -46,7 +46,7 @@ class MealPlanAdapter extends TypeAdapter<MealPlan> {
       ..writeByte(5)
       ..write(obj.mealsCount)
       ..writeByte(6)
-      ..write(obj.iconCode)
+      ..write(obj.iconKey)
       ..writeByte(7)
       ..write(obj.colorValue)
       ..writeByte(8)

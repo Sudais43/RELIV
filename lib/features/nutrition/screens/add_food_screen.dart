@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:animate_do/animate_do.dart';
 import 'package:provider/provider.dart';
 
+import '../../../core/constants/app_icons.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/widgets/glass_card.dart';
 import '../../../core/services/data_reference_service.dart';
@@ -335,23 +336,7 @@ class _AddFoodScreenState extends State<AddFoodScreen> {
                     runSpacing: 10,
                     children: _types.map((type) {
                       final isSelected = _selectedType == type;
-                      IconData icon;
-                      switch (type) {
-                        case 'Breakfast':
-                          icon = Icons.wb_sunny;
-                          break;
-                        case 'Lunch':
-                          icon = Icons.lunch_dining;
-                          break;
-                        case 'Dinner':
-                          icon = Icons.dinner_dining;
-                          break;
-                        case 'Snack':
-                          icon = Icons.cookie;
-                          break;
-                        default:
-                          icon = Icons.restaurant;
-                      }
+                          final icon = AppIcons.mealTypeIcon(type);
 
                       return ChoiceChip(
                         label: Row(

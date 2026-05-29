@@ -174,28 +174,32 @@ class LocalDataHandler {
         .toList(growable: false);
 
     results.sort((a, b) {
-      final aCommon = _asString(a['commonName']).toLowerCase();
-      final bCommon = _asString(b['commonName']).toLowerCase();
-      final aBrand = _asString(a['brandName']).toLowerCase();
-      final bBrand = _asString(b['brandName']).toLowerCase();
+      final aCommon = _asString(a['commonName']);
+      final bCommon = _asString(b['commonName']);
+      final aBrand = _asString(a['brandName']);
+      final bBrand = _asString(b['brandName']);
 
-      final aExact = (aCommon == normalized || aBrand == normalized) ? 0 : 1;
-      final bExact = (bCommon == normalized || bBrand == normalized) ? 0 : 1;
+      // Normalize fields for reliable equality / prefix checks
+      final aCommonNorm = _normalizeSearchKey(aCommon);
+      final bCommonNorm = _normalizeSearchKey(bCommon);
+      final aBrandNorm = _normalizeSearchKey(aBrand);
+      final bBrandNorm = _normalizeSearchKey(bBrand);
+      final compactNormalized = normalized.replaceAll(' ', '');
+
+      final aExact = (aCommonNorm == normalized || aBrandNorm == normalized || aCommonNorm == compactNormalized || aBrandNorm == compactNormalized) ? 0 : 1;
+      final bExact = (bCommonNorm == normalized || bBrandNorm == normalized || bCommonNorm == compactNormalized || bBrandNorm == compactNormalized) ? 0 : 1;
       if (aExact != bExact) {
         return aExact.compareTo(bExact);
       }
 
-      final aStarts = (aCommon.startsWith(normalized) || aBrand.startsWith(normalized))
-          ? 0
-          : 1;
-      final bStarts = (bCommon.startsWith(normalized) || bBrand.startsWith(normalized))
-          ? 0
-          : 1;
+      final aStarts = (aCommonNorm.startsWith(normalized) || aBrandNorm.startsWith(normalized) || aCommonNorm.startsWith(compactNormalized) || aBrandNorm.startsWith(compactNormalized)) ? 0 : 1;
+      final bStarts = (bCommonNorm.startsWith(normalized) || bBrandNorm.startsWith(normalized) || bCommonNorm.startsWith(compactNormalized) || bBrandNorm.startsWith(compactNormalized)) ? 0 : 1;
       if (aStarts != bStarts) {
         return aStarts.compareTo(bStarts);
       }
 
-      return aCommon.compareTo(bCommon);
+      // Fallback: alphabetical by normalized common name
+      return aCommonNorm.compareTo(bCommonNorm);
     });
 
     return results.take(limit).toList(growable: false);
