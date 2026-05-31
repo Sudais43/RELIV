@@ -1,6 +1,8 @@
 import 'package:hive_flutter/hive_flutter.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 
 import '../../features/exercise/models/exercise_log_model.dart';
+import '../../features/exercise/repositories/exercise_log_repository.dart';
 import 'exercise_service.dart';
 
 class LogService {
@@ -12,6 +14,7 @@ class LogService {
   static const Duration duplicateGuardWindow = Duration(seconds: 2);
 
   Box<ExerciseLog> get logsBox => Hive.box<ExerciseLog>(logsBoxName);
+  final ExerciseLogRepository _repository = ExerciseLogRepository();
 
   final Map<String, DateTime> _recentSubmissions = {};
 
@@ -35,7 +38,12 @@ class LogService {
       return;
     }
 
-    await logsBox.add(log);
+    await logsBox.put(log.id, log);
+
+    final user = FirebaseAuth.instance.currentUser;
+    if (user != null) {
+      await _repository.syncLog(log, user.uid);
+    }
   }
 
   List<ExerciseLog> getLogsByDate(DateTime date) {

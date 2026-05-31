@@ -1,9 +1,11 @@
+import 'dart:convert';
+
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
-import 'package:google_mlkit_text_recognition/google_mlkit_text_recognition.dart';
 import 'package:animate_do/animate_do.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/widgets/glass_card.dart';
+import '../../ai/services/health_assistant_service.dart';
 import '../../medication/screens/add_medication_screen.dart';
 
 class CameraScreen extends StatefulWidget {
@@ -15,14 +17,7 @@ class CameraScreen extends StatefulWidget {
 
 class _CameraScreenState extends State<CameraScreen> {
   final ImagePicker _picker = ImagePicker();
-  final TextRecognizer _textRecognizer = TextRecognizer();
   bool _isProcessing = false;
-
-  @override
-  void dispose() {
-    _textRecognizer.close();
-    super.dispose();
-  }
 
   // 1. Open Camera and Capture Image
   Future<void> _scanPrescription() async {
@@ -44,25 +39,18 @@ class _CameraScreenState extends State<CameraScreen> {
         return;
       }
 
-      // Process image with ML Kit
-      final inputImage = InputImage.fromFilePath(image.path);
-      final RecognizedText recognizedText = await _textRecognizer.processImage(inputImage);
+      final bytes = await image.readAsBytes();
+      final imageDataUri = 'data:${image.mimeType ?? 'image/jpeg'};base64,${base64Encode(bytes)}';
+
+      final response = await HealthAssistantService.instance.reviewPrescriptionImage(
+        imageDataUri: imageDataUri,
+        imageMimeType: image.mimeType ?? 'image/jpeg',
+      );
 
       setState(() => _isProcessing = false);
 
-      // Extract text
-      final extractedText = recognizedText.text;
-
-      if (extractedText.isEmpty) {
-        if (mounted) {
-          _showErrorSnackBar("No text detected. Please try again.");
-        }
-        return;
-      }
-
-      // Show result modal
       if (mounted) {
-        _showResultModal(extractedText);
+        _showResultModal(response);
       }
     } catch (e) {
       setState(() => _isProcessing = false);
@@ -73,8 +61,11 @@ class _CameraScreenState extends State<CameraScreen> {
   }
 
   // 2. Show Result Modal with Extracted Text
-  void _showResultModal(String extractedText) {
-    final TextEditingController textController = TextEditingController(text: extractedText);
+  void _showResultModal(HealthAssistantResponse response) {
+    final suggestedName = response.suggestionData?.title.isNotEmpty == true
+        ? response.suggestionData!.title
+        : response.chatResponse;
+    final TextEditingController textController = TextEditingController(text: suggestedName);
     final palette = AppTheme.colors(context);
 
     showModalBottomSheet(
@@ -102,7 +93,6 @@ class _CameraScreenState extends State<CameraScreen> {
 
             const SizedBox(height: 20),
 
-            // Header
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 20),
               child: Row(
@@ -112,36 +102,80 @@ class _CameraScreenState extends State<CameraScreen> {
                     height: 48,
                     decoration: BoxDecoration(
                       shape: BoxShape.circle,
-                      color: palette.success.withValues(alpha: 0.1),
+                      color: palette.primary.withValues(alpha: 0.1),
                     ),
                     child: Icon(
-                      Icons.check_circle,
-                      color: palette.success,
+                      Icons.auto_awesome,
+                      color: palette.primary,
                       size: 28,
                     ),
                   ),
                   const SizedBox(width: 12),
-                  Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        "Text Extracted",
-                        style: TextStyle(
-                          fontSize: 20,
-                          fontWeight: FontWeight.bold,
-                          color: palette.textPrimary,
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          "Health Assistant Response",
+                          style: TextStyle(
+                            fontSize: 20,
+                            fontWeight: FontWeight.bold,
+                            color: palette.textPrimary,
+                          ),
                         ),
+                        Text(
+                          "Review the suggestion and edit the medication name if needed",
+                          style: TextStyle(
+                            fontSize: 13,
+                            color: palette.textSecondary,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+            ),
+
+            const SizedBox(height: 16),
+
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 20),
+              child: Container(
+                width: double.infinity,
+                padding: const EdgeInsets.all(16),
+                decoration: BoxDecoration(
+                  color: palette.background,
+                  borderRadius: BorderRadius.circular(18),
+                  border: Border.all(color: palette.border),
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      response.chatResponse.isNotEmpty
+                          ? response.chatResponse
+                          : 'No text guidance was returned.',
+                      style: TextStyle(
+                        fontSize: 14,
+                        height: 1.5,
+                        color: palette.textSecondary,
                       ),
+                    ),
+                    if (response.suggestionData != null) ...[
+                      const SizedBox(height: 12),
                       Text(
-                        "Review and edit if needed",
+                        response.suggestionData!.description,
                         style: TextStyle(
                           fontSize: 13,
-                          color: palette.textSecondary,
+                          height: 1.4,
+                          color: palette.textPrimary,
+                          fontWeight: FontWeight.w600,
                         ),
                       ),
                     ],
-                  ),
-                ],
+                  ],
+                ),
               ),
             ),
 
@@ -197,10 +231,8 @@ class _CameraScreenState extends State<CameraScreen> {
                       return;
                     }
 
-                    // Close modal
                     Navigator.pop(context);
 
-                    // Navigate to AddMedicationScreen with pre-filled name
                     Navigator.push(
                       context,
                       MaterialPageRoute(

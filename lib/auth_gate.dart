@@ -11,6 +11,7 @@ import 'features/logs/provider/workout_provider.dart';
 import 'features/onboarding/screens/onboarding_screen.dart';
 import 'features/profile/screens/profile_setup_screen.dart';
 import 'features/profile/provider/profile_provider.dart';
+import 'core/services/sync_service.dart';
 
 class AuthGate extends StatefulWidget {
   const AuthGate({super.key});
@@ -100,6 +101,9 @@ class _AuthGateState extends State<AuthGate> {
   Future<void> _syncProfile(BuildContext context) async {
     if (!mounted || _isSyncing) return;
 
+    final currentUser = FirebaseAuth.instance.currentUser;
+    if (currentUser == null) return;
+
     setState(() {
       _isSyncing = true;
     });
@@ -115,6 +119,8 @@ class _AuthGateState extends State<AuthGate> {
         medsProvider.fetchAndSaveMeds(),
         nutritionProvider.fetchAndSaveFoodLogs(),
         workoutProvider.fetchAndSaveWorkoutLogs(),
+        SyncService.instance.fetchAndSaveActivityLogs(currentUser.uid),
+        SyncService.instance.fetchAndSaveExerciseLogs(currentUser.uid),
       ]).timeout(const Duration(seconds: 15));
     } catch (e) {
       debugPrint("AuthGate: Data sync failed or timed out: $e");

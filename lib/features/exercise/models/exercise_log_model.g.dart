@@ -22,13 +22,14 @@ class ExerciseLogAdapter extends TypeAdapter<ExerciseLog> {
       durationMinutes: fields[1] as int,
       calories: fields[2] as double,
       timestamp: fields[3] as DateTime,
+      isSynced: fields[5] as bool? ?? false,
     );
   }
 
   @override
   void write(BinaryWriter writer, ExerciseLog obj) {
     writer
-      ..writeByte(5)
+      ..writeByte(6)
       ..writeByte(0)
       ..write(obj.exerciseId)
       ..writeByte(1)
@@ -38,7 +39,9 @@ class ExerciseLogAdapter extends TypeAdapter<ExerciseLog> {
       ..writeByte(3)
       ..write(obj.timestamp)
       ..writeByte(4)
-      ..write(obj.id);
+      ..write(obj.id)
+      ..writeByte(5)
+      ..write(obj.isSynced);
   }
 
   @override

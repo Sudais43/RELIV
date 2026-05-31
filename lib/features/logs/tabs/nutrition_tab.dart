@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:hive_flutter/hive_flutter.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 import 'package:reliv/features/logs/provider/nutrition_provider.dart';
-import '../../../core/constants/app_icons.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../nutrition/models/food_model.dart';
 import '../../nutrition/models/meal_plan_model.dart';
@@ -510,46 +510,79 @@ class _NutritionTabState extends State<NutritionTab> {
 
   Widget _buildMealPlansView(BuildContext context, dynamic palette) {
     return SliverToBoxAdapter(
-      child: Column(
-        children: [
-          for (var plan in _defaultPlans)
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 8),
-              child: MealPlanCard(
-                title: plan.title,
-                description: plan.description,
-                tag: plan.tag,
-                calories: plan.calories,
-                meals: plan.mealsCount,
-                icon: AppIcons.mealPlanIcon(plan.iconKey),
-                color: plan.color,
-                onTap: () {
-                  Navigator.push(
-                    context,
-                    MaterialPageRoute(
-                      builder: (context) => MealPlanDetailsScreen(
+      child: FutureBuilder<Box<MealPlan>>(
+        future: Hive.openBox<MealPlan>('meal_plans'),
+        builder: (context, snapshot) {
+          if (!snapshot.hasData) {
+            return const Center(child: CircularProgressIndicator());
+          }
+
+          return ValueListenableBuilder(
+            valueListenable: snapshot.data!.listenable(),
+            builder: (context, Box<MealPlan> box, _) {
+              final savedPlans = box.values.toList();
+              final displayPlans = [...savedPlans, ..._defaultPlans];
+
+              return Column(
+                children: [
+                  if (savedPlans.isNotEmpty)
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(20, 0, 20, 8),
+                      child: Align(
+                        alignment: Alignment.centerLeft,
+                        child: Text(
+                          'Saved AI Plans',
+                          style: AppTheme.subHeader(context: context).copyWith(
+                            fontSize: 14,
+                            color: palette.textSecondary,
+                          ),
+                        ),
+                      ),
+                    ),
+                  for (var plan in displayPlans)
+                    Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 8),
+                      child: MealPlanCard(
                         title: plan.title,
                         description: plan.description,
                         tag: plan.tag,
                         calories: plan.calories,
                         meals: plan.mealsCount,
-                        icon: AppIcons.mealPlanIcon(plan.iconKey),
+                        icon: plan.icon,
                         color: plan.color,
-                        sampleMeals: plan.sampleMeals,
+                        onTap: () {
+                          Navigator.push(
+                            context,
+                            MaterialPageRoute(
+                              builder: (context) => MealPlanDetailsScreen(
+                                title: plan.title,
+                                description: plan.description,
+                                tag: plan.tag,
+                                calories: plan.calories,
+                                meals: plan.mealsCount,
+                                icon: plan.icon,
+                                color: plan.color,
+                                sampleMeals: plan.sampleMeals,
+                              ),
+                            ),
+                          );
+                        },
                       ),
                     ),
-                  );
-                },
-              ),
-            ),
-          const SizedBox(height: 20),
-        ],
+                ],
+              );
+            },
+          );
+        },
       ),
     );
   }
 
   void _deleteMeal(FoodLog meal) {
     final palette = AppTheme.colors(context);
+    final nutritionProvider = context.read<NutritionProvider>();
+    final messenger = ScaffoldMessenger.of(context);
+    final navigator = Navigator.of(context);
 
     showDialog(
       context: context,
@@ -561,9 +594,9 @@ class _NutritionTabState extends State<NutritionTab> {
           TextButton(onPressed: () => Navigator.pop(context), child: Text('Cancel', style: TextStyle(color: palette.textSecondary))),
           TextButton(
             onPressed: () async {
-              await context.read<NutritionProvider>().deleteFoodLog(meal);
-              if (mounted) Navigator.pop(context);
-              ScaffoldMessenger.of(context).showSnackBar(
+              await nutritionProvider.deleteFoodLog(meal);
+              if (mounted) navigator.pop();
+              messenger.showSnackBar(
                 SnackBar(content: const Text('✅ Meal deleted'), backgroundColor: palette.error),
               );
             },

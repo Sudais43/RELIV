@@ -20,12 +20,16 @@ class ExerciseLog extends HiveObject {
   @HiveField(4)
   final String id;
 
+  @HiveField(5, defaultValue: false)
+  bool isSynced;
+
   ExerciseLog({
     String? id,
     required this.exerciseId,
     required this.durationMinutes,
     required this.calories,
     required this.timestamp,
+    this.isSynced = false,
   }) : id = id ?? 'EXL_${const Uuid().v4()}';
 
   Map<String, dynamic> toMap() {
@@ -35,6 +39,7 @@ class ExerciseLog extends HiveObject {
       'durationMinutes': durationMinutes,
       'calories': calories,
       'timestamp': timestamp.toIso8601String(),
+      'isSynced': isSynced,
     };
   }
 
@@ -45,6 +50,7 @@ class ExerciseLog extends HiveObject {
       durationMinutes: map['durationMinutes'] as int,
       calories: (map['calories'] as num).toDouble(),
       timestamp: DateTime.parse(map['timestamp'] as String),
+      isSynced: map['isSynced'] as bool? ?? false,
     );
   }
 }

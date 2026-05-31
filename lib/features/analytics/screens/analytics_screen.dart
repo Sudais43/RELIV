@@ -4,6 +4,7 @@ import 'package:fl_chart/fl_chart.dart';
 import 'package:hive_flutter/hive_flutter.dart';
 import 'package:provider/provider.dart';
 import 'package:reliv/features/ai/services/chat_service.dart';
+import 'package:reliv/features/ai/services/health_assistant_service.dart';
 import 'package:reliv/features/analytics/widgets/ai_assistant_card.dart';
 
 import '../../../core/theme/app_theme.dart';
@@ -23,7 +24,7 @@ class AnalyticsScreen extends StatefulWidget {
 }
 
 class _AnalyticsScreenState extends State<AnalyticsScreen> {
-  late Future<String> _analyticsFuture;
+  late final Future<HealthAssistantResponse> _analyticsFuture;
 
   @override
   initState() {
@@ -160,11 +161,6 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
                             );
 
                             final hasData = totalFood > 0 || totalBurn > 0;
-                            final maxY = [
-                              totalFood,
-                              totalBurn,
-                              100.0,
-                            ].reduce((a, b) => a > b ? a : b);
 
                             return _InsightCard(
                               title: 'Fuel vs. Burn',
@@ -368,8 +364,9 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
                                   showTitles: true,
                                   interval: 1,
                                   getTitlesWidget: (value, meta) {
-                                    if (value < 0 || value >= 7)
+                                    if (value < 0 || value >= 7) {
                                       return const SizedBox();
+                                    }
                                     final date = last7Days[value.toInt()];
                                     return Padding(
                                       padding: const EdgeInsets.only(top: 8),
@@ -718,308 +715,6 @@ class _InsightCard extends StatelessWidget {
             ),
           ],
         ),
-      ),
-    );
-  }
-}
-
-class _FuelBurnInsightCard extends StatelessWidget {
-  final double totalFood;
-  final double totalBurn;
-  final int protein;
-  final int carbs;
-  final int fat;
-
-  const _FuelBurnInsightCard({
-    required this.totalFood,
-    required this.totalBurn,
-    required this.protein,
-    required this.carbs,
-    required this.fat,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    final palette = AppTheme.colors(context);
-    const fuelColor = Color(0xFFFF7A59);
-    const burnColor = Color(0xFF2EC5FF);
-    final total = totalFood + totalBurn;
-    final fuelRatio = total <= 0 ? 0.0 : (totalFood / total).clamp(0.0, 1.0);
-    final burnRatio = total <= 0 ? 0.0 : (totalBurn / total).clamp(0.0, 1.0);
-    final net = (totalFood - totalBurn).round();
-    final netColor = net >= 0 ? fuelColor : burnColor;
-    final hasData = total > 0;
-
-    return GlassCard(
-      child: Padding(
-        padding: const EdgeInsets.all(20),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              children: [
-                Container(
-                  padding: const EdgeInsets.all(10),
-                  decoration: BoxDecoration(
-                    color: fuelColor.withValues(alpha: 0.12),
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                  child: const Icon(Icons.local_fire_department, color: fuelColor, size: 20),
-                ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        'Fuel vs. Burn',
-                        style: AppTheme.subHeader(context: context).copyWith(fontSize: 16),
-                      ),
-                      Text(
-                        'Today\'s calorie balance',
-                        style: AppTheme.body(context: context).copyWith(
-                          color: palette.textSecondary,
-                          fontSize: 12,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-                _NetBalanceChip(net: net, color: netColor),
-              ],
-            ),
-            const SizedBox(height: 20),
-            if (!hasData)
-              _buildNoData(palette)
-            else
-              Row(
-                children: [
-                  _FuelBurnRings(
-                    fuelRatio: fuelRatio,
-                    burnRatio: burnRatio,
-                    fuelColor: fuelColor,
-                    burnColor: burnColor,
-                  ),
-                  const SizedBox(width: 20),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text('Fuel', style: AppTheme.caption(context: context).copyWith(color: palette.textSecondary)),
-                        const SizedBox(height: 4),
-                        Text(
-                          '${totalFood.toInt()} kcal',
-                          style: AppTheme.header(context: context).copyWith(
-                            fontSize: 22,
-                            color: fuelColor,
-                            fontWeight: FontWeight.w700,
-                          ),
-                        ),
-                        const SizedBox(height: 12),
-                        Text('Burn', style: AppTheme.caption(context: context).copyWith(color: palette.textSecondary)),
-                        const SizedBox(height: 4),
-                        Text(
-                          '${totalBurn.toInt()} kcal',
-                          style: AppTheme.header(context: context).copyWith(
-                            fontSize: 22,
-                            color: burnColor,
-                            fontWeight: FontWeight.w700,
-                          ),
-                        ),
-                        const SizedBox(height: 12),
-                        Text(
-                          'Net Balance',
-                          style: AppTheme.caption(context: context).copyWith(color: palette.textSecondary),
-                        ),
-                        const SizedBox(height: 4),
-                        Text(
-                          '${net >= 0 ? '+' : ''}$net kcal',
-                          style: AppTheme.subHeader(context: context).copyWith(
-                            color: netColor,
-                            fontSize: 16,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ],
-              ),
-            const SizedBox(height: 20),
-            Row(
-              children: [
-                Expanded(
-                  child: _MacroMiniBar(
-                    label: 'Protein',
-                    value: protein,
-                    goal: 150,
-                    color: fuelColor,
-                  ),
-                ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: _MacroMiniBar(
-                    label: 'Carbs',
-                    value: carbs,
-                    goal: 200,
-                    color: const Color(0xFF6FD29D),
-                  ),
-                ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: _MacroMiniBar(
-                    label: 'Fat',
-                    value: fat,
-                    goal: 65,
-                    color: const Color(0xFFFFC56E),
-                  ),
-                ),
-              ],
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-class _FuelBurnRings extends StatelessWidget {
-  final double fuelRatio;
-  final double burnRatio;
-  final Color fuelColor;
-  final Color burnColor;
-
-  const _FuelBurnRings({
-    required this.fuelRatio,
-    required this.burnRatio,
-    required this.fuelColor,
-    required this.burnColor,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return SizedBox(
-      width: 140,
-      height: 140,
-      child: Stack(
-        alignment: Alignment.center,
-        children: [
-          TweenAnimationBuilder<double>(
-            tween: Tween(begin: 0, end: fuelRatio),
-            duration: const Duration(milliseconds: 900),
-            curve: Curves.easeOutCubic,
-            builder: (context, value, _) {
-              return CircularProgressIndicator(
-                value: value,
-                strokeWidth: 12,
-                strokeCap: StrokeCap.round,
-                backgroundColor: fuelColor.withValues(alpha: 0.12),
-                valueColor: AlwaysStoppedAnimation<Color>(fuelColor),
-              );
-            },
-          ),
-          SizedBox(
-            width: 96,
-            height: 96,
-            child: TweenAnimationBuilder<double>(
-              tween: Tween(begin: 0, end: burnRatio),
-              duration: const Duration(milliseconds: 900),
-              curve: Curves.easeOutCubic,
-              builder: (context, value, _) {
-                return CircularProgressIndicator(
-                  value: value,
-                  strokeWidth: 10,
-                  strokeCap: StrokeCap.round,
-                  backgroundColor: burnColor.withValues(alpha: 0.12),
-                  valueColor: AlwaysStoppedAnimation<Color>(burnColor),
-                );
-              },
-            ),
-          ),
-          Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Text('Fuel', style: AppTheme.caption(context: context)),
-              const SizedBox(height: 4),
-              Text(
-                '${(fuelRatio * 100).round()}%',
-                style: AppTheme.subHeader(context: context).copyWith(fontSize: 16),
-              ),
-            ],
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _MacroMiniBar extends StatelessWidget {
-  final String label;
-  final int value;
-  final int goal;
-  final Color color;
-
-  const _MacroMiniBar({
-    required this.label,
-    required this.value,
-    required this.goal,
-    required this.color,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    final palette = AppTheme.colors(context);
-    final progress = goal <= 0 ? 0.0 : (value / goal).clamp(0.0, 1.0);
-
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(label, style: AppTheme.caption(context: context).copyWith(color: palette.textSecondary)),
-        const SizedBox(height: 6),
-        Text(
-          '${value}g',
-          style: AppTheme.subHeader(context: context).copyWith(fontSize: 14, color: color),
-        ),
-        const SizedBox(height: 6),
-        TweenAnimationBuilder<double>(
-          tween: Tween(begin: 0, end: progress),
-          duration: const Duration(milliseconds: 700),
-          curve: Curves.easeOutCubic,
-          builder: (context, value, _) {
-            return LinearProgressIndicator(
-              value: value,
-              backgroundColor: color.withValues(alpha: 0.12),
-              color: color,
-              minHeight: 5,
-              borderRadius: BorderRadius.circular(4),
-            );
-          },
-        ),
-      ],
-    );
-  }
-}
-
-class _NetBalanceChip extends StatelessWidget {
-  final int net;
-  final Color color;
-
-  const _NetBalanceChip({
-    required this.net,
-    required this.color,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    final sign = net >= 0 ? '+' : '';
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-      decoration: BoxDecoration(
-        color: color.withValues(alpha: 0.12),
-        borderRadius: BorderRadius.circular(16),
-      ),
-      child: Text(
-        '$sign$net',
-        style: TextStyle(color: color, fontWeight: FontWeight.w700, fontSize: 12),
       ),
     );
   }

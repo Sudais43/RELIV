@@ -54,5 +54,25 @@ void main() {
       expect(res2, isNotNull);
       expect(res1.isNotEmpty || res2.isNotEmpty, true);
     });
+
+    test('search finds medicines by multi-word generic names from the JSON catalog', () async {
+      final results = await LocalDataHandler.instance.searchMedicines(
+        'Artemether 80mg Lumefantrine',
+        limit: 10,
+      );
+
+      expect(results, isNotEmpty);
+      expect(
+        results.any((med) {
+          final commonName = (med['commonName'] ?? '').toString().toLowerCase();
+          final brandName = (med['brandName'] ?? '').toString().toLowerCase();
+          final genericName = (med['genericName'] ?? '').toString().toLowerCase();
+          return commonName.contains('a-fantrine bd') ||
+              brandName.contains('a-fantrine bd') ||
+              genericName.contains('artemether (80mg) + lumefantrine (480mg)');
+        }),
+        true,
+      );
+    });
   });
 }

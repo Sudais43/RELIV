@@ -1,12 +1,13 @@
 import 'dart:async';
 
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
-import 'package:hive_flutter/hive_flutter.dart';
 import 'package:animate_do/animate_do.dart';
 
 import '../../../core/theme/app_theme.dart';
 import '../../../core/widgets/glass_card.dart';
 import '../../../core/services/data_reference_service.dart';
+import '../repositories/activity_repository.dart';
 import '../models/activity_model.dart';
 
 class AddActivityScreen extends StatefulWidget {
@@ -17,6 +18,7 @@ class AddActivityScreen extends StatefulWidget {
 }
 
 class _AddActivityScreenState extends State<AddActivityScreen> {
+  final _repository = ActivityRepository();
   final _nameController = TextEditingController();
   double _duration = 30; // Default 30 mins
   int _estimatedCalories = 0;
@@ -107,7 +109,12 @@ class _AddActivityScreenState extends State<AddActivityScreen> {
       caloriesBurned: caloriesBurned,
     );
 
-    Hive.box<ActivityLog>('activity_logs').add(log);
+    await _repository.saveActivityLogLocally(log);
+
+    final user = FirebaseAuth.instance.currentUser;
+    if (user != null) {
+      await _repository.syncActivityLog(log, user.uid);
+    }
 
     if (context.mounted) {
       ScaffoldMessenger.of(context).showSnackBar(

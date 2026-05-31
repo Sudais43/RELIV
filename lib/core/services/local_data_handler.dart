@@ -124,6 +124,10 @@ class LocalDataHandler {
       _asString(med['brandName']),
       _asString(med['genericName']),
       _asString(med['company']),
+      _asString(med['form']),
+      _asString(med['dosage']),
+      _asString(med['instructions']),
+      _asString(med['indication']),
     ];
 
     for (final field in fields) {
@@ -159,10 +163,14 @@ class LocalDataHandler {
       return const <Map<String, dynamic>>[];
     }
 
+    final queryTerms = normalized.split(' ').where((term) => term.isNotEmpty).toList(growable: false);
     final compact = normalized.replaceAll(' ', '');
     final ids = <String>{};
     ids.addAll(_searchIndex[normalized] ?? const <String>{});
     ids.addAll(_searchIndex[compact] ?? const <String>{});
+    for (final term in queryTerms) {
+      ids.addAll(_searchIndex[term] ?? const <String>{});
+    }
 
     final results = _medicineOrder
         .where(ids.contains)
@@ -171,31 +179,14 @@ class LocalDataHandler {
         .toList(growable: false);
 
     results.sort((a, b) {
-      final aCommon = _asString(a['commonName']);
-      final bCommon = _asString(b['commonName']);
-      final aBrand = _asString(a['brandName']);
-      final bBrand = _asString(b['brandName']);
-
-      // Normalize fields for reliable equality / prefix checks
-      final aCommonNorm = _normalizeSearchKey(aCommon);
-      final bCommonNorm = _normalizeSearchKey(bCommon);
-      final aBrandNorm = _normalizeSearchKey(aBrand);
-      final bBrandNorm = _normalizeSearchKey(bBrand);
-      final compactNormalized = normalized.replaceAll(' ', '');
-
-      final aExact = (aCommonNorm == normalized || aBrandNorm == normalized || aCommonNorm == compactNormalized || aBrandNorm == compactNormalized) ? 0 : 1;
-      final bExact = (bCommonNorm == normalized || bBrandNorm == normalized || bCommonNorm == compactNormalized || bBrandNorm == compactNormalized) ? 0 : 1;
-      if (aExact != bExact) {
-        return aExact.compareTo(bExact);
+      final aScore = _scoreMedicineMatch(a, normalized, compact, queryTerms);
+      final bScore = _scoreMedicineMatch(b, normalized, compact, queryTerms);
+      if (aScore != bScore) {
+        return bScore.compareTo(aScore);
       }
 
-      final aStarts = (aCommonNorm.startsWith(normalized) || aBrandNorm.startsWith(normalized) || aCommonNorm.startsWith(compactNormalized) || aBrandNorm.startsWith(compactNormalized)) ? 0 : 1;
-      final bStarts = (bCommonNorm.startsWith(normalized) || bBrandNorm.startsWith(normalized) || bCommonNorm.startsWith(compactNormalized) || bBrandNorm.startsWith(compactNormalized)) ? 0 : 1;
-      if (aStarts != bStarts) {
-        return aStarts.compareTo(bStarts);
-      }
-
-      // Fallback: alphabetical by normalized common name
+      final aCommonNorm = _normalizeSearchKey(_asString(a['commonName']));
+      final bCommonNorm = _normalizeSearchKey(_asString(b['commonName']));
       return aCommonNorm.compareTo(bCommonNorm);
     });
 
@@ -266,6 +257,57 @@ class LocalDataHandler {
   static String? _nullableString(dynamic value) {
     final text = _asString(value);
     return text.isEmpty ? null : text;
+  }
+
+  static int _scoreMedicineMatch(
+    Map<String, dynamic> medicine,
+    String normalizedQuery,
+    String compactQuery,
+    List<String> queryTerms,
+  ) {
+    final fieldValues = <String>[
+      _normalizeSearchKey(_asString(medicine['commonName'])),
+      _normalizeSearchKey(_asString(medicine['brandName'])),
+      _normalizeSearchKey(_asString(medicine['genericName'])),
+      _normalizeSearchKey(_asString(medicine['company'])),
+      _normalizeSearchKey(_asString(medicine['form'])),
+      _normalizeSearchKey(_asString(medicine['dosage'])),
+      _normalizeSearchKey(_asString(medicine['instructions'])),
+      _normalizeSearchKey(_asString(medicine['indication'])),
+    ];
+
+    var score = 0;
+
+    for (final field in fieldValues) {
+      if (field.isEmpty) {
+        continue;
+      }
+
+      if (field == normalizedQuery || field == compactQuery) {
+        score += 20;
+      } else if (field.startsWith(normalizedQuery) || field.startsWith(compactQuery)) {
+        score += 12;
+      }
+
+      for (final term in queryTerms) {
+        if (field == term) {
+          score += 8;
+        } else if (field.startsWith(term)) {
+          score += 5;
+        } else if (field.contains(term)) {
+          score += 2;
+        }
+      }
+    }
+
+    final rawText = fieldValues.join(' ');
+    for (final term in queryTerms) {
+      if (rawText.contains(term)) {
+        score += 1;
+      }
+    }
+
+    return score;
   }
 }
 

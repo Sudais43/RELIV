@@ -10,10 +10,14 @@ import '../../features/logs/repositories/meds_repository.dart';
 import '../../features/logs/repositories/nutrition_repository.dart';
 import '../../features/logs/repositories/water_intake_repository.dart';
 import '../../features/logs/repositories/workout_repository.dart';
+import '../../features/activity/repositories/activity_repository.dart';
+import '../../features/exercise/repositories/exercise_log_repository.dart';
 import '../../features/medication/models/medication_model.dart';
 import '../../features/nutrition/models/food_model.dart';
 import '../../features/logs/models/water_intake_log.dart';
 import '../../features/workout/models/workout_log_model.dart';
+import '../../features/activity/models/activity_model.dart';
+import '../../features/exercise/models/exercise_log_model.dart';
 import '../../features/profile/models/user_profile_model.dart';
 
 class SyncService {
@@ -27,6 +31,8 @@ class SyncService {
   final WorkoutRepository _workoutRepository = WorkoutRepository();
   final MedsRepository _medsRepository = MedsRepository();
   final WaterIntakeRepository _waterIntakeRepository = WaterIntakeRepository();
+  final ActivityRepository _activityRepository = ActivityRepository();
+  final ExerciseLogRepository _exerciseLogRepository = ExerciseLogRepository();
 
   Timer? _timer;
   StreamSubscription<User?>? _authSubscription;
@@ -84,8 +90,24 @@ class SyncService {
       await _syncWorkoutLogs(user.uid);
       await _syncMedications(user.uid);
       await _syncWaterIntakeLogs(user.uid);
+      await _syncActivityLogs(user.uid);
+      await _syncExerciseLogs(user.uid);
     } finally {
       _isSyncing = false;
+    }
+  }
+
+  Future<void> fetchAndSaveActivityLogs(String userId) async {
+    final remoteLogs = await _activityRepository.fetchAllActivityLogsFromFirebase(userId);
+    if (remoteLogs.isNotEmpty) {
+      await _activityRepository.saveAllActivityLogsLocally(remoteLogs);
+    }
+  }
+
+  Future<void> fetchAndSaveExerciseLogs(String userId) async {
+    final remoteLogs = await _exerciseLogRepository.fetchAllLogsFromFirebase(userId);
+    if (remoteLogs.isNotEmpty) {
+      await _exerciseLogRepository.saveAllLogsLocally(remoteLogs);
     }
   }
 
@@ -225,6 +247,26 @@ class SyncService {
         .toList(growable: false);
     for (final log in pending) {
       await _waterIntakeRepository.syncLog(log, userId);
+    }
+  }
+
+  Future<void> _syncActivityLogs(String userId) async {
+    final box = Hive.box<ActivityLog>('activity_logs');
+    final pending = box.values
+        .where((log) => !log.isSynced)
+        .toList(growable: false);
+    for (final log in pending) {
+      await _activityRepository.syncActivityLog(log, userId);
+    }
+  }
+
+  Future<void> _syncExerciseLogs(String userId) async {
+    final box = Hive.box<ExerciseLog>('exercise_logs');
+    final pending = box.values
+        .where((log) => !log.isSynced)
+        .toList(growable: false);
+    for (final log in pending) {
+      await _exerciseLogRepository.syncLog(log, userId);
     }
   }
 }

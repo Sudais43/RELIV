@@ -4,6 +4,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:animate_do/animate_do.dart';
 import 'package:reliv/features/ai/services/chat_service.dart';
+import 'package:reliv/core/widgets/glass_card.dart';
+import 'package:reliv/features/ai/widgets/health_assistant_response_view.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/theme/color_system.dart';
 import 'package:hive_flutter/hive_flutter.dart';
@@ -75,21 +77,11 @@ class _AIChatScreenState extends State<AIChatScreen> {
   }
 
   Map<String, dynamic> _messageToMap(ChatMessage message) {
-    return {
-      'text': message.text,
-      'isUser': message.isUser,
-      'timestamp': message.timestamp.toIso8601String(),
-    };
+    return message.toMap();
   }
 
   ChatMessage _messageFromMap(Map<String, dynamic> map) {
-    return ChatMessage(
-      text: map['text']?.toString() ?? '',
-      isUser: map['isUser'] == true,
-      timestamp:
-          DateTime.tryParse(map['timestamp']?.toString() ?? '') ??
-          DateTime.now(),
-    );
+    return ChatMessage.fromMap(map);
   }
 
   Future<void> _migrateLegacyMessages(List<dynamic> legacy) async {
@@ -188,13 +180,16 @@ class _AIChatScreenState extends State<AIChatScreen> {
 
     // 3. Logic: Get Response from Service
     // The service now handles the try/catch and error messages internally
-    final responseText = await _chatService.sendMessage(text);
+    final response = await _chatService.sendMessage(text);
 
     if (mounted) {
       final aiMessage = ChatMessage(
-        text: responseText,
+        text: response.chatResponse.isNotEmpty
+            ? response.chatResponse
+            : 'No assistant response returned.',
         isUser: false,
         timestamp: DateTime.now(),
+        assistantResponse: response,
       );
       setState(() {
         _isTyping = false;
@@ -290,12 +285,31 @@ class _AIChatScreenState extends State<AIChatScreen> {
                         }
                       }
 
-                      final bubble = _ChatBubble(
-                        message: message.text,
-                        isUser: message.isUser,
-                        isDark: isDark,
-                        palette: palette,
-                      );
+                      final bubble = message.isUser
+                          ? _ChatBubble(
+                              message: message.text,
+                              isUser: true,
+                              isDark: isDark,
+                              palette: palette,
+                            )
+                          : message.assistantResponse != null
+                              ? Padding(
+                                  padding: const EdgeInsets.only(bottom: 12),
+                                  child: GlassCard(
+                                    child: Padding(
+                                      padding: const EdgeInsets.all(16),
+                                      child: HealthAssistantResponseView(
+                                        response: message.assistantResponse!,
+                                      ),
+                                    ),
+                                  ),
+                                )
+                              : _ChatBubble(
+                                  message: message.text,
+                                  isUser: false,
+                                  isDark: isDark,
+                                  palette: palette,
+                                );
 
                       return Column(
                         children: [
