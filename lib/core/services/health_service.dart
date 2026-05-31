@@ -4,23 +4,22 @@ import 'package:health/health.dart';
 class HealthService {
   final Health _health = Health();
   bool _configured = false;
+  bool? _permissionsGranted;
   Future<bool>? _permissionRequest;
 
   static final List<HealthDataType> types = [
     HealthDataType.STEPS,
     HealthDataType.HEART_RATE,
-    HealthDataType.ACTIVE_ENERGY_BURNED,
   ];
 
   final List<HealthDataAccess> permissions = [
-    HealthDataAccess.READ,
     HealthDataAccess.READ,
     HealthDataAccess.READ,
   ];
 
   void _log(String message) {
     if (kDebugMode) {
-      debugPrint(message);
+      debugPrint('[HealthService] $message');
     }
   }
 
@@ -33,6 +32,12 @@ class HealthService {
     _configured = true;
   }
 
+  Future<void> init() async {
+    await _ensureConfigured();
+    // Check status on init to log it
+    await getHealthConnectStatus();
+  }
+
   Future<bool> _ensureHealthConnectAvailable({
     bool promptToInstall = false,
   }) async {
@@ -40,7 +45,7 @@ class HealthService {
       promptToInstall: promptToInstall,
     );
 
-    if (status == null) return true;
+    if (status == null) return true; // Not Android or not using Health Connect
     return status == HealthConnectSdkStatus.sdkAvailable;
   }
 
@@ -55,6 +60,7 @@ class HealthService {
 
     if (promptToInstall &&
         status == HealthConnectSdkStatus.sdkUnavailableProviderUpdateRequired) {
+      _log('Prompting to install/update Health Connect...');
       await _health.installHealthConnect();
     }
 
@@ -75,14 +81,35 @@ class HealthService {
     }
   }
 
+  Future<bool?> hasPermissions() async {
+    await _ensureConfigured();
+    final healthConnectReady = await _ensureHealthConnectAvailable();
+    if (!healthConnectReady && _isAndroid) {
+      return null;
+    }
+
+    try {
+      final hasPermissions = await _health.hasPermissions(
+        types,
+        permissions: permissions,
+      );
+      return hasPermissions;
+    } catch (e) {
+      _log('Error checking health permissions: $e');
+      return null;
+    }
+  }
+
   Future<bool> _requestPermissionsInternal() async {
     await _ensureConfigured();
+
+    // Check Health Connect status and prompt for update if on Android
     final healthConnectReady = await _ensureHealthConnectAvailable(
       promptToInstall: true,
     );
-    if (!healthConnectReady) {
-      _log('Health Connect not available; cannot request permissions.');
-      return false;
+
+    if (!healthConnectReady && _isAndroid) {
+      _log('Health Connect not ready after prompt.');
     }
 
     try {
@@ -92,6 +119,7 @@ class HealthService {
       );
 
       if (hasPermissions != true) {
+        _log('Requesting health permissions...');
         hasPermissions = await _health.requestAuthorization(
           types,
           permissions: permissions,
@@ -99,8 +127,9 @@ class HealthService {
       }
 
       final granted = hasPermissions ?? false;
+      _permissionsGranted = granted;
       _log('Health permissions granted: $granted');
-      return granted;
+      return _permissionsGranted!;
     } catch (e) {
       _log('Error requesting health permissions: $e');
       return false;
@@ -109,14 +138,13 @@ class HealthService {
 
   Future<int> getTodaySteps({bool ensurePermissions = true}) async {
     await _ensureConfigured();
-    if (!await _ensureHealthConnectAvailable()) {
-      _log('Health Connect not available; returning 0 steps.');
-      return 0;
-    }
 
     if (ensurePermissions) {
       final hasPermissions = await requestPermissions();
-      if (!hasPermissions) return 0;
+      if (!hasPermissions) {
+        _log('No permissions for steps.');
+        return 0;
+      }
     }
 
     final now = DateTime.now();
@@ -136,7 +164,8 @@ class HealthService {
         types: [HealthDataType.STEPS],
       );
 
-      final total = points.fold<int>(0, (sum, point) {
+      final deduped = _health.removeDuplicates(points);
+      final total = deduped.fold<int>(0, (sum, point) {
         final value = point.value;
         if (value is NumericHealthValue) {
           return sum + value.numericValue.toInt();
@@ -144,7 +173,7 @@ class HealthService {
         return sum;
       });
 
-      _log('Steps fallback points: ${points.length}, summed: $total');
+      _log('Steps fallback points: ${deduped.length}, summed: $total');
       return total;
     } catch (e) {
       _log('Error fetching steps: $e');
@@ -157,14 +186,13 @@ class HealthService {
     int lookbackDays = 1,
   }) async {
     await _ensureConfigured();
-    if (!await _ensureHealthConnectAvailable()) {
-      _log('Health Connect not available; returning 0.0 heart rate.');
-      return 0.0;
-    }
 
     if (ensurePermissions) {
       final hasPermissions = await requestPermissions();
-      if (!hasPermissions) return 0.0;
+      if (!hasPermissions) {
+        _log('No permissions for heart rate.');
+        return 0.0;
+      }
     }
 
     final now = DateTime.now();
@@ -177,8 +205,12 @@ class HealthService {
         types: [HealthDataType.HEART_RATE],
       );
 
+      healthData = _health.removeDuplicates(healthData);
+
       if (healthData.isEmpty && lookbackDays < 7) {
-        _log('No heart rate data for last $lookbackDays day(s), expanding');
+        _log(
+          'No heart rate data for last $lookbackDays day(s), expanding to 7 days',
+        );
         return getLatestHeartRate(ensurePermissions: false, lookbackDays: 7);
       }
 

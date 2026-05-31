@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'color_system.dart';
 
@@ -9,7 +10,7 @@ class AppTheme {
   // ════════════════════════════════════════════════════════════════════════════════
   // THEME-AWARE COLOR ACCESSOR
   // ════════════════════════════════════════════════════════════════════════════════
-  
+
   static ColorPalette colors(BuildContext context) {
     return ColorSystem.of(context);
   }
@@ -25,7 +26,7 @@ class AppTheme {
   // ════════════════════════════════════════════════════════════════════════════════
   // PREMIUM VISUAL HELPERS (Gradients & Glows)
   // ════════════════════════════════════════════════════════════════════════════════
-  
+
   /// 🌊 Ocean gradient decoration - Use for hero elements & primary CTAs
   static BoxDecoration oceanGradientDecoration({
     double borderRadius = 16,
@@ -47,8 +48,6 @@ class AppTheme {
     );
   }
 
-
-  
   /// 🌊 Ocean accent border decoration - Use for active cards/list items
   static BoxDecoration oceanAccentDecoration({
     required BuildContext context,
@@ -56,7 +55,9 @@ class AppTheme {
   }) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     return BoxDecoration(
-      color: isDark ? AppColors.navyTeal.withValues(alpha: 0.95) : AppColors.snowWhite,
+      color: isDark
+          ? AppColors.navyTeal.withValues(alpha: 0.95)
+          : AppColors.snowWhite,
       borderRadius: BorderRadius.circular(borderRadius),
       border: Border(
         left: BorderSide(
@@ -67,85 +68,109 @@ class AppTheme {
     );
   }
 
-
   // ════════════════════════════════════════════════════════════════════════════════
   // TEXT STYLES (Hierarchical & Theme-Aware)
   // ════════════════════════════════════════════════════════════════════════════════
-  
-  static TextStyle header({BuildContext? context, bool isDark = false, Color? color}) {
-    final bool actualIsDark = context != null 
-        ? Theme.of(context).brightness == Brightness.dark 
+
+  static TextStyle header({
+    BuildContext? context,
+    bool isDark = false,
+    Color? color,
+  }) {
+    final bool actualIsDark = context != null
+        ? Theme.of(context).brightness == Brightness.dark
         : isDark;
     return GoogleFonts.poppins(
       fontSize: 24,
       fontWeight: FontWeight.w600,
-      color: color ?? (actualIsDark ? AppColors.snowWhite : AppColors.oxfordNavy),
+      color:
+          color ?? (actualIsDark ? AppColors.snowWhite : AppColors.oxfordNavy),
       height: 1.2,
       letterSpacing: -0.3,
     );
   }
-  
-  static TextStyle subHeader({BuildContext? context, bool isDark = false, Color? color}) {
-    final bool actualIsDark = context != null 
-        ? Theme.of(context).brightness == Brightness.dark 
+
+  static TextStyle subHeader({
+    BuildContext? context,
+    bool isDark = false,
+    Color? color,
+  }) {
+    final bool actualIsDark = context != null
+        ? Theme.of(context).brightness == Brightness.dark
         : isDark;
     return GoogleFonts.poppins(
       fontSize: 18,
       fontWeight: FontWeight.w600,
-      color: color ?? (actualIsDark ? AppColors.snowWhite : AppColors.oxfordNavy),
+      color:
+          color ?? (actualIsDark ? AppColors.snowWhite : AppColors.oxfordNavy),
       height: 1.3,
       letterSpacing: -0.2,
     );
   }
 
-  static TextStyle body({BuildContext? context, bool isDark = false, Color? color}) {
-    final bool actualIsDark = context != null 
-        ? Theme.of(context).brightness == Brightness.dark 
+  static TextStyle body({
+    BuildContext? context,
+    bool isDark = false,
+    Color? color,
+  }) {
+    final bool actualIsDark = context != null
+        ? Theme.of(context).brightness == Brightness.dark
         : isDark;
     return GoogleFonts.poppins(
       fontSize: 14,
       fontWeight: FontWeight.w400,
-      color: color ?? (actualIsDark ? AppColors.slateGrey : AppColors.slateGrey), 
+      color:
+          color ?? (actualIsDark ? AppColors.slateGrey : AppColors.slateGrey),
       height: 1.5,
     );
   }
 
-  static TextStyle caption({BuildContext? context, bool isDark = false, Color? color}) {
-    final bool actualIsDark = context != null 
-        ? Theme.of(context).brightness == Brightness.dark 
+  static TextStyle caption({
+    BuildContext? context,
+    bool isDark = false,
+    Color? color,
+  }) {
+    final bool actualIsDark = context != null
+        ? Theme.of(context).brightness == Brightness.dark
         : isDark;
     return GoogleFonts.poppins(
       fontSize: 12,
       fontWeight: FontWeight.w400,
-      color: color ?? (actualIsDark ? AppColors.slateGrey : AppColors.slateGrey),
+      color:
+          color ?? (actualIsDark ? AppColors.slateGrey : AppColors.slateGrey),
       height: 1.4,
     );
   }
 
-  static TextStyle overline({BuildContext? context, bool isDark = false, Color? color}) {
-    final bool actualIsDark = context != null 
-        ? Theme.of(context).brightness == Brightness.dark 
+  static TextStyle overline({
+    BuildContext? context,
+    bool isDark = false,
+    Color? color,
+  }) {
+    final bool actualIsDark = context != null
+        ? Theme.of(context).brightness == Brightness.dark
         : isDark;
     return GoogleFonts.poppins(
       fontSize: 11,
       fontWeight: FontWeight.w500,
-      color: color ?? (actualIsDark ? AppColors.slateGrey : AppColors.slateGrey),
+      color:
+          color ?? (actualIsDark ? AppColors.slateGrey : AppColors.slateGrey),
       letterSpacing: 0.5,
       height: 1.5,
     );
   }
 
   // ════════════════════════════════════════════════════════════════════════════════
-  // LIGHT THEME 
+  // LIGHT THEME
   // ════════════════════════════════════════════════════════════════════════════════
-  
+
   static ThemeData get lightTheme {
     return ThemeData(
       useMaterial3: true,
       brightness: Brightness.light,
       primaryColor: AppColors.honoluluBlue,
       scaffoldBackgroundColor: AppColors.cloudWhite,
-      
+
       // ════ COLOR SCHEME ════
       colorScheme: const ColorScheme.light(
         primary: AppColors.honoluluBlue,
@@ -158,13 +183,18 @@ class AppTheme {
         onSurface: AppColors.oxfordNavy,
         onSurfaceVariant: AppColors.slateGrey,
       ),
-      
+
       // ════ APP BAR ════
       appBarTheme: AppBarTheme(
         backgroundColor: AppColors.cloudWhite,
         foregroundColor: AppColors.oxfordNavy,
         elevation: 0,
         centerTitle: false,
+        systemOverlayStyle: SystemUiOverlayStyle.dark.copyWith(
+          statusBarColor: Colors.transparent,
+          statusBarIconBrightness: Brightness.dark,
+          statusBarBrightness: Brightness.light,
+        ),
         titleTextStyle: GoogleFonts.poppins(
           color: AppColors.oxfordNavy,
           fontSize: 22,
@@ -181,7 +211,9 @@ class AppTheme {
           elevation: 0,
           shadowColor: AppColors.honoluluBlue.withValues(alpha: 0.35),
           padding: const EdgeInsets.symmetric(horizontal: 32, vertical: 16),
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(16),
+          ),
           textStyle: GoogleFonts.poppins(
             fontWeight: FontWeight.w600,
             fontSize: 16,
@@ -196,7 +228,9 @@ class AppTheme {
           foregroundColor: AppColors.honoluluBlue,
           side: const BorderSide(color: AppColors.softTeal, width: 2),
           padding: const EdgeInsets.symmetric(horizontal: 32, vertical: 16),
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(16),
+          ),
           textStyle: GoogleFonts.poppins(
             fontWeight: FontWeight.w600,
             fontSize: 16,
@@ -210,7 +244,9 @@ class AppTheme {
         style: TextButton.styleFrom(
           foregroundColor: AppColors.honoluluBlue,
           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(12),
+          ),
           textStyle: GoogleFonts.poppins(
             fontWeight: FontWeight.w600,
             fontSize: 14,
@@ -232,7 +268,10 @@ class AppTheme {
         ),
         focusedBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(16),
-          borderSide: BorderSide(color: AppColors.honoluluBlue.withValues(alpha: 0.8), width: 2.5),
+          borderSide: BorderSide(
+            color: AppColors.honoluluBlue.withValues(alpha: 0.8),
+            width: 2.5,
+          ),
         ),
         errorBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(16),
@@ -242,9 +281,18 @@ class AppTheme {
           borderRadius: BorderRadius.circular(16),
           borderSide: const BorderSide(color: AppColors.error, width: 2.5),
         ),
-        contentPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
-        labelStyle: GoogleFonts.poppins(color: AppColors.slateGrey, fontSize: 14),
-        hintStyle: GoogleFonts.poppins(color: AppColors.slateGrey, fontSize: 14),
+        contentPadding: const EdgeInsets.symmetric(
+          horizontal: 20,
+          vertical: 16,
+        ),
+        labelStyle: GoogleFonts.poppins(
+          color: AppColors.slateGrey,
+          fontSize: 14,
+        ),
+        hintStyle: GoogleFonts.poppins(
+          color: AppColors.slateGrey,
+          fontSize: 14,
+        ),
         prefixIconColor: AppColors.honoluluBlue,
         suffixIconColor: AppColors.softTeal,
       ),
@@ -253,9 +301,7 @@ class AppTheme {
       cardTheme: CardThemeData(
         color: AppColors.snowWhite,
         elevation: 0,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(20),
-        ),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
         margin: EdgeInsets.zero,
         shadowColor: AppColors.honoluluBlue.withValues(alpha: 0.12),
       ),
@@ -272,18 +318,21 @@ class AppTheme {
       // ════ SWITCHES & CHECKBOXES ════
       switchTheme: SwitchThemeData(
         thumbColor: WidgetStateProperty.resolveWith((states) {
-          if (states.contains(WidgetState.selected)) return AppColors.honoluluBlue;
+          if (states.contains(WidgetState.selected))
+            return AppColors.honoluluBlue;
           return AppColors.slateGrey;
         }),
         trackColor: WidgetStateProperty.resolveWith((states) {
-          if (states.contains(WidgetState.selected)) return AppColors.honoluluBlue.withValues(alpha: 0.5);
+          if (states.contains(WidgetState.selected))
+            return AppColors.honoluluBlue.withValues(alpha: 0.5);
           return const Color(0xFFE2E8F0);
         }),
       ),
 
       checkboxTheme: CheckboxThemeData(
         fillColor: WidgetStateProperty.resolveWith((states) {
-          if (states.contains(WidgetState.selected)) return AppColors.honoluluBlue;
+          if (states.contains(WidgetState.selected))
+            return AppColors.honoluluBlue;
           return Colors.transparent;
         }),
         checkColor: WidgetStateProperty.all(Colors.white),
@@ -338,16 +387,16 @@ class AppTheme {
   }
 
   // ════════════════════════════════════════════════════════════════════════════════
-  // DARK THEME 
+  // DARK THEME
   // ════════════════════════════════════════════════════════════════════════════════
-  
+
   static ThemeData get darkTheme {
     return ThemeData(
       useMaterial3: true,
       brightness: Brightness.dark,
       primaryColor: AppColors.electricCyan,
       scaffoldBackgroundColor: AppColors.oxfordNavy,
-      
+
       // ════ COLOR SCHEME ════
       colorScheme: const ColorScheme.dark(
         primary: AppColors.electricCyan,
@@ -360,13 +409,18 @@ class AppTheme {
         onSurface: AppColors.snowWhite,
         onSurfaceVariant: AppColors.slateGrey,
       ),
-      
+
       // ════ APP BAR ════
       appBarTheme: AppBarTheme(
         backgroundColor: AppColors.oxfordNavy,
         foregroundColor: AppColors.snowWhite,
         elevation: 0,
         centerTitle: false,
+        systemOverlayStyle: SystemUiOverlayStyle.light.copyWith(
+          statusBarColor: Colors.transparent,
+          statusBarIconBrightness: Brightness.light,
+          statusBarBrightness: Brightness.dark,
+        ),
         titleTextStyle: GoogleFonts.poppins(
           color: AppColors.snowWhite,
           fontSize: 22,
@@ -383,7 +437,9 @@ class AppTheme {
           elevation: 0,
           shadowColor: AppColors.electricCyan.withValues(alpha: 0.4),
           padding: const EdgeInsets.symmetric(horizontal: 32, vertical: 16),
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(16),
+          ),
           textStyle: GoogleFonts.poppins(
             fontWeight: FontWeight.w600,
             fontSize: 16,
@@ -398,7 +454,9 @@ class AppTheme {
           foregroundColor: AppColors.snowWhite,
           side: const BorderSide(color: AppColors.electricCyan, width: 2),
           padding: const EdgeInsets.symmetric(horizontal: 32, vertical: 16),
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(12),
+          ),
           textStyle: GoogleFonts.poppins(
             fontWeight: FontWeight.w600,
             fontSize: 16,
@@ -412,7 +470,9 @@ class AppTheme {
         style: TextButton.styleFrom(
           foregroundColor: AppColors.electricCyan,
           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(12),
+          ),
           textStyle: GoogleFonts.poppins(
             fontWeight: FontWeight.w600,
             fontSize: 14,
@@ -434,7 +494,10 @@ class AppTheme {
         ),
         focusedBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(16),
-          borderSide: BorderSide(color: AppColors.electricCyan.withValues(alpha: 0.9), width: 2.5),
+          borderSide: BorderSide(
+            color: AppColors.electricCyan.withValues(alpha: 0.9),
+            width: 2.5,
+          ),
         ),
         errorBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(16),
@@ -444,9 +507,18 @@ class AppTheme {
           borderRadius: BorderRadius.circular(16),
           borderSide: const BorderSide(color: AppColors.error, width: 2.5),
         ),
-        contentPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
-        labelStyle: GoogleFonts.poppins(color: AppColors.slateGrey, fontSize: 14),
-        hintStyle: GoogleFonts.poppins(color: AppColors.slateGrey, fontSize: 14),
+        contentPadding: const EdgeInsets.symmetric(
+          horizontal: 20,
+          vertical: 16,
+        ),
+        labelStyle: GoogleFonts.poppins(
+          color: AppColors.slateGrey,
+          fontSize: 14,
+        ),
+        hintStyle: GoogleFonts.poppins(
+          color: AppColors.slateGrey,
+          fontSize: 14,
+        ),
         prefixIconColor: AppColors.electricCyan,
         suffixIconColor: AppColors.slateGrey,
       ),
@@ -455,9 +527,7 @@ class AppTheme {
       cardTheme: CardThemeData(
         color: AppColors.navyTeal.withValues(alpha: 0.95),
         elevation: 0,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(20),
-        ),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
         margin: EdgeInsets.zero,
         shadowColor: AppColors.electricCyan.withValues(alpha: 0.15),
       ),
@@ -474,18 +544,21 @@ class AppTheme {
       // ════ SWITCHES & CHECKBOXES ════
       switchTheme: SwitchThemeData(
         thumbColor: WidgetStateProperty.resolveWith((states) {
-          if (states.contains(WidgetState.selected)) return AppColors.electricCyan;
+          if (states.contains(WidgetState.selected))
+            return AppColors.electricCyan;
           return AppColors.slateGrey;
         }),
         trackColor: WidgetStateProperty.resolveWith((states) {
-          if (states.contains(WidgetState.selected)) return AppColors.electricCyan.withValues(alpha: 0.5);
+          if (states.contains(WidgetState.selected))
+            return AppColors.electricCyan.withValues(alpha: 0.5);
           return AppColors.slateGrey;
         }),
       ),
 
       checkboxTheme: CheckboxThemeData(
         fillColor: WidgetStateProperty.resolveWith((states) {
-          if (states.contains(WidgetState.selected)) return AppColors.electricCyan;
+          if (states.contains(WidgetState.selected))
+            return AppColors.electricCyan;
           return Colors.transparent;
         }),
         checkColor: WidgetStateProperty.all(AppColors.oxfordNavy),

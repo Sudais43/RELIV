@@ -33,17 +33,24 @@ class _DashboardScreenState extends State<DashboardScreen>
   final HealthService _healthService = HealthService();
   int _steps = 0;
   double _heartRate = 0.0;
+  bool _isFetchingHealth = false;
   bool _healthPermissionDenied = false;
   HealthConnectSdkStatus? _healthConnectStatus;
-  bool _hideHealthBanner = false;
+  bool? _hasHealthPermissions;
 
   @override
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
     _requestNotificationPermission();
-    _refreshHealthConnectStatus();
-    _fetchHealthData();
+    _initHealth();
+  }
+
+  Future<void> _initHealth() async {
+    await _healthService.init();
+    await _refreshHealthConnectStatus();
+    await _refreshHealthPermissionStatus();
+    await _fetchHealthData();
   }
 
   @override
@@ -54,6 +61,9 @@ class _DashboardScreenState extends State<DashboardScreen>
   }
 
   Future<void> _fetchHealthData({bool forcePermissionRequest = false}) async {
+    if (_isFetchingHealth) return;
+    _isFetchingHealth = true;
+
     final status = await _refreshHealthConnectStatus();
     if (status != null && status != HealthConnectSdkStatus.sdkAvailable) {
       if (mounted) {
@@ -63,10 +73,18 @@ class _DashboardScreenState extends State<DashboardScreen>
           _heartRate = 0.0;
         });
       }
+      _isFetchingHealth = false;
+      return;
+    }
+
+    await _refreshHealthPermissionStatus();
+    if (_hasHealthPermissions == false && !forcePermissionRequest) {
+      _isFetchingHealth = false;
       return;
     }
 
     if (_healthPermissionDenied && !forcePermissionRequest) {
+      _isFetchingHealth = false;
       return;
     }
 
@@ -79,20 +97,22 @@ class _DashboardScreenState extends State<DashboardScreen>
           _heartRate = 0.0;
         });
       }
+      _isFetchingHealth = false;
       return;
     }
 
-    final steps = await _healthService.getTodaySteps(ensurePermissions: false);
-    final hr = await _healthService.getLatestHeartRate(
-      ensurePermissions: false,
-    );
+    final steps = await _healthService.getTodaySteps();
+    final hr = await _healthService.getLatestHeartRate();
     if (mounted) {
-      setState(() {
-        _healthPermissionDenied = false;
-        _steps = steps;
-        _heartRate = hr;
-      });
+      if (_steps != steps || _heartRate != hr) {
+        setState(() {
+          _healthPermissionDenied = false;
+          _steps = steps;
+          _heartRate = hr;
+        });
+      }
     }
+    _isFetchingHealth = false;
   }
 
   Future<HealthConnectSdkStatus?> _refreshHealthConnectStatus({
@@ -115,10 +135,16 @@ class _DashboardScreenState extends State<DashboardScreen>
     await _refreshHealthConnectStatus(promptToInstall: true);
   }
 
-  void _dismissHealthBanner() {
-    setState(() {
-      _hideHealthBanner = true;
-    });
+  Future<void> _refreshHealthPermissionStatus() async {
+    final hasPermissions = await _healthService.hasPermissions();
+    if (mounted) {
+      setState(() {
+        _hasHealthPermissions = hasPermissions;
+        if (hasPermissions == false) {
+          _healthPermissionDenied = true;
+        }
+      });
+    }
   }
 
   @override
@@ -153,47 +179,55 @@ class _DashboardScreenState extends State<DashboardScreen>
   Widget build(BuildContext context) {
     super.build(context);
     final palette = AppTheme.colors(context);
+    final healthBanner = _buildHealthConnectBanner(palette);
 
     return Scaffold(
       backgroundColor: palette.background,
       body: Container(
         decoration: BoxDecoration(),
         child: SafeArea(
-          child: Consumer<ProfileProvider>(
-            builder: (context, profileProvider, _) {
-              final profile = profileProvider.profile;
-              final userName = profile?.name ?? 'User';
-              final medCount = context.watch<MedsProvider>().medications.length;
-              final healthBanner = _buildHealthConnectBanner(palette);
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.all(24),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                // 1. Header
+                Selector<ProfileProvider, String>(
+                  selector: (_, profileProvider) =>
+                      profileProvider.profile?.name ?? 'User',
+                  builder: (context, userName, _) {
+                    return Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          '${_greeting()}, $userName!',
+                          style: AppTheme.header(
+                            context: context,
+                          ).copyWith(fontSize: 22),
+                        ),
+                        const SizedBox(height: 4),
+                        Text(
+                          "Here's your health overview",
+                          style: AppTheme.body(
+                            context: context,
+                          ).copyWith(color: palette.textSecondary),
+                        ),
+                      ],
+                    );
+                  },
+                ),
+                const SizedBox(height: 24),
 
-              return SingleChildScrollView(
-                padding: const EdgeInsets.all(24),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    // 1. Header
-                    Text(
-                      '${_greeting()}, $userName!',
-                      style: AppTheme.header(
-                        context: context,
-                      ).copyWith(fontSize: 22),
-                    ),
-                    const SizedBox(height: 4),
-                    Text(
-                      "Here's your health overview",
-                      style: AppTheme.body(
-                        context: context,
-                      ).copyWith(color: palette.textSecondary),
-                    ),
-                    const SizedBox(height: 24),
+                if (healthBanner != null) ...[
+                  healthBanner,
+                  const SizedBox(height: 8),
+                ],
 
-                    if (healthBanner != null) ...[
-                      healthBanner,
-                      const SizedBox(height: 8),
-                    ],
-
-                    // 2. Daily Streaks Card
-                    ValueListenableBuilder(
+                // 2. Daily Streaks Card
+                Selector<MedsProvider, int>(
+                  selector: (_, provider) => provider.medications.length,
+                  builder: (context, medCount, _) {
+                    return ValueListenableBuilder(
                       valueListenable: Hive.box<WorkoutLog>(
                         'workout_logs',
                       ).listenable(),
@@ -207,38 +241,48 @@ class _DashboardScreenState extends State<DashboardScreen>
                           },
                         );
                       },
-                    ),
-                    const SizedBox(height: 24),
-
-                    // 3. Today's Progress
-                    Text(
-                      "Today's Progress",
-                      style: AppTheme.subHeader(context: context),
-                    ),
-                    const SizedBox(height: 16),
-                    _buildProgressSection(palette, medCount),
-                    const SizedBox(height: 24),
-
-                    // 4. Health Metrics
-                    Text(
-                      "Health Metrics",
-                      style: AppTheme.subHeader(context: context),
-                    ),
-                    const SizedBox(height: 16),
-                    _buildHealthMetricsGrid(palette, profile),
-                    const SizedBox(height: 24),
-
-                    // 5. Analytics Banner
-                    _buildAnalyticsBanner(palette),
-                    const SizedBox(height: 24),
-
-                    // 6. Add Prescription Button
-                    _buildAddPrescriptionButton(palette),
-                    const SizedBox(height: 24),
-                  ],
+                    );
+                  },
                 ),
-              );
-            },
+                const SizedBox(height: 24),
+
+                // 3. Today's Progress
+                Text(
+                  "Today's Progress",
+                  style: AppTheme.subHeader(context: context),
+                ),
+                const SizedBox(height: 16),
+                Selector<MedsProvider, int>(
+                  selector: (_, provider) => provider.medications.length,
+                  builder: (context, medCount, _) {
+                    return _buildProgressSection(palette, medCount);
+                  },
+                ),
+                const SizedBox(height: 24),
+
+                // 4. Health Metrics
+                Text(
+                  "Health Metrics",
+                  style: AppTheme.subHeader(context: context),
+                ),
+                const SizedBox(height: 16),
+                Selector<ProfileProvider, UserProfile?>(
+                  selector: (_, provider) => provider.profile,
+                  builder: (context, profile, _) {
+                    return _buildHealthMetricsGrid(palette, profile);
+                  },
+                ),
+                const SizedBox(height: 24),
+
+                // 5. Analytics Banner
+                _buildAnalyticsBanner(palette),
+                const SizedBox(height: 24),
+
+                // 6. Add Prescription Button
+                _buildAddPrescriptionButton(palette),
+                const SizedBox(height: 24),
+              ],
+            ),
           ),
         ),
       ),
@@ -246,8 +290,6 @@ class _DashboardScreenState extends State<DashboardScreen>
   }
 
   Widget? _buildHealthConnectBanner(ColorPalette palette) {
-    if (_hideHealthBanner) return null;
-
     final status = _healthConnectStatus;
     final needsInstall =
         status == HealthConnectSdkStatus.sdkUnavailableProviderUpdateRequired;
@@ -258,19 +300,18 @@ class _DashboardScreenState extends State<DashboardScreen>
     }
 
     String title = 'Health Connect unavailable';
-    String message =
-        'Health Connect is not available on this device. Try a physical Android device with Google Play services.';
+    String message = 'Health Connect is not available on this device.';
     IconData icon = Icons.link_off_rounded;
 
     if (needsInstall) {
       title = 'Install Health Connect';
       message =
-          'Install or update Health Connect to enable steps, heart rate, and activity calories.';
+          'Install or update Health Connect to enable steps and heart rate.';
       icon = Icons.download_rounded;
     } else if (_healthPermissionDenied) {
-      title = 'Health permissions needed';
+      title = 'Health permissions required';
       message =
-          'Allow Health Connect permissions to show steps and heart rate.';
+          'Grant Health Connect permissions to show steps and heart rate.';
       icon = Icons.privacy_tip_outlined;
     }
 
@@ -330,15 +371,6 @@ class _DashboardScreenState extends State<DashboardScreen>
               ),
             ),
           ],
-          const SizedBox(height: 8),
-          TextButton(
-            onPressed: _dismissHealthBanner,
-            style: TextButton.styleFrom(
-              foregroundColor: palette.textSecondary,
-              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-            ),
-            child: const Text('Not now'),
-          ),
         ],
       ),
     );
@@ -729,9 +761,7 @@ class _DashboardScreenState extends State<DashboardScreen>
           iconColor: palette.primary,
           iconBg: palette.primary.withValues(alpha: 0.1),
           label: "Heart Rate",
-          value: _healthPermissionDenied
-              ? "-- bpm"
-              : (_heartRate > 0 ? "${_heartRate.toInt()} bpm" : "-- bpm"),
+          value: _heartRate > 0 ? "${_heartRate.toInt()} bpm" : "-- bpm",
           valueColor: palette.activityColor,
         ),
         _buildMetricCard(
@@ -740,14 +770,12 @@ class _DashboardScreenState extends State<DashboardScreen>
           iconColor: palette.info,
           iconBg: palette.info.withValues(alpha: 0.1),
           label: "Daily Steps",
-          value: _healthPermissionDenied
-              ? "--"
-              : (_steps > 0
-                    ? _steps.toString().replaceAllMapped(
-                        RegExp(r'(\d{1,3})(?=(\d{3})+(?!\d))'),
-                        (Match m) => '${m[1]},',
-                      )
-                    : "0"),
+          value: _steps > 0
+              ? _steps.toString().replaceAllMapped(
+                  RegExp(r'(\d{1,3})(?=(\d{3})+(?!\d))'),
+                  (Match m) => '${m[1]},',
+                )
+              : "0",
           valueColor: palette.info,
         ),
         _buildMetricCard(

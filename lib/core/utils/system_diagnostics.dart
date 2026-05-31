@@ -5,6 +5,8 @@
 /// Usage: Call runSystemDiagnostics() from a button to print system health
 /// 
 /// ⚠️ IMPORTANT: Remove this file before production deployment
+library;
+
 
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/foundation.dart';
@@ -141,7 +143,7 @@ class SystemDiagnostics {
       final activeNotifications = await _notificationsPlugin
           .resolvePlatformSpecificImplementation<AndroidFlutterLocalNotificationsPlugin>()
           ?.getActiveNotifications();
-      
+
       if (activeNotifications != null) {
         debugPrint("   Active Notifications: ${activeNotifications.length}");
       }
