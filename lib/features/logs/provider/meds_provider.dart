@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:reliv/features/medication/models/medication_model.dart';
@@ -16,8 +18,42 @@ class MedsProvider extends ChangeNotifier {
   List<Medication> get medications => _medications;
 
   void loadMedications() {
-    _medications = _repository.getAllMeds();
+    final allMeds = _repository.getAllMeds();
+    final today = DateTime.now();
+    final todayDate = DateTime(today.year, today.month, today.day);
+    final expired = <Medication>[];
+
+    _medications = allMeds.where((med) {
+      if (med.isScheduled) return true;
+
+      final startDate = med.startDate;
+      if (startDate == null) return false;
+
+      final medDate = DateTime(startDate.year, startDate.month, startDate.day);
+      final isExpired = medDate.isBefore(todayDate);
+      if (isExpired) {
+        expired.add(med);
+        return false;
+      }
+
+      return true;
+    }).toList();
+
+    if (expired.isNotEmpty) {
+      _purgeExpiredOneTimeMeds(expired);
+    }
+
     notifyListeners();
+  }
+
+  void _purgeExpiredOneTimeMeds(List<Medication> expired) {
+    final user = FirebaseAuth.instance.currentUser;
+    for (final med in expired) {
+      if (user != null && med.id != null) {
+        unawaited(_repository.deleteMedicationFromSync(med.id!, user.uid));
+      }
+      unawaited(med.delete());
+    }
   }
 
   Future<void> syncPendingLogs() async {
@@ -70,7 +106,7 @@ class MedsProvider extends ChangeNotifier {
 
     // Delete locally
     await med.delete();
-    
+
     // Refresh UI
     loadMedications();
   }

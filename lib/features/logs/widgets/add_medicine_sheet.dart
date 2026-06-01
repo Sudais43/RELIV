@@ -1,10 +1,13 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
+import 'package:hive_flutter/hive_flutter.dart';
 import 'package:provider/provider.dart';
 import 'package:reliv/core/widgets/app_alert_box.dart';
-import 'dart:async';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/services/medicine_service.dart';
 import '../../medication/models/medication_model.dart';
+import '../models/medication.dart' as LogModel;
 import '../provider/meds_provider.dart';
 
 class AddMedicineSheet extends StatefulWidget {
@@ -20,12 +23,14 @@ class _AddMedicineSheetState extends State<AddMedicineSheet> {
   final _dosageController = TextEditingController();
   final _timeController = TextEditingController();
   final _instructionsController = TextEditingController();
+  final _durationController = TextEditingController();
 
   List<Map<String, dynamic>> _filteredMedicines = [];
   bool _isSearching = false;
   String? _selectedMedicineId;
   bool _isLoading = true;
   bool _isSaving = false;
+  bool _isScheduled = true;
   Timer? _debounceTimer;
 
   @override
@@ -33,6 +38,7 @@ class _AddMedicineSheetState extends State<AddMedicineSheet> {
     super.initState();
     _preloadMedicines();
     _timeController.text = "09:00"; // Default
+    _durationController.text = "7"; // Default duration (days)
   }
 
   Future<void> _preloadMedicines() async {
@@ -137,6 +143,38 @@ class _AddMedicineSheetState extends State<AddMedicineSheet> {
     }
   }
 
+  TimeOfDay? _parseTimeOfDay(String value) {
+    final parts = value.split(':');
+    if (parts.length != 2) return null;
+    final hour = int.tryParse(parts[0]);
+    final minute = int.tryParse(parts[1]);
+    if (hour == null || minute == null) return null;
+    if (hour < 0 || hour > 23 || minute < 0 || minute > 59) return null;
+    return TimeOfDay(hour: hour, minute: minute);
+  }
+
+  DateTime _resolveLogTime() {
+    final parsed = _parseTimeOfDay(_timeController.text);
+    final now = DateTime.now();
+    if (parsed == null) return now;
+    return DateTime(now.year, now.month, now.day, parsed.hour, parsed.minute);
+  }
+
+  Future<void> _saveOneTimeLog() async {
+    if (!Hive.isBoxOpen('medication_logs')) {
+      await Hive.openBox<LogModel.Medication>('medication_logs');
+    }
+
+    final logEntry = LogModel.Medication(
+      name: _nameController.text,
+      dosage: _dosageController.text,
+      timeTaken: _resolveLogTime(),
+    );
+
+    final logsBox = Hive.box<LogModel.Medication>('medication_logs');
+    await logsBox.put(logEntry.id, logEntry);
+  }
+
   Future<void> _saveMedicine() async {
     if (_isSaving) {
       return;
@@ -145,29 +183,52 @@ class _AddMedicineSheetState extends State<AddMedicineSheet> {
       setState(() {
         _isSaving = true;
       });
-      final newMed = Medication(
-        name: _nameController.text,
-        dosage: _dosageController.text,
-        time: _timeController.text,
-        medicineId: _selectedMedicineId,
-        instructions: _instructionsController.text,
-        startDate: DateTime.now(),
-      );
 
       try {
-        await context.read<MedsProvider>().addMedication(newMed);
-
-        if (mounted) {
-          Navigator.pop(context);
-          AppAlertBox.showSuccessDialog(
-            context,
-            title: "Medicine added",
-            message:
-                "Great job! Your medicine ${newMed.name} has been added to your list.",
+        if (_isScheduled) {
+          final durationDays = int.tryParse(_durationController.text.trim());
+          final newMed = Medication(
+            name: _nameController.text,
+            dosage: _dosageController.text,
+            time: _timeController.text,
+            medicineId: _selectedMedicineId,
+            instructions: _instructionsController.text,
+            startDate: DateTime.now(),
+            durationDays: durationDays,
+            isScheduled: true,
           );
-          // ScaffoldMessenger.of(context).showSnackBar(
-          //   const SnackBar(content: Text('Medicine added successfully!')),
-          // );
+
+          await context.read<MedsProvider>().addMedication(newMed);
+          if (mounted) {
+            Navigator.pop(context);
+            AppAlertBox.showSuccessDialog(
+              context,
+              title: "Medicine scheduled",
+              message: "${newMed.name} is scheduled daily at ${newMed.time}.",
+            );
+          }
+        } else {
+          final oneTimeMed = Medication(
+            name: _nameController.text,
+            dosage: _dosageController.text,
+            time: _timeController.text,
+            medicineId: _selectedMedicineId,
+            instructions: _instructionsController.text,
+            startDate: _resolveLogTime(),
+            isScheduled: false,
+          );
+
+          await context.read<MedsProvider>().addMedication(oneTimeMed);
+          await _saveOneTimeLog();
+          if (mounted) {
+            Navigator.pop(context);
+            AppAlertBox.showSuccessDialog(
+              context,
+              title: "Medicine logged",
+              message:
+                  "${_nameController.text} has been logged for today and will be removed tomorrow.",
+            );
+          }
         }
       } catch (e) {
         if (mounted) {
@@ -192,6 +253,7 @@ class _AddMedicineSheetState extends State<AddMedicineSheet> {
     _dosageController.dispose();
     _timeController.dispose();
     _instructionsController.dispose();
+    _durationController.dispose();
     super.dispose();
   }
 
@@ -249,6 +311,35 @@ class _AddMedicineSheetState extends State<AddMedicineSheet> {
                       ),
                     ),
                     const SizedBox(height: 24),
+
+                    // Schedule Toggle
+                    SwitchListTile.adaptive(
+                      value: _isScheduled,
+                      onChanged: (value) {
+                        setState(() {
+                          _isScheduled = value;
+                        });
+                      },
+                      title: Text(
+                        _isScheduled
+                            ? 'Schedule daily reminder'
+                            : 'Log as one-time dose',
+                        style: TextStyle(
+                          fontWeight: FontWeight.w600,
+                          color: palette.textPrimary,
+                        ),
+                      ),
+                      subtitle: Text(
+                        _isScheduled
+                            ? 'Adds this medicine to your daily schedule.'
+                            : 'Logs a single dose for today only.',
+                        style: TextStyle(color: palette.textSecondary),
+                      ),
+                      activeColor: palette.primary,
+                      contentPadding: EdgeInsets.zero,
+                    ),
+
+                    const SizedBox(height: 16),
 
                     // Name Input with Search
                     TextFormField(
@@ -342,7 +433,40 @@ class _AddMedicineSheetState extends State<AddMedicineSheet> {
                         ),
                       ),
 
-                    const SizedBox(height: 16),
+                    if (_isScheduled) ...[
+                      const SizedBox(height: 16),
+                      TextFormField(
+                        controller: _durationController,
+                        keyboardType: TextInputType.number,
+                        decoration: InputDecoration(
+                          labelText: 'Duration (days)',
+                          hintText: 'e.g., 7',
+                          prefixIcon: Icon(
+                            Icons.calendar_today,
+                            color: palette.textTertiary,
+                          ),
+                          filled: true,
+                          fillColor: palette.background,
+                          border: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(12),
+                            borderSide: BorderSide.none,
+                          ),
+                        ),
+                        validator: (value) {
+                          if (!_isScheduled) return null;
+                          if (value == null || value.trim().isEmpty) {
+                            return 'Required';
+                          }
+                          final parsed = int.tryParse(value.trim());
+                          if (parsed == null || parsed <= 0) {
+                            return 'Enter valid days';
+                          }
+                          return null;
+                        },
+                      ),
+                    ],
+
+                    SizedBox(height: 16),
 
                     // Dosage
                     TextFormField(
@@ -373,7 +497,9 @@ class _AddMedicineSheetState extends State<AddMedicineSheet> {
                       readOnly: true,
                       onTap: () => _selectTime(context),
                       decoration: InputDecoration(
-                        labelText: 'Time',
+                        labelText: _isScheduled
+                            ? 'Reminder Time'
+                            : 'Time Taken',
                         prefixIcon: Icon(
                           Icons.access_time,
                           color: palette.textTertiary,

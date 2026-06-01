@@ -30,6 +30,12 @@ class Medication extends HiveObject {
   @HiveField(7)
   final DateTime? startDate;
 
+  @HiveField(8)
+  final int? durationDays;
+
+  @HiveField(9, defaultValue: true)
+  final bool isScheduled;
+
   Medication({
     String? id,
     required this.name,
@@ -39,6 +45,8 @@ class Medication extends HiveObject {
     this.instructions,
     this.isSynced = false,
     this.startDate,
+    this.durationDays,
+    this.isScheduled = true,
   }) : id = id ?? 'MED_${const Uuid().v4()}';
 
   Map<String, dynamic> toMap() {
@@ -51,6 +59,8 @@ class Medication extends HiveObject {
       'instructions': instructions,
       'isSynced': isSynced,
       'startDate': startDate?.toIso8601String(),
+      'durationDays': durationDays,
+      'isScheduled': isScheduled,
     };
   }
 
@@ -72,6 +82,10 @@ class Medication extends HiveObject {
       instructions: map['instructions'],
       isSynced: map['isSynced'] ?? false,
       startDate: parsedStartDate,
+      durationDays: map['durationDays'] is int
+          ? map['durationDays'] as int
+          : int.tryParse('${map['durationDays']}'),
+      isScheduled: map['isScheduled'] ?? true,
     );
   }
 }
