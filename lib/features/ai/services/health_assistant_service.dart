@@ -31,7 +31,11 @@ class HealthAssistantService {
     }
 
     final callable = _functions.httpsCallable('healthAssistant');
-    final payload = <String, dynamic>{'query': query};
+    final payload = <String, dynamic>{
+      'query': query,
+      'clientCurrentTime': DateTime.now().toIso8601String(),
+      'clientTimeZone': DateTime.now().timeZoneName,
+    };
     if (imageDataUri != null) {
       payload['imageDataUri'] = imageDataUri;
     }
