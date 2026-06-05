@@ -12,6 +12,7 @@ import '../../profile/screens/profile_setup_screen.dart';
 import '../../profile/provider/profile_provider.dart';
 import '../provider/theme_mode_provider.dart';
 import '../../../auth_gate.dart';
+import '../../../core/services/sync_service.dart';
 
 class SettingsScreen extends StatefulWidget {
   const SettingsScreen({super.key});
@@ -154,8 +155,69 @@ class _SettingsScreenState extends State<SettingsScreen> {
     }
   }
 
+  bool _hasUnsyncedData() {
+    final boxesToCheck = [
+      'user_profile',
+      'medications',
+      'medication_logs',
+      'water_intake_logs',
+      'food_logs',
+      'activity_logs',
+      'workout_logs',
+      'exercise_logs',
+    ];
+
+    for (final boxName in boxesToCheck) {
+      try {
+        if (Hive.isBoxOpen(boxName)) {
+          final box = Hive.box(boxName);
+          final hasUnsynced = box.values.any((e) {
+            try {
+              return (e as dynamic).isSynced == false;
+            } catch (_) {
+              return false;
+            }
+          });
+          if (hasUnsynced) return true;
+        }
+      } catch (e) {
+        debugPrint('Error checking sync status for box $boxName: $e');
+      }
+    }
+    return false;
+  }
+
+  Future<void> _clearAllLocalUserData() async {
+    final boxesToClear = [
+      'user_profile',
+      'medications',
+      'medication_logs',
+      'water_intake_logs',
+      'food_logs',
+      'activity_logs',
+      'workout_plans',
+      'meal_plans',
+      'workout_logs',
+      'exercise_logs',
+      'chat_history',
+    ];
+
+    for (final boxName in boxesToClear) {
+      try {
+        if (Hive.isBoxOpen(boxName)) {
+          await Hive.box(boxName).clear();
+        } else {
+          final box = await Hive.openBox(boxName);
+          await box.clear();
+        }
+      } catch (e) {
+        debugPrint('Error clearing box $boxName: $e');
+      }
+    }
+  }
+
   // 1. Logout Logic
-  Future<void> _signOut(BuildContext context) async {
+  Future<void> _signOut() async {
     final palette = AppTheme.colors(context);
     final confirm = await showDialog<bool>(
       context: context,
@@ -183,22 +245,124 @@ class _SettingsScreenState extends State<SettingsScreen> {
       ),
     );
 
-    if (confirm == true) {
-      final authService = AuthService();
-      await authService.signOut();
+    if (!mounted || confirm != true) return;
 
-      if (context.mounted) {
-        // Force navigation back to AuthGate to reset the app state
-        Navigator.of(context).pushAndRemoveUntil(
-          MaterialPageRoute(builder: (context) => const AuthGate()),
-          (route) => false,
+    // Check if there is unsynced data
+    if (_hasUnsyncedData()) {
+      // Show loading indicator dialog while syncing
+      showDialog(
+        context: context,
+        barrierDismissible: false,
+        builder: (context) => AlertDialog(
+          backgroundColor: palette.surface,
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+          content: Row(
+            children: [
+              const CircularProgressIndicator(),
+              const SizedBox(width: 20),
+              Expanded(
+                child: Text(
+                  "Syncing your data to cloud...",
+                  style: TextStyle(color: palette.textPrimary),
+                ),
+              ),
+            ],
+          ),
+        ),
+      );
+
+      try {
+        // Trigger immediate sync
+        await SyncService.instance.syncNow();
+        // Wait for up to 5 seconds to let sync finish
+        int waitTime = 0;
+        while (_hasUnsyncedData() && waitTime < 5) {
+          await Future.delayed(const Duration(seconds: 1));
+          waitTime++;
+        }
+      } catch (e) {
+        debugPrint('Logout sync failed: $e');
+      }
+
+      // Close the loading dialog
+      if (!mounted) return;
+      Navigator.of(context).pop();
+
+      // If still unsynced (offline or sync failed), warn the user
+      if (_hasUnsyncedData()) {
+        final proceed = await showDialog<bool>(
+          context: context,
+          builder: (context) => AlertDialog(
+            backgroundColor: palette.surface,
+            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+            title: Text("Unsynced Changes!", style: TextStyle(color: palette.error)),
+            content: Text(
+              "We couldn't sync all your latest data to the cloud. Logging out now will delete any unsynced data on this device permanently. Do you want to proceed?",
+              style: TextStyle(color: palette.textSecondary),
+            ),
+            actions: [
+              TextButton(
+                onPressed: () => Navigator.pop(context, false),
+                child: Text(
+                  "Cancel",
+                  style: TextStyle(color: palette.textSecondary),
+                ),
+              ),
+              TextButton(
+                onPressed: () => Navigator.pop(context, true),
+                child: Text("Discard & Log Out", style: TextStyle(color: palette.error)),
+              ),
+            ],
+          ),
         );
+
+        if (!mounted || proceed != true) return;
       }
     }
+
+    // Show a general clean/wipe progress dialog
+    showDialog(
+      context: context,
+      barrierDismissible: false,
+      builder: (context) => AlertDialog(
+        backgroundColor: palette.surface,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+        content: Row(
+          children: [
+            const CircularProgressIndicator(),
+            const SizedBox(width: 20),
+            Expanded(
+              child: Text(
+                "Cleaning local cache...",
+                style: TextStyle(color: palette.textPrimary),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+
+    // Clear all local database contents
+    await _clearAllLocalUserData();
+    if (!mounted) return;
+
+    // Sign out of auth providers
+    final authService = AuthService();
+    await authService.signOut();
+    if (!mounted) return;
+
+    // Close progress dialog
+    Navigator.of(context).pop();
+
+    // Force navigation back to AuthGate to reset the app state
+    Navigator.of(context).pushAndRemoveUntil(
+      MaterialPageRoute(builder: (context) => const AuthGate()),
+      (route) => false,
+    );
   }
 
   // 2. Clear Data Logic
-  Future<void> _clearData(BuildContext context) async {
+  Future<void> _clearData() async {
     final palette = AppTheme.colors(context);
     final confirm = await showDialog<bool>(
       context: context,
@@ -229,24 +393,24 @@ class _SettingsScreenState extends State<SettingsScreen> {
       ),
     );
 
-    if (confirm == true) {
-      // Clear all boxes
-      await Hive.box('medications').clear();
-      await Hive.box('food_logs').clear();
-      await Hive.box('workout_logs').clear();
+    if (!mounted || confirm != true) return;
 
-      if (context.mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: const Text("✅ All data cleared successfully"),
-            backgroundColor: palette.success,
-            behavior: SnackBarBehavior.floating,
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(12),
-            ),
+    // Clear all boxes
+    await Hive.box('medications').clear();
+    await Hive.box('food_logs').clear();
+    await Hive.box('workout_logs').clear();
+
+    if (mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: const Text("✅ All data cleared successfully"),
+          backgroundColor: palette.success,
+          behavior: SnackBarBehavior.floating,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(12),
           ),
-        );
-      }
+        ),
+      );
     }
   }
 
@@ -410,7 +574,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                         iconColor: palette.error,
                         title: "Clear Data",
                         subtitle: "Delete all local health logs",
-                        onTap: () => _clearData(context),
+                        onTap: _clearData,
                       ),
                       Divider(
                         height: 1,
@@ -421,7 +585,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                         iconColor: palette.error,
                         title: "Log Out",
                         subtitle: "Sign out of your account",
-                        onTap: () => _signOut(context),
+                        onTap: _signOut,
                       ),
                     ],
                   ),
