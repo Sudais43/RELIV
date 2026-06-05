@@ -11,6 +11,7 @@ import '../../../core/theme/color_system.dart';
 import 'package:hive_flutter/hive_flutter.dart';
 import '../models/chat_message.dart';
 import '../widgets/date_divider.dart'; // Ensure this file exists
+import 'package:cloud_functions/cloud_functions.dart';
 
 class AIChatScreen extends StatefulWidget {
   const AIChatScreen({super.key});
@@ -180,6 +181,7 @@ class _AIChatScreenState extends State<AIChatScreen> {
 
     // 3. Logic: Get Response from Service
     // The service now handles the try/catch and error messages internally
+    try{
     final response = await _chatService.sendMessage(text);
 
     if (mounted) {
@@ -199,6 +201,31 @@ class _AIChatScreenState extends State<AIChatScreen> {
       });
       unawaited(_appendMessage(aiMessage));
       _scrollToBottom();
+    }
+    }
+    catch (e){
+      if (mounted) {
+      // ✅ Show the actual error so you can debug it
+      final errorText = e is FirebaseFunctionsException
+          ? 'Error (${e.code}): ${e.message}'
+          : 'Something went wrong. Please try again.';
+
+      final errorMessage = ChatMessage(
+        text: errorText,
+        isUser: false,
+        timestamp: DateTime.now(),
+      );
+      setState(() {
+        _isTyping = false;
+        _messages.add(errorMessage);
+        _trimMessagesIfNeeded();
+      });
+      unawaited(_appendMessage(errorMessage));
+      _scrollToBottom();
+
+      // ✅ Also print to console so you can see it during dev
+      debugPrint('healthAssistant error: $e');
+    }
     }
   }
 

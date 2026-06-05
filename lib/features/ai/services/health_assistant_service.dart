@@ -30,7 +30,9 @@ class HealthAssistantService {
       throw StateError('Please sign in before using the health assistant.');
     }
 
-    final callable = _functions.httpsCallable('healthAssistant');
+    final callable = _functions.httpsCallable('healthAssistant', options: HttpsCallableOptions(
+      timeout: const Duration(seconds: 60))
+    );
     final payload = <String, dynamic>{
       'query': query,
       'clientCurrentTime': DateTime.now().toIso8601String(),
