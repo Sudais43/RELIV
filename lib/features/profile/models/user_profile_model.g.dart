@@ -2,10 +2,6 @@
 
 part of 'user_profile_model.dart';
 
-// **************************************************************************
-// TypeAdapterGenerator
-// **************************************************************************
-
 class UserProfileAdapter extends TypeAdapter<UserProfile> {
   @override
   final int typeId = 4;
@@ -30,13 +26,17 @@ class UserProfileAdapter extends TypeAdapter<UserProfile> {
       mealTimings: (fields[10] as List?)?.cast<String>(),
       stressLevel: fields[11] as String?,
       isSynced: fields[12] == null ? false : fields[12] as bool,
+      healthGoal: fields[13] as String?,
+      targetWeightKg: fields[14] as double?,
+      bmi: fields[15] as double?,
+      email: fields[16] as String?,
     );
   }
 
   @override
   void write(BinaryWriter writer, UserProfile obj) {
     writer
-      ..writeByte(13)
+      ..writeByte(17)
       ..writeByte(0)
       ..write(obj.name)
       ..writeByte(1)
@@ -60,10 +60,17 @@ class UserProfileAdapter extends TypeAdapter<UserProfile> {
       ..writeByte(10)
       ..write(obj.mealTimings)
       ..writeByte(11)
-      ..write(obj.stressLevel);
-    writer
+      ..write(obj.stressLevel)
       ..writeByte(12)
-      ..write(obj.isSynced);
+      ..write(obj.isSynced)
+      ..writeByte(13)
+      ..write(obj.healthGoal)
+      ..writeByte(14)
+      ..write(obj.targetWeightKg)
+      ..writeByte(15)
+      ..write(obj.bmi ?? obj.computedBmi)
+      ..writeByte(16)
+      ..write(obj.email);
   }
 
   @override

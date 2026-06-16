@@ -3,8 +3,8 @@ import 'dart:convert';
 import 'package:cloud_functions/cloud_functions.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
-import 'package:hive_flutter/hive_flutter.dart';
 import 'package:uuid/uuid.dart';
+import '../../../core/services/user_hive_scope.dart';
 
 import '../models/health_assistant_response.dart';
 import '../../nutrition/models/meal_plan_model.dart';
@@ -25,6 +25,7 @@ class HealthAssistantService {
     required String query,
     String? imageDataUri,
     String? imageMimeType,
+    bool forceRefresh = false,
   }) async {
     if (_auth.currentUser == null) {
       throw StateError('Please sign in before using the health assistant.');
@@ -37,6 +38,7 @@ class HealthAssistantService {
       'query': query,
       'clientCurrentTime': DateTime.now().toIso8601String(),
       'clientTimeZone': DateTime.now().timeZoneName,
+      'forceRefresh': forceRefresh,
     };
     if (imageDataUri != null) {
       payload['imageDataUri'] = imageDataUri;
@@ -59,9 +61,12 @@ class HealthAssistantService {
               );
   }
 
-  Future<HealthAssistantResponse> fetchDailyInsights() {
+  Future<HealthAssistantResponse> fetchDailyInsights({bool forceRefresh = false}) {
     return callHealthAssistant(
-      query: 'Generate my daily health summary from recent logs.',
+      query: forceRefresh
+          ? 'Generate my daily health summary from recent logs. Include diet-drug interaction analysis with structured metrics interaction_0_med, interaction_0_food, interaction_0_severity, interaction_0_advice for each risk found.'
+          : 'Generate my daily health summary from recent logs.',
+      forceRefresh: forceRefresh,
     );
   }
 
@@ -80,7 +85,7 @@ class HealthAssistantService {
   Future<MealPlan> saveMealPlanSuggestion(
     HealthAssistantSuggestionData suggestion,
   ) async {
-    final box = Hive.box<MealPlan>('meal_plans');
+    final box = UserHive.box<MealPlan>('meal_plans');
     final plan = MealPlan(
       id: 'ai_meal_${const Uuid().v4()}',
       title: suggestion.title,
@@ -102,7 +107,7 @@ class HealthAssistantService {
   Future<WorkoutPlan> saveExercisePlanSuggestion(
     HealthAssistantSuggestionData suggestion,
   ) async {
-    final box = Hive.box<WorkoutPlan>('workout_plans');
+    final box = UserHive.box<WorkoutPlan>('workout_plans');
     final difficulty = (suggestion.metricValue(['difficulty']) ?? 'personalized')
         .trim()
         .toLowerCase();

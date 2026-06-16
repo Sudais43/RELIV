@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../../core/services/user_hive_scope.dart';
 import 'package:hive_flutter/hive_flutter.dart';
 import '../models/medication_model.dart';
 import '../../../core/services/notification_service.dart';
@@ -13,7 +14,7 @@ class MedicationListView extends StatelessWidget {
     final palette = AppTheme.colors(context);
 
     return ValueListenableBuilder<Box<Medication>>(
-      valueListenable: Hive.box<Medication>('medications').listenable(),
+      valueListenable: UserHive.box<Medication>('medications').listenable(),
       builder: (context, box, _) {
         final meds = box.values.toList();
 

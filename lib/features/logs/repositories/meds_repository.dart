@@ -2,10 +2,12 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 import 'package:hive_flutter/hive_flutter.dart';
 import 'package:reliv/features/medication/models/medication_model.dart';
+import '../../../core/services/user_hive_scope.dart';
 
 class MedsRepository {
   final FirebaseFirestore _firestore = FirebaseFirestore.instance;
-  final Box<Medication> _medBox = Hive.box<Medication>('medications');
+
+  Box<Medication> get _medBox => UserHive.box<Medication>('medications');
 
   List<Medication> getAllMeds() {
     return _medBox.values.toList();

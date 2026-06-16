@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../../core/services/user_hive_scope.dart';
 import 'package:health/health.dart';
 import 'package:hive_flutter/hive_flutter.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -228,12 +229,11 @@ class _DashboardScreenState extends State<DashboardScreen>
                   selector: (_, provider) => provider.medications.length,
                   builder: (context, medCount, _) {
                     return ValueListenableBuilder(
-                      valueListenable: Hive.box<WorkoutLog>(
-                        'workout_logs',
+                      valueListenable: UserHive.box<WorkoutLog>('workout_logs',
                       ).listenable(),
                       builder: (context, Box<WorkoutLog> workoutBox, _) {
                         return ValueListenableBuilder(
-                          valueListenable: Hive.box<FoodLog>(
+                          valueListenable: UserHive.box<FoodLog>(
                             'food_logs',
                           ).listenable(),
                           builder: (context, Box<FoodLog> foodBox, _) {
@@ -381,7 +381,7 @@ class _DashboardScreenState extends State<DashboardScreen>
     final today = DateTime.now();
 
     // Exercise logs
-    final workoutBox = Hive.box<WorkoutLog>('workout_logs');
+    final workoutBox = UserHive.box<WorkoutLog>('workout_logs');
     final exerciseCount = workoutBox.values
         .where(
           (log) =>
@@ -392,7 +392,7 @@ class _DashboardScreenState extends State<DashboardScreen>
         .length;
 
     // Nutrition logs
-    final foodBox = Hive.box<FoodLog>('food_logs');
+    final foodBox = UserHive.box<FoodLog>('food_logs');
     final nutritionCount = foodBox.values
         .where(
           (log) =>
@@ -515,7 +515,7 @@ class _DashboardScreenState extends State<DashboardScreen>
 
         // Exercise Progress
         ValueListenableBuilder(
-          valueListenable: Hive.box<WorkoutLog>('workout_logs').listenable(),
+          valueListenable: UserHive.box<WorkoutLog>('workout_logs').listenable(),
           builder: (context, Box<WorkoutLog> box, _) {
             final today = DateTime.now();
             final todayLogs = box.values
@@ -544,7 +544,7 @@ class _DashboardScreenState extends State<DashboardScreen>
 
         // Nutrition Progress
         ValueListenableBuilder(
-          valueListenable: Hive.box<FoodLog>('food_logs').listenable(),
+          valueListenable: UserHive.box<FoodLog>('food_logs').listenable(),
           builder: (context, Box<FoodLog> box, _) {
             final today = DateTime.now();
             final nutritionLogs = box.values
@@ -727,8 +727,8 @@ class _DashboardScreenState extends State<DashboardScreen>
 
     // Calculate Calories (Burned)
     int caloriesBurned = 0;
-    final workoutBox = Hive.box<WorkoutLog>('workout_logs');
-    final activityBox = Hive.box<ActivityLog>('activity_logs');
+    final workoutBox = UserHive.box<WorkoutLog>('workout_logs');
+    final activityBox = UserHive.box<ActivityLog>('activity_logs');
     final today = DateTime.now();
 
     for (var log in workoutBox.values) {

@@ -5,53 +5,65 @@ import '../models/user_profile_model.dart';
 import '../repositories/profile_repository.dart';
 import 'dart:async';
 import '../../../core/services/sync_service.dart';
+import '../../../core/services/user_hive_scope.dart';
 
 class ProfileProvider extends ChangeNotifier {
   final ProfileRepository _repository;
   UserProfile? _profile;
 
   ProfileProvider({ProfileRepository? repository})
-      : _repository = repository ?? ProfileRepository() {
-    _loadProfile();
-  }
+      : _repository = repository ?? ProfileRepository();
 
   UserProfile? get profile => _profile;
 
+  void reloadForCurrentUser() {
+    _loadProfile();
+  }
+
   void _loadProfile() {
+    if (!UserHiveScope.isActive) {
+      _profile = null;
+      notifyListeners();
+      return;
+    }
+
     _profile = _repository.getProfile();
     notifyListeners();
 
-    // Listen to Hive box updates so UI updates immediately when local profile changes
     try {
-      final box = Hive.box<UserProfile>('user_profile');
+      final box = UserHive.box<UserProfile>('user_profile');
       box.watch(key: 'current_user').listen((event) {
-        final updated = box.get('current_user');
-        _profile = updated;
+        _profile = box.get('current_user');
         notifyListeners();
       });
     } catch (e) {
-      // If box isn't open yet, ignore and rely on manual loads
+      debugPrint('ProfileProvider watch failed: $e');
     }
   }
 
   Future<void> saveProfile(UserProfile profile) async {
-    // 1. Save locally
-    await _repository.saveProfileLocally(profile);
-    _profile = profile;
+    final user = FirebaseAuth.instance.currentUser;
+    final enriched = user != null
+        ? profile.copyWith(email: user.email)
+        : profile;
+
+    await _repository.saveProfileLocally(enriched);
+    _profile = enriched;
     notifyListeners();
 
-    // Trigger background sync without blocking the save flow.
     unawaited(SyncService.instance.syncNow());
   }
 
   Future<void> fetchAndSaveProfile() async {
     final user = FirebaseAuth.instance.currentUser;
-    if (user == null) return;
+    if (user == null || !UserHiveScope.isActive) return;
 
-    final remoteProfile = await _repository.fetchProfileFromFirebase(user.uid);
+    final remoteProfile =
+        await _repository.fetchProfileFromFirebase(user.uid);
     if (remoteProfile != null) {
-      await _repository.saveProfileLocally(remoteProfile);
-      _profile = remoteProfile;
+      final withEmail = remoteProfile.copyWith(email: user.email);
+      await _repository.saveProfileLocally(withEmail);
+      _profile = withEmail;
       notifyListeners();
     }
   }

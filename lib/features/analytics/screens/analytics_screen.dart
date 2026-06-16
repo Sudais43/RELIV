@@ -3,9 +3,13 @@ import 'package:animate_do/animate_do.dart';
 import 'package:fl_chart/fl_chart.dart';
 import 'package:hive_flutter/hive_flutter.dart';
 import 'package:provider/provider.dart';
-import 'package:reliv/features/ai/services/chat_service.dart';
+import 'package:reliv/features/ai/models/health_assistant_response.dart';
 import 'package:reliv/features/ai/services/health_assistant_service.dart';
 import 'package:reliv/features/analytics/widgets/ai_assistant_card.dart';
+import 'package:reliv/features/analytics/widgets/diet_drug_interaction_card.dart';
+import 'package:reliv/core/services/insights_service.dart';
+import 'package:reliv/core/services/user_hive_scope.dart';
+import 'package:reliv/features/analytics/models/cached_insights_model.dart';
 
 import '../../../core/theme/app_theme.dart';
 import '../../../core/theme/color_system.dart';
@@ -24,12 +28,32 @@ class AnalyticsScreen extends StatefulWidget {
 }
 
 class _AnalyticsScreenState extends State<AnalyticsScreen> {
-  late final Future<HealthAssistantResponse> _analyticsFuture;
+  Future<CachedInsights>? _insightsFuture;
+  bool _isRefreshing = false;
 
   @override
-  initState() {
+  void initState() {
     super.initState();
-    _analyticsFuture = ChatService().getDailyAnalytics();
+    _loadInsights(forceRefresh: false);
+  }
+
+  void _loadInsights({required bool forceRefresh}) {
+    setState(() {
+      _insightsFuture = InsightsService.instance.loadInsights(
+        forceRefresh: forceRefresh,
+      );
+    });
+  }
+
+  Future<void> _refreshInsights() async {
+    if (_isRefreshing) return;
+    setState(() => _isRefreshing = true);
+    try {
+      _loadInsights(forceRefresh: true);
+      await _insightsFuture;
+    } finally {
+      if (mounted) setState(() => _isRefreshing = false);
+    }
   }
  
   bool _isSameDay(DateTime a, DateTime b) =>
@@ -69,18 +93,40 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final foodBox = Hive.box<FoodLog>('food_logs');
-    final activityBox = Hive.box<ActivityLog>('activity_logs');
-    final workoutBox = Hive.box<WorkoutLog>('workout_logs');
-    final medBox = Hive.box<Medication>('medications');
+    if (!UserHiveScope.isActive) {
+      return const Scaffold(
+        body: Center(child: CircularProgressIndicator()),
+      );
+    }
+
+    final foodBox = UserHive.box<FoodLog>('food_logs');
+    final activityBox = UserHive.box<ActivityLog>('activity_logs');
+    final workoutBox = UserHive.box<WorkoutLog>('workout_logs');
+    final medBox = UserHive.box<Medication>('medications');
     final palette = AppTheme.colors(context);
 
     return Scaffold(
       backgroundColor: palette.background,
       appBar: AppBar(
-        title: const Text('Analytics'),
+        title: const Text('Insights'),
         backgroundColor: Colors.transparent,
         elevation: 0,
+        actions: [
+          IconButton(
+            icon: _isRefreshing
+                ? SizedBox(
+                    width: 20,
+                    height: 20,
+                    child: CircularProgressIndicator(
+                      strokeWidth: 2,
+                      color: palette.primary,
+                    ),
+                  )
+                : const Icon(Icons.sync_rounded),
+            tooltip: 'Refresh AI insights',
+            onPressed: _isRefreshing ? null : _refreshInsights,
+          ),
+        ],
       ),
       body: Container(
         decoration: BoxDecoration(),
@@ -129,10 +175,62 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
 
               const SizedBox(height: 32),
 
-              FadeInUp(
-                duration: const Duration(milliseconds: 400),
-                delay: const Duration(milliseconds: 200),
-                child: AIAssistantCard(analyticsFuture: _analyticsFuture),
+              FutureBuilder<CachedInsights>(
+                future: _insightsFuture,
+                builder: (context, snapshot) {
+                  if (snapshot.connectionState == ConnectionState.waiting &&
+                      snapshot.data == null) {
+                    return const Center(
+                      child: Padding(
+                        padding: EdgeInsets.all(24),
+                        child: CircularProgressIndicator(),
+                      ),
+                    );
+                  }
+
+                  final cached = snapshot.data ??
+                      InsightsService.instance.cached;
+                  if (cached == null) {
+                    return const SizedBox.shrink();
+                  }
+
+                  final responseFuture = Future.value(
+                    HealthAssistantResponse(
+                      chatResponse: cached.chatResponse,
+                      hasSuggestion: cached.hasSuggestion,
+                      suggestionCategory: HealthSuggestionCategoryX.fromString(
+                        cached.suggestionCategory,
+                      ),
+                      suggestionData: cached.hasSuggestion
+                          ? HealthAssistantSuggestionData(
+                              title: cached.suggestionTitle ?? '',
+                              description: cached.suggestionDescription ?? '',
+                              items: cached.suggestionItems,
+                              metrics: cached.suggestionMetrics,
+                            )
+                          : null,
+                    ),
+                  );
+
+                  return Column(
+                    children: [
+                      if (cached.dietDrugInteractions.isNotEmpty) ...[
+                        FadeInUp(
+                          delay: const Duration(milliseconds: 150),
+                          child: DietDrugInteractionCard(
+                            interactions: cached.dietDrugInteractions,
+                          ),
+                        ),
+                        const SizedBox(height: 24),
+                      ],
+                      FadeInUp(
+                        duration: const Duration(milliseconds: 400),
+                        delay: const Duration(milliseconds: 200),
+                        child: AIAssistantCard(analyticsFuture: responseFuture),
+                      ),
+                    ],
+                  );
+                },
               ),
 
               // Chart 1: Calorie Balance (Bar Chart)

@@ -7,9 +7,12 @@ import '../../../core/theme/app_theme.dart';
 import '../../../core/widgets/glass_card.dart';
 import '../../ai/services/health_assistant_service.dart';
 import '../../medication/screens/add_medication_screen.dart';
+import '../../logs/tabs/prescriptions_tab.dart';
 
 class CameraScreen extends StatefulWidget {
-  const CameraScreen({super.key});
+  final bool saveToRecords;
+
+  const CameraScreen({super.key, this.saveToRecords = false});
 
   @override
   State<CameraScreen> createState() => _CameraScreenState();
@@ -46,6 +49,10 @@ class _CameraScreenState extends State<CameraScreen> {
         imageDataUri: imageDataUri,
         imageMimeType: image.mimeType ?? 'image/jpeg',
       );
+
+      if (widget.saveToRecords) {
+        await savePrescriptionFromOcr(response);
+      }
 
       setState(() => _isProcessing = false);
 

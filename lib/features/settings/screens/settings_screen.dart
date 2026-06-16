@@ -3,16 +3,21 @@ import 'package:hive_flutter/hive_flutter.dart';
 import 'package:animate_do/animate_do.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
+import '../../logs/provider/meds_provider.dart';
+import '../../logs/provider/nutrition_provider.dart';
+import '../../logs/provider/workout_provider.dart';
 import 'package:reliv/core/services/notification_service.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/widgets/glass_card.dart';
 import '../../auth/services/auth_service.dart';
 import '../../medication/models/medication_model.dart';
+import '../../profile/screens/reliv_profile_screen.dart';
 import '../../profile/screens/profile_setup_screen.dart';
 import '../../profile/provider/profile_provider.dart';
 import '../provider/theme_mode_provider.dart';
 import '../../../auth_gate.dart';
 import '../../../core/services/sync_service.dart';
+import '../../../core/services/user_hive_scope.dart';
 
 class SettingsScreen extends StatefulWidget {
   const SettingsScreen({super.key});
@@ -107,7 +112,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
 
     if (enabledIds.isEmpty) return;
 
-    final medsBox = Hive.box<Medication>('medications');
+    final medsBox = UserHive.box<Medication>('medications');
     for (final med in medsBox.values) {
       if (!enabledIds.contains(_getMedId(med))) {
         continue;
@@ -156,30 +161,21 @@ class _SettingsScreenState extends State<SettingsScreen> {
   }
 
   bool _hasUnsyncedData() {
-    final boxesToCheck = [
-      'user_profile',
-      'medications',
-      'medication_logs',
-      'water_intake_logs',
-      'food_logs',
-      'activity_logs',
-      'workout_logs',
-      'exercise_logs',
-    ];
+    if (!UserHiveScope.isActive) return false;
+
+    final boxesToCheck = UserHiveScope.userDataBoxNames;
 
     for (final boxName in boxesToCheck) {
       try {
-        if (Hive.isBoxOpen(boxName)) {
-          final box = Hive.box(boxName);
-          final hasUnsynced = box.values.any((e) {
-            try {
-              return (e as dynamic).isSynced == false;
-            } catch (_) {
-              return false;
-            }
-          });
-          if (hasUnsynced) return true;
-        }
+        final box = UserHive.box(boxName);
+        final hasUnsynced = box.values.any((e) {
+          try {
+            return (e as dynamic).isSynced == false;
+          } catch (_) {
+            return false;
+          }
+        });
+        if (hasUnsynced) return true;
       } catch (e) {
         debugPrint('Error checking sync status for box $boxName: $e');
       }
@@ -188,31 +184,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
   }
 
   Future<void> _clearAllLocalUserData() async {
-    final boxesToClear = [
-      'user_profile',
-      'medications',
-      'medication_logs',
-      'water_intake_logs',
-      'food_logs',
-      'activity_logs',
-      'workout_plans',
-      'meal_plans',
-      'workout_logs',
-      'exercise_logs',
-      'chat_history',
-    ];
-
-    for (final boxName in boxesToClear) {
-      try {
-        if (Hive.isBoxOpen(boxName)) {
-          await Hive.box(boxName).clear();
-        } else {
-          final box = await Hive.openBox(boxName);
-          await box.clear();
-        }
-      } catch (e) {
-        debugPrint('Error clearing box $boxName: $e');
-      }
+    if (UserHiveScope.isActive) {
+      await UserHiveScope.clearCurrentUserData();
     }
   }
 
@@ -342,8 +315,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
       ),
     );
 
-    // Clear all local database contents
-    await _clearAllLocalUserData();
+    // Close user-scoped boxes (data stays on disk for this account)
+    await UserHiveScope.logout();
     if (!mounted) return;
 
     // Sign out of auth providers
@@ -395,10 +368,10 @@ class _SettingsScreenState extends State<SettingsScreen> {
 
     if (!mounted || confirm != true) return;
 
-    // Clear all boxes
-    await Hive.box('medications').clear();
-    await Hive.box('food_logs').clear();
-    await Hive.box('workout_logs').clear();
+    await UserHiveScope.clearCurrentUserData();
+    context.read<MedsProvider>().reloadForCurrentUser();
+    context.read<NutritionProvider>().reloadForCurrentUser();
+    context.read<WorkoutProvider>().reloadForCurrentUser();
 
     if (mounted) {
       ScaffoldMessenger.of(context).showSnackBar(
@@ -504,6 +477,26 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 child: GlassCard(
                   child: Column(
                     children: [
+                      // Reliv Profile
+                      _buildMenuItem(
+                        icon: Icons.person_rounded,
+                        iconColor: palette.primary,
+                        title: "Reliv Profile",
+                        subtitle: "View and edit your profile",
+                        onTap: () {
+                          Navigator.push(
+                            context,
+                            MaterialPageRoute(
+                              builder: (_) => const RelivProfileScreen(),
+                            ),
+                          );
+                        },
+                      ),
+                      Divider(
+                        height: 1,
+                        color: palette.textTertiary.withValues(alpha: 0.1),
+                      ),
+
                       // Edit Medical Profile
                       _buildMenuItem(
                         icon: Icons.medical_information_rounded,

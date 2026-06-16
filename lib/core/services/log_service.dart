@@ -4,6 +4,7 @@ import 'package:firebase_auth/firebase_auth.dart';
 import '../../features/exercise/models/exercise_log_model.dart';
 import '../../features/exercise/repositories/exercise_log_repository.dart';
 import 'exercise_service.dart';
+import 'user_hive_scope.dart';
 
 class LogService {
   LogService._();
@@ -13,7 +14,7 @@ class LogService {
   static const String logsBoxName = 'exercise_logs';
   static const Duration duplicateGuardWindow = Duration(seconds: 2);
 
-  Box<ExerciseLog> get logsBox => Hive.box<ExerciseLog>(logsBoxName);
+  Box<ExerciseLog> get logsBox => UserHive.box<ExerciseLog>(logsBoxName);
   final ExerciseLogRepository _repository = ExerciseLogRepository();
 
   final Map<String, DateTime> _recentSubmissions = {};

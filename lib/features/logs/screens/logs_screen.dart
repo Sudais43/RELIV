@@ -3,6 +3,7 @@ import '../../../core/theme/app_theme.dart';
 import '../tabs/meds_tab.dart';
 import '../tabs/nutrition_tab.dart';
 import '../tabs/workout_tab.dart';
+import '../tabs/prescriptions_tab.dart';
 
 class LogsScreen extends StatefulWidget {
   final int initialTabIndex;
@@ -21,8 +22,8 @@ class _LogsScreenState extends State<LogsScreen>
   void initState() {
     super.initState();
     _tabController = TabController(
-      length: 3,
-      initialIndex: widget.initialTabIndex,
+      length: 4,
+      initialIndex: widget.initialTabIndex.clamp(0, 3),
       vsync: this,
     );
   }
@@ -63,12 +64,18 @@ class _LogsScreenState extends State<LogsScreen>
             Tab(text: 'Meds'),
             Tab(text: 'Nutrition'),
             Tab(text: 'Workout'),
+            Tab(text: 'Records'),
           ],
         ),
       ),
       body: TabBarView(
         controller: _tabController,
-        children: const [MedsTab(), NutritionTab(), WorkoutTab()],
+        children: const [
+          MedsTab(),
+          NutritionTab(),
+          WorkoutTab(),
+          PrescriptionsTab(),
+        ],
       ),
     );
   }

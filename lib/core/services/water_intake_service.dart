@@ -9,6 +9,8 @@ import 'package:hive_flutter/hive_flutter.dart';
 import '../../features/logs/models/water_intake_log.dart';
 import '../../features/logs/repositories/water_intake_repository.dart';
 
+import 'user_hive_scope.dart';
+
 class WaterIntakeService {
   WaterIntakeService._();
 
@@ -29,23 +31,10 @@ class WaterIntakeService {
   }
 
   static Future<Box<WaterIntakeLog>> _openBox() async {
-    if (!Hive.isAdapterRegistered(12)) {
-      Hive.registerAdapter(WaterIntakeLogAdapter());
+    if (!UserHiveScope.isActive) {
+      throw StateError('User not signed in');
     }
-
-    if (Hive.isBoxOpen(boxName)) {
-      return Hive.box<WaterIntakeLog>(boxName);
-    }
-
-    try {
-      return await Hive.openBox<WaterIntakeLog>(boxName);
-    } catch (e) {
-      await Hive.initFlutter();
-      if (!Hive.isAdapterRegistered(12)) {
-        Hive.registerAdapter(WaterIntakeLogAdapter());
-      }
-      return await Hive.openBox<WaterIntakeLog>(boxName);
-    }
+    return UserHive.box<WaterIntakeLog>(boxName);
   }
 
   static Future<void> addGlassInBackground({int amount = 1}) async {
@@ -64,7 +53,8 @@ class WaterIntakeService {
   }
 
   static List<WaterIntakeLog> getLogsForDate(DateTime date) {
-    final box = Hive.box<WaterIntakeLog>(boxName);
+    if (!UserHiveScope.isActive) return [];
+    final box = UserHive.box<WaterIntakeLog>(boxName);
     return box.values
         .where((log) => _isSameDay(log.timestamp, date))
         .toList(growable: false);
@@ -75,7 +65,8 @@ class WaterIntakeService {
   }
 
   static Future<void> syncPending(String userId) async {
-    final box = Hive.box<WaterIntakeLog>(boxName);
+    if (!UserHiveScope.isActive) return;
+    final box = UserHive.box<WaterIntakeLog>(boxName);
     final pending = box.values
         .where((log) => !log.isSynced)
         .toList(growable: false);

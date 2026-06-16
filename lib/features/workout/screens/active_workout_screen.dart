@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../../core/services/user_hive_scope.dart';
 import 'package:animate_do/animate_do.dart';
 import 'package:hive/hive.dart';
 import 'package:uuid/uuid.dart';
@@ -35,7 +36,7 @@ class _ActiveWorkoutScreenState extends State<ActiveWorkoutScreen> {
   }
 
   Future<void> _logCompletedExercises() async {
-    final box = Hive.box<WorkoutLog>('workout_logs');
+    final box = UserHive.box<WorkoutLog>('workout_logs');
     final now = DateTime.now();
     final exerciseCount = widget.plan.exercises.length;
 

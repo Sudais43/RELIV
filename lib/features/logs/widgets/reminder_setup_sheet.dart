@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../../core/services/user_hive_scope.dart';
 import 'package:hive_flutter/hive_flutter.dart';
 import 'package:intl/intl.dart';
 import '../../../core/theme/app_theme.dart';
@@ -25,7 +26,7 @@ class _ReminderSetupSheetState extends State<ReminderSetupSheet> {
   }
 
   void _loadMedications() {
-    final box = Hive.box<Medication>('medications');
+    final box = UserHive.box<Medication>('medications');
     final settingsBox = Hive.box('settings');
 
     setState(() {

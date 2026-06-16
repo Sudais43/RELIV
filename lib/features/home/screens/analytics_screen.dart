@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../../core/services/user_hive_scope.dart';
 import 'package:animate_do/animate_do.dart';
 import 'package:fl_chart/fl_chart.dart';
 import 'package:hive_flutter/hive_flutter.dart';
@@ -24,8 +25,8 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> with AutomaticKeepAli
   @override
   Widget build(BuildContext context) {
     super.build(context);
-    final foodBox = Hive.box<FoodLog>('food_logs');
-    final workoutBox = Hive.box<WorkoutLog>('workout_logs');
+    final foodBox = UserHive.box<FoodLog>('food_logs');
+    final workoutBox = UserHive.box<WorkoutLog>('workout_logs');
 
     return Scaffold(
       appBar: AppBar(title: const Text('Analytics')),

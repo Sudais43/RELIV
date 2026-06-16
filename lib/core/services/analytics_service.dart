@@ -1,4 +1,5 @@
 import 'package:hive_flutter/hive_flutter.dart';
+import 'user_hive_scope.dart';
 
 import '../../features/exercise/models/exercise_log_model.dart';
 import '../../features/exercise/models/exercise_model.dart';
@@ -54,7 +55,7 @@ class AnalyticsService {
   }
 
   static double totalCaloriesConsumedToday() {
-    final foodBox = Hive.box<FoodLog>('food_logs');
+    final foodBox = UserHive.box<FoodLog>('food_logs');
     final now = DateTime.now();
     return foodBox.values
         .where((log) => _isSameDay(log.timestamp, now))
@@ -62,7 +63,7 @@ class AnalyticsService {
   }
 
   static double totalCaloriesConsumedForRange(DateTime start, DateTime end) {
-    final foodBox = Hive.box<FoodLog>('food_logs');
+    final foodBox = UserHive.box<FoodLog>('food_logs');
     final cleanedStart = DateTime(start.year, start.month, start.day);
     final cleanedEnd = DateTime(end.year, end.month, end.day, 23, 59, 59, 999);
     return foodBox.values

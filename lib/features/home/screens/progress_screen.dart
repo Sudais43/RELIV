@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../../core/services/user_hive_scope.dart';
 import 'package:hive_flutter/hive_flutter.dart';
 import 'package:fl_chart/fl_chart.dart';
 import '../../../core/theme/app_theme.dart';
@@ -47,7 +48,7 @@ class ProgressScreen extends StatelessWidget {
                     SizedBox(
                       height: 200,
                       child: ValueListenableBuilder<Box<FoodLog>>(
-                        valueListenable: Hive.box<FoodLog>('food_logs').listenable(),
+                        valueListenable: UserHive.box<FoodLog>('food_logs').listenable(),
                         builder: (context, box, _) {
                           return _buildCalorieChart(box);
                         },
@@ -78,7 +79,7 @@ class ProgressScreen extends StatelessWidget {
                     SizedBox(
                       height: 200,
                       child: ValueListenableBuilder<Box<WorkoutLog>>(
-                        valueListenable: Hive.box<WorkoutLog>('workout_logs').listenable(),
+                        valueListenable: UserHive.box<WorkoutLog>('workout_logs').listenable(),
                         builder: (context, box, _) {
                           return _buildActivityChart(box);
                         },
@@ -98,7 +99,7 @@ class ProgressScreen extends StatelessWidget {
                 child: Column(
                   children: [
                     ValueListenableBuilder<Box<FoodLog>>(
-                      valueListenable: Hive.box<FoodLog>('food_logs').listenable(),
+                      valueListenable: UserHive.box<FoodLog>('food_logs').listenable(),
                       builder: (context, box, _) {
                         final totalCals = _getTotalCalories(box);
                         return _StatRow(
@@ -112,7 +113,7 @@ class ProgressScreen extends StatelessWidget {
                     ),
                     const Divider(height: 32),
                     ValueListenableBuilder<Box<WorkoutLog>>(
-                      valueListenable: Hive.box<WorkoutLog>('workout_logs').listenable(),
+                      valueListenable: UserHive.box<WorkoutLog>('workout_logs').listenable(),
                       builder: (context, box, _) {
                         final totalMins = _getTotalMinutes(box);
                         final totalBurned = _getTotalBurned(box);

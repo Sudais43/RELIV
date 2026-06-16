@@ -2,6 +2,7 @@ import 'package:hive/hive.dart';
 import '../../features/medication/models/medication_model.dart';
 import '../../features/nutrition/models/food_model.dart';
 import '../../features/workout/models/workout_log_model.dart';
+import 'user_hive_scope.dart';
 
 /// Centralized service for accessing and normalizing health data across the app
 /// This ensures all screens read from consistent data sources and can prepare
@@ -17,9 +18,9 @@ class HealthDataService {
   HealthDataService._internal();
 
   // Hive box getters for type-safe access
-  Box<Medication> get medicationsBox => Hive.box<Medication>('medications');
-  Box<FoodLog> get foodLogsBox => Hive.box<FoodLog>('food_logs');
-  Box<WorkoutLog> get workoutLogsBox => Hive.box<WorkoutLog>('workout_logs');
+  Box<Medication> get medicationsBox => UserHive.box<Medication>('medications');
+  Box<FoodLog> get foodLogsBox => UserHive.box<FoodLog>('food_logs');
+  Box<WorkoutLog> get workoutLogsBox => UserHive.box<WorkoutLog>('workout_logs');
 
   /// Get all medications
   List<Medication> getAllMedications() {

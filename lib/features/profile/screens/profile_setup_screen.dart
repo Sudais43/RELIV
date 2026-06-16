@@ -34,6 +34,8 @@ class _ProfileSetupScreenState extends State<ProfileSetupScreen> {
   double _heightCm = 170;
   double _weightKg = 70;
   String _activityLevel = 'Medium';
+  String? _healthGoal;
+  double? _targetWeightKg;
 
   // Step 4: Lifestyle
   TimeOfDay _wakeTime = const TimeOfDay(hour: 7, minute: 0);
@@ -59,6 +61,8 @@ class _ProfileSetupScreenState extends State<ProfileSetupScreen> {
       _heightCm = p.heightCm;
       _weightKg = p.weightKg;
       _activityLevel = p.activityLevel;
+      _healthGoal = p.healthGoal;
+      _targetWeightKg = p.targetWeightKg;
       _stressLevel = p.stressLevel ?? 'Moderate';
       _allergies = List.from(p.allergies);
       _conditions = List.from(p.conditions);
@@ -129,6 +133,8 @@ class _ProfileSetupScreenState extends State<ProfileSetupScreen> {
       sleepWindow: '${_formatTime(_wakeTime)}-${_formatTime(_sleepTime)}',
       mealTimings: _mealTimings,
       stressLevel: _stressLevel,
+      healthGoal: _healthGoal,
+      targetWeightKg: _targetWeightKg,
     );
 
     try {
@@ -423,6 +429,66 @@ class _ProfileSetupScreenState extends State<ProfileSetupScreen> {
             max: 200,
             activeColor: palette.primary,
             onChanged: (val) => setState(() => _weightKg = val.clamp(30, 200).toDouble()),
+          ),
+
+          const SizedBox(height: 32),
+          Text('Health Goal (optional)', style: AppTheme.subHeader(context: context).copyWith(fontSize: 16)),
+          const SizedBox(height: 12),
+          Wrap(
+            spacing: 8,
+            runSpacing: 8,
+            children: [
+              'Lose weight',
+              'Gain muscle',
+              'Maintain weight',
+              'Manage condition',
+              'General wellness',
+            ].map((goal) {
+              final isSelected = _healthGoal == goal;
+              return ChoiceChip(
+                label: Text(goal),
+                selected: isSelected,
+                onSelected: (selected) {
+                  setState(() => _healthGoal = selected ? goal : null);
+                },
+                selectedColor: palette.primary,
+                labelStyle: TextStyle(
+                  color: isSelected ? palette.surface : palette.textPrimary,
+                ),
+              );
+            }).toList(),
+          ),
+          if (_healthGoal == 'Lose weight' || _healthGoal == 'Gain muscle') ...[
+            const SizedBox(height: 24),
+            Text(
+              'Target weight: ${(_targetWeightKg ?? _weightKg).round()} kg',
+              style: AppTheme.subHeader(context: context).copyWith(fontSize: 16),
+            ),
+            Slider(
+              value: (_targetWeightKg ?? _weightKg).clamp(30, 200).toDouble(),
+              min: 30,
+              max: 200,
+              activeColor: palette.primary,
+              onChanged: (val) => setState(() => _targetWeightKg = val),
+            ),
+          ],
+          const SizedBox(height: 16),
+          GlassCard(
+            child: Padding(
+              padding: const EdgeInsets.all(16),
+              child: Row(
+                children: [
+                  Icon(Icons.monitor_weight_outlined, color: palette.primary),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Text(
+                      'Estimated BMI: ${(_weightKg / ((_heightCm / 100) * (_heightCm / 100))).toStringAsFixed(1)}',
+                      style: AppTheme.body(context: context).copyWith(fontWeight: FontWeight.w600),
+                    ),
+                  ),
+                ],
+              ),
+            ),
           ),
 
           const SizedBox(height: 32),

@@ -3,9 +3,12 @@ import 'package:flutter/material.dart';
 import 'package:hive_flutter/hive_flutter.dart';
 import '../../nutrition/models/food_model.dart';
 
+import '../../../core/services/user_hive_scope.dart';
+
 class NutritionRepository {
   final FirebaseFirestore _firestore = FirebaseFirestore.instance;
-  final Box<FoodLog> _foodBox = Hive.box<FoodLog>('food_logs');
+
+  Box<FoodLog> get _foodBox => UserHive.box<FoodLog>('food_logs');
 
   List<FoodLog> getAllFoodLogs() {
     return _foodBox.values.toList();

@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import '../../../core/services/user_hive_scope.dart';
 import 'package:hive_flutter/hive_flutter.dart';
 import 'package:provider/provider.dart';
 import 'package:reliv/core/widgets/app_alert_box.dart';
@@ -171,7 +172,7 @@ class _AddMedicineSheetState extends State<AddMedicineSheet> {
       timeTaken: _resolveLogTime(),
     );
 
-    final logsBox = Hive.box<LogModel.Medication>('medication_logs');
+    final logsBox = UserHive.box<LogModel.Medication>('medication_logs');
     await logsBox.put(logEntry.id, logEntry);
   }
 

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../../core/services/user_hive_scope.dart';
 import 'package:hive/hive.dart';
 import 'package:uuid/uuid.dart';
 import '../../../core/theme/app_theme.dart';
@@ -53,7 +54,7 @@ class _CreateWorkoutScreenState extends State<CreateWorkoutScreen> {
         exercises: _exercises,
       );
 
-      final box = Hive.box<WorkoutPlan>('workout_plans');
+      final box = UserHive.box<WorkoutPlan>('workout_plans');
       box.add(newPlan);
 
       Navigator.pop(context);

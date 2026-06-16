@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../../core/services/user_hive_scope.dart';
 import 'package:hive_flutter/hive_flutter.dart';
 import 'package:intl/intl.dart';
 import '../../../core/theme/app_theme.dart';
@@ -11,7 +12,7 @@ class ActivityLogList extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return ValueListenableBuilder<Box<ActivityLog>>(
-      valueListenable: Hive.box<ActivityLog>('activity_logs').listenable(),
+      valueListenable: UserHive.box<ActivityLog>('activity_logs').listenable(),
       builder: (context, box, _) {
         if (box.isEmpty) {
           return const Center(

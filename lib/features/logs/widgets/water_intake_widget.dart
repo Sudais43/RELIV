@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:hive_flutter/hive_flutter.dart';
 import '../../../core/theme/app_theme.dart';
+import '../../../core/services/user_hive_scope.dart';
 import '../../../core/services/water_intake_service.dart';
 import '../models/water_intake_log.dart';
 
@@ -35,7 +36,7 @@ class _WaterIntakeWidgetState extends State<WaterIntakeWidget> {
     final palette = AppTheme.colors(context);
 
     return ValueListenableBuilder<Box<WaterIntakeLog>>(
-      valueListenable: Hive.box<WaterIntakeLog>(
+      valueListenable: UserHive.box<WaterIntakeLog>(
         WaterIntakeService.boxName,
       ).listenable(),
       builder: (context, box, child) {

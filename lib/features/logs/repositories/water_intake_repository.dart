@@ -2,12 +2,13 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 import 'package:hive_flutter/hive_flutter.dart';
 import '../models/water_intake_log.dart';
+import '../../../core/services/user_hive_scope.dart';
 
 class WaterIntakeRepository {
   final FirebaseFirestore _firestore = FirebaseFirestore.instance;
-  final Box<WaterIntakeLog> _waterBox = Hive.box<WaterIntakeLog>(
-    'water_intake_logs',
-  );
+
+  Box<WaterIntakeLog> get _waterBox =>
+      UserHive.box<WaterIntakeLog>('water_intake_logs');
 
   List<WaterIntakeLog> getAllLogs() {
     return _waterBox.values.toList();

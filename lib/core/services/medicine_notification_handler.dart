@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'user_hive_scope.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:hive_flutter/hive_flutter.dart';
@@ -48,7 +49,7 @@ class MedicineNotificationHandler {
       }
 
       // Get the original medication from the medication box
-      final medicationBox = Hive.box<PlanModel.Medication>('medications');
+      final medicationBox = UserHive.box<PlanModel.Medication>('medications');
       final originalMed = medicationBox.values.firstWhere(
         (med) => med.id == medicationId,
         orElse: () =>
@@ -70,7 +71,7 @@ class MedicineNotificationHandler {
       );
 
       // Save locally to logs box
-      final logsBox = Hive.box('medication_logs');
+      final logsBox = UserHive.box('medication_logs');
       await logsBox.put(logEntry.id, logEntry);
 
       // Attempt to sync to Firebase
@@ -130,7 +131,7 @@ class MedicineNotificationHandler {
       //     .set(logEntry.toMap());
 
       logEntry.isSynced = true;
-      final logsBox = Hive.box('medication_logs');
+      final logsBox = UserHive.box('medication_logs');
       await logsBox.put(logEntry.id, logEntry);
 
       debugPrint('Medicine log synced: ${logEntry.id}');
@@ -187,7 +188,7 @@ class MedicineNotificationHandler {
   /// Get medicine logs for a specific date
   List<LogModel.Medication> getMedicineLogsForDate(DateTime date) {
     try {
-      final logsBox = Hive.box('medication_logs');
+      final logsBox = UserHive.box('medication_logs');
       final logs = logsBox.values.cast<LogModel.Medication>().toList();
 
       return logs.where((log) {
@@ -204,7 +205,7 @@ class MedicineNotificationHandler {
   /// Get all medicine logs
   List<LogModel.Medication> getAllMedicineLogs() {
     try {
-      final logsBox = Hive.box('medication_logs');
+      final logsBox = UserHive.box('medication_logs');
       return logsBox.values.cast<LogModel.Medication>().toList();
     } catch (e) {
       debugPrint('Error getting medicine logs: $e');

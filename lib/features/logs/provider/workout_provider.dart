@@ -2,21 +2,28 @@ import 'package:flutter/material.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import '../../workout/models/workout_log_model.dart';
 import '../repositories/workout_repository.dart';
+import '../../../core/services/user_hive_scope.dart';
 
 class WorkoutProvider extends ChangeNotifier {
   final WorkoutRepository _repository;
   List<WorkoutLog> _workoutLogs = [];
 
   WorkoutProvider({WorkoutRepository? repository})
-    : _repository = repository ?? WorkoutRepository() {
+    : _repository = repository ?? WorkoutRepository();
+
+  List<WorkoutLog> get workoutLogs => _workoutLogs;
+
+  void reloadForCurrentUser() {
     loadWorkoutLogs();
     syncPendingLogs();
   }
 
-
-  List<WorkoutLog> get workoutLogs => _workoutLogs;
-
   void loadWorkoutLogs() {
+    if (!UserHiveScope.isActive) {
+      _workoutLogs = [];
+      notifyListeners();
+      return;
+    }
     _workoutLogs = _repository.getAllWorkoutLogs();
     // Sort by timestamp descending
     _workoutLogs.sort((a, b) => b.timestamp.compareTo(a.timestamp));

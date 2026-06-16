@@ -2,20 +2,28 @@ import 'package:flutter/material.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import '../../nutrition/models/food_model.dart';
 import '../repositories/nutrition_repository.dart';
+import '../../../core/services/user_hive_scope.dart';
 
 class NutritionProvider extends ChangeNotifier {
   final NutritionRepository _repository;
   List<FoodLog> _foodLogs = [];
 
   NutritionProvider({NutritionRepository? repository})
-    : _repository = repository ?? NutritionRepository() {
+    : _repository = repository ?? NutritionRepository();
+
+  List<FoodLog> get foodLogs => _foodLogs;
+
+  void reloadForCurrentUser() {
     loadFoodLogs();
     syncPendingLogs();
   }
 
-  List<FoodLog> get foodLogs => _foodLogs;
-
   void loadFoodLogs() {
+    if (!UserHiveScope.isActive) {
+      _foodLogs = [];
+      notifyListeners();
+      return;
+    }
     _foodLogs = _repository.getAllFoodLogs();
     // Sort by timestamp descending
     _foodLogs.sort((a, b) => b.timestamp.compareTo(a.timestamp));

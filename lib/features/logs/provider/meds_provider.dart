@@ -4,20 +4,28 @@ import 'package:flutter/material.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:reliv/features/medication/models/medication_model.dart';
 import '../repositories/meds_repository.dart';
+import '../../../core/services/user_hive_scope.dart';
 
 class MedsProvider extends ChangeNotifier {
   final MedsRepository _repository;
   List<Medication> _medications = [];
 
   MedsProvider({MedsRepository? repository})
-    : _repository = repository ?? MedsRepository() {
+    : _repository = repository ?? MedsRepository();
+
+  List<Medication> get medications => _medications;
+
+  void reloadForCurrentUser() {
     loadMedications();
     syncPendingLogs();
   }
 
-  List<Medication> get medications => _medications;
-
   void loadMedications() {
+    if (!UserHiveScope.isActive) {
+      _medications = [];
+      notifyListeners();
+      return;
+    }
     final allMeds = _repository.getAllMeds();
     final today = DateTime.now();
     final todayDate = DateTime(today.year, today.month, today.day);

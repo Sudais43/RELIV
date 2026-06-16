@@ -12,6 +12,8 @@ import 'features/onboarding/screens/onboarding_screen.dart';
 import 'features/profile/screens/profile_setup_screen.dart';
 import 'features/profile/provider/profile_provider.dart';
 import 'core/services/sync_service.dart';
+import 'core/services/user_hive_scope.dart';
+import 'features/logs/repositories/prescription_repository.dart';
 
 class AuthGate extends StatefulWidget {
   const AuthGate({super.key});
@@ -24,6 +26,7 @@ class _AuthGateState extends State<AuthGate> {
   bool _isSyncing = false;
   String? _lastUserId;
   bool _syncAttempted = false;
+  bool _scopeReady = false;
 
   @override
   Widget build(BuildContext context) {
@@ -32,32 +35,37 @@ class _AuthGateState extends State<AuthGate> {
       builder: (context, snapshot) {
         final user = snapshot.data;
 
-        // Reset state if user changes
         if (user?.uid != _lastUserId) {
           _lastUserId = user?.uid;
           _isSyncing = false;
           _syncAttempted = false;
+          _scopeReady = false;
         }
 
         if (user != null) {
+          if (!_scopeReady) {
+            WidgetsBinding.instance.addPostFrameCallback((_) {
+              _activateUserScope(context, user.uid);
+            });
+            return const Scaffold(
+              body: Center(child: CircularProgressIndicator()),
+            );
+          }
+
           return Consumer<ProfileProvider>(
             builder: (context, profileProvider, _) {
               final profile = profileProvider.profile;
 
-              // If we have a profile, we're good to go
               if (profile != null) {
                 return const MainScaffold();
               }
 
-              // If no profile, we need to try syncing first
               if (!_syncAttempted && !_isSyncing) {
-                // Schedule the sync for the next frame to avoid building-during-build error
                 WidgetsBinding.instance.addPostFrameCallback((_) {
                   _syncProfile(context);
                 });
               }
 
-              // Show loading while syncing
               if (_isSyncing || (!_syncAttempted && profile == null)) {
                 return const Scaffold(
                   body: Center(
@@ -66,20 +74,25 @@ class _AuthGateState extends State<AuthGate> {
                       children: [
                         CircularProgressIndicator(),
                         SizedBox(height: 16),
-                        Text('Checking for existing profile...'),
+                        Text('Loading your health data...'),
                       ],
                     ),
                   ),
                 );
               }
 
-              // If syncing finished and profile is STILL null, show setup
               return const ProfileSetupScreen();
             },
           );
         }
 
-        // Unauthenticated State
+        if (_scopeReady) {
+          WidgetsBinding.instance.addPostFrameCallback((_) {
+            UserHiveScope.logout();
+            if (mounted) setState(() => _scopeReady = false);
+          });
+        }
+
         final settingsBox = Hive.box('settings');
         return ValueListenableBuilder(
           valueListenable: settingsBox.listenable(
@@ -98,6 +111,25 @@ class _AuthGateState extends State<AuthGate> {
     );
   }
 
+  Future<void> _activateUserScope(BuildContext context, String uid) async {
+    if (!mounted || _scopeReady) return;
+
+    try {
+      await UserHiveScope.activateUser(uid);
+
+      context.read<ProfileProvider>().reloadForCurrentUser();
+      context.read<MedsProvider>().reloadForCurrentUser();
+      context.read<NutritionProvider>().reloadForCurrentUser();
+      context.read<WorkoutProvider>().reloadForCurrentUser();
+
+      if (mounted) {
+        setState(() => _scopeReady = true);
+      }
+    } catch (e) {
+      debugPrint('AuthGate: failed to activate user scope: $e');
+    }
+  }
+
   Future<void> _syncProfile(BuildContext context) async {
     if (!mounted || _isSyncing) return;
 
@@ -113,6 +145,7 @@ class _AuthGateState extends State<AuthGate> {
       final medsProvider = context.read<MedsProvider>();
       final nutritionProvider = context.read<NutritionProvider>();
       final workoutProvider = context.read<WorkoutProvider>();
+      final prescriptionRepo = PrescriptionRepository();
 
       await Future.wait([
         profileProvider.fetchAndSaveProfile(),
@@ -121,6 +154,9 @@ class _AuthGateState extends State<AuthGate> {
         workoutProvider.fetchAndSaveWorkoutLogs(),
         SyncService.instance.fetchAndSaveActivityLogs(currentUser.uid),
         SyncService.instance.fetchAndSaveExerciseLogs(currentUser.uid),
+        prescriptionRepo.fetchFromFirebase(currentUser.uid).then(
+              (records) => prescriptionRepo.saveAllLocally(records),
+            ),
       ]).timeout(const Duration(seconds: 15));
     } catch (e) {
       debugPrint("AuthGate: Data sync failed or timed out: $e");

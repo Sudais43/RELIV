@@ -2,10 +2,13 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 import 'package:hive_flutter/hive_flutter.dart';
 import '../models/user_profile_model.dart';
+import '../../../core/services/user_hive_scope.dart';
 
 class ProfileRepository {
   final FirebaseFirestore _firestore = FirebaseFirestore.instance;
-  final Box<UserProfile> _profileBox = Hive.box<UserProfile>('user_profile');
+
+  Box<UserProfile> get _profileBox =>
+      UserHive.box<UserProfile>('user_profile');
 
   UserProfile? getProfile() {
     return _profileBox.get('current_user');

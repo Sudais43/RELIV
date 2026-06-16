@@ -5,7 +5,6 @@ import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
 import 'package:hive_flutter/hive_flutter.dart';
 import 'package:reliv/auth_gate.dart';
-import 'package:reliv/core/services/log_service.dart';
 import 'package:reliv/firebase_options.dart';
 import 'package:provider/provider.dart';
 import 'features/logs/provider/meds_provider.dart';
@@ -30,6 +29,8 @@ import 'core/services/data_reference_service.dart';
 import 'core/services/exercise_service.dart';
 import 'core/services/sync_service.dart';
 import 'core/services/hive_legacy_adapters.dart';
+import 'features/logs/models/prescription_record_model.dart';
+import 'features/analytics/models/cached_insights_model.dart';
 import 'core/services/local_data_handler.dart';
 import 'core/services/meal_search_handler.dart';
 import 'features/exercise/models/exercise_model.dart' as exercise_catalog;
@@ -71,21 +72,16 @@ void main() async {
     // Register medication log adapter
     Hive.registerAdapter(MedicationLog.MedicationAdapter());
     Hive.registerAdapter(WaterIntakeLogAdapter());
+    Hive.registerAdapter(PrescriptionRecordAdapter());
+    Hive.registerAdapter(CachedInsightsAdapter());
+    Hive.registerAdapter(DietDrugInteractionAdapter());
 
-    await Hive.openBox<UserProfile>('user_profile');
+    // Device-wide settings and reference catalogs only — user data boxes
+    // are opened per-UID via UserHiveScope.activateUser() after sign-in.
     await Hive.openBox('settings');
-    await Hive.openBox<Medication>('medications');
-    await Hive.openBox<MedicationLog.Medication>('medication_logs');
-    await Hive.openBox<WaterIntakeLog>('water_intake_logs');
-    await Hive.openBox<FoodLog>('food_logs');
-    await Hive.openBox<ActivityLog>('activity_logs');
-    await Hive.openBox<WorkoutPlan>('workout_plans');
-    await Hive.openBox<MealPlan>('meal_plans');
-    await Hive.openBox<WorkoutLog>('workout_logs');
     await Hive.openBox<exercise_catalog.Exercise>(
       ExerciseService.exercisesBoxName,
     );
-    await Hive.openBox<exercise_log.ExerciseLog>(LogService.logsBoxName);
 
     runApp(
       MultiProvider(

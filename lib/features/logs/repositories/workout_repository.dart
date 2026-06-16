@@ -3,9 +3,13 @@ import 'package:flutter/material.dart';
 import 'package:hive_flutter/hive_flutter.dart';
 import '../../workout/models/workout_log_model.dart';
 
+import '../../../core/services/user_hive_scope.dart';
+
 class WorkoutRepository {
   final FirebaseFirestore _firestore = FirebaseFirestore.instance;
-  final Box<WorkoutLog> _workoutLogBox = Hive.box<WorkoutLog>('workout_logs');
+
+  Box<WorkoutLog> get _workoutLogBox =>
+      UserHive.box<WorkoutLog>('workout_logs');
 
   List<WorkoutLog> getAllWorkoutLogs() {
     return _workoutLogBox.values.toList();
