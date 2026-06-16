@@ -136,6 +136,54 @@ class HealthService {
     }
   }
 
+  Future<int> getStepsForDay(DateTime day, {bool ensurePermissions = false}) async {
+    await _ensureConfigured();
+
+    if (ensurePermissions) {
+      final hasPermissions = await requestPermissions();
+      if (!hasPermissions) return 0;
+    }
+
+    final start = DateTime(day.year, day.month, day.day);
+    final end = start.add(const Duration(days: 1));
+
+    try {
+      final steps = await _health.getTotalStepsInInterval(start, end);
+      if (steps != null && steps > 0) return steps;
+
+      final points = await _health.getHealthDataFromTypes(
+        startTime: start,
+        endTime: end,
+        types: [HealthDataType.STEPS],
+      );
+      final deduped = _health.removeDuplicates(points);
+      return deduped.fold<int>(0, (sum, point) {
+        final value = point.value;
+        if (value is NumericHealthValue) {
+          return sum + value.numericValue.toInt();
+        }
+        return sum;
+      });
+    } catch (e) {
+      _log('Error fetching steps for $day: $e');
+      return 0;
+    }
+  }
+
+  Future<List<int>> getWeeklySteps({bool ensurePermissions = false}) async {
+    final now = DateTime.now();
+    final days = List.generate(
+      7,
+      (i) => DateTime(now.year, now.month, now.day)
+          .subtract(Duration(days: 6 - i)),
+    );
+    final results = <int>[];
+    for (final day in days) {
+      results.add(await getStepsForDay(day, ensurePermissions: ensurePermissions));
+    }
+    return results;
+  }
+
   Future<int> getTodaySteps({bool ensurePermissions = true}) async {
     await _ensureConfigured();
 

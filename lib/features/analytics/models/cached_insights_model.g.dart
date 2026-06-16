@@ -4,7 +4,7 @@ part of 'cached_insights_model.dart';
 
 class CachedInsightsAdapter extends TypeAdapter<CachedInsights> {
   @override
-  final int typeId = 21;
+  final int typeId = 24;
 
   @override
   CachedInsights read(BinaryReader reader) {
@@ -66,7 +66,7 @@ class CachedInsightsAdapter extends TypeAdapter<CachedInsights> {
 
 class DietDrugInteractionAdapter extends TypeAdapter<DietDrugInteraction> {
   @override
-  final int typeId = 22;
+  final int typeId = 25;
 
   @override
   DietDrugInteraction read(BinaryReader reader) {

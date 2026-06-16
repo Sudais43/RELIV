@@ -2,7 +2,7 @@ import 'package:hive/hive.dart';
 
 part 'prescription_record_model.g.dart';
 
-@HiveType(typeId: 20)
+@HiveType(typeId: 23)
 class PrescriptionRecord extends HiveObject {
   @HiveField(0)
   final String id;

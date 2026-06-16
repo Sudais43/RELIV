@@ -2,7 +2,7 @@ import 'package:hive/hive.dart';
 
 part 'cached_insights_model.g.dart';
 
-@HiveType(typeId: 21)
+@HiveType(typeId: 24)
 class CachedInsights extends HiveObject {
   @HiveField(0)
   final String chatResponse;
@@ -48,7 +48,7 @@ class CachedInsights extends HiveObject {
   }) : cachedAt = cachedAt ?? DateTime.now();
 }
 
-@HiveType(typeId: 22)
+@HiveType(typeId: 25)
 class DietDrugInteraction extends HiveObject {
   @HiveField(0)
   final String medication;

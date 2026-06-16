@@ -18,6 +18,7 @@ import '../../activity/models/activity_model.dart';
 import '../../../core/services/health_service.dart';
 import '../../analytics/screens/analytics_screen.dart';
 import '../../logs/screens/logs_screen.dart';
+import '../widgets/calories_steps_comparison_card.dart';
 
 class DashboardScreen extends StatefulWidget {
   const DashboardScreen({super.key});
@@ -33,7 +34,7 @@ class _DashboardScreenState extends State<DashboardScreen>
 
   final HealthService _healthService = HealthService();
   int _steps = 0;
-  double _heartRate = 0.0;
+  List<int> _weeklySteps = List.filled(7, 0);
   bool _isFetchingHealth = false;
   bool _healthPermissionDenied = false;
   HealthConnectSdkStatus? _healthConnectStatus;
@@ -71,7 +72,7 @@ class _DashboardScreenState extends State<DashboardScreen>
         setState(() {
           _healthPermissionDenied = false;
           _steps = 0;
-          _heartRate = 0.0;
+          _weeklySteps = List.filled(7, 0);
         });
       }
       _isFetchingHealth = false;
@@ -95,7 +96,7 @@ class _DashboardScreenState extends State<DashboardScreen>
         setState(() {
           _healthPermissionDenied = true;
           _steps = 0;
-          _heartRate = 0.0;
+          _weeklySteps = List.filled(7, 0);
         });
       }
       _isFetchingHealth = false;
@@ -103,13 +104,13 @@ class _DashboardScreenState extends State<DashboardScreen>
     }
 
     final steps = await _healthService.getTodaySteps();
-    final hr = await _healthService.getLatestHeartRate();
+    final weeklySteps = await _healthService.getWeeklySteps();
     if (mounted) {
-      if (_steps != steps || _heartRate != hr) {
+      if (_steps != steps || _weeklySteps.toString() != weeklySteps.toString()) {
         setState(() {
           _healthPermissionDenied = false;
           _steps = steps;
-          _heartRate = hr;
+          _weeklySteps = weeklySteps;
         });
       }
     }
@@ -306,12 +307,12 @@ class _DashboardScreenState extends State<DashboardScreen>
     if (needsInstall) {
       title = 'Install Health Connect';
       message =
-          'Install or update Health Connect to enable steps and heart rate.';
+          'Install or update Health Connect to enable step tracking.';
       icon = Icons.download_rounded;
     } else if (_healthPermissionDenied) {
       title = 'Health permissions required';
       message =
-          'Grant Health Connect permissions to show steps and heart rate.';
+          'Grant Health Connect permissions to show your daily steps.';
       icon = Icons.privacy_tip_outlined;
     }
 
@@ -667,14 +668,14 @@ class _DashboardScreenState extends State<DashboardScreen>
   }
 
   Widget _buildHealthMetricsGrid(ColorPalette palette, UserProfile? profile) {
-    // Calculate BMI if profile exists
-    String bmiValue = "--";
-    Color bmiColor = palette.textPrimary;
+    const stepsGoal = 10000;
 
+    double bmi = 0;
+    String bmiLabel = '--';
+    Color bmiColor = palette.textPrimary;
     if (profile != null && profile.heightCm > 0 && profile.weightKg > 0) {
-      final heightM = profile.heightCm / 100;
-      final bmi = profile.weightKg / (heightM * heightM);
-      bmiValue = bmi.toStringAsFixed(1);
+      bmi = profile.computedBmi;
+      bmiLabel = bmi.toStringAsFixed(1);
       if (bmi < 18.5) {
         bmiColor = palette.info;
       } else if (bmi < 25) {
@@ -686,37 +687,27 @@ class _DashboardScreenState extends State<DashboardScreen>
       }
     }
 
-    int calories = 0;
-
-    // Calculate Calories Target (BMR based on Harris-Benedict Equation)
-    int targetCalories = 2000; // Default
+    int targetCalories = 2000;
     if (profile != null &&
         profile.heightCm > 0 &&
         profile.weightKg > 0 &&
         profile.age > 0) {
       double bmr;
       if (profile.gender.toLowerCase() == 'male') {
-        bmr =
-            88.362 +
+        bmr = 88.362 +
             (13.397 * profile.weightKg) +
             (4.799 * profile.heightCm) -
             (5.677 * profile.age);
       } else {
-        bmr =
-            447.593 +
+        bmr = 447.593 +
             (9.247 * profile.weightKg) +
             (3.098 * profile.heightCm) -
             (4.330 * profile.age);
       }
-
-      // Activity multiplier
-      double multiplier = 1.2; // Sedentary
+      double multiplier = 1.55;
       switch (profile.activityLevel.toLowerCase()) {
         case 'low':
           multiplier = 1.2;
-          break;
-        case 'medium':
-          multiplier = 1.55;
           break;
         case 'high':
           multiplier = 1.9;
@@ -725,142 +716,114 @@ class _DashboardScreenState extends State<DashboardScreen>
       targetCalories = (bmr * multiplier).toInt();
     }
 
-    // Calculate Calories (Burned)
-    int caloriesBurned = 0;
     final workoutBox = UserHive.box<WorkoutLog>('workout_logs');
     final activityBox = UserHive.box<ActivityLog>('activity_logs');
-    final today = DateTime.now();
+    final now = DateTime.now();
+    final weekDays = List.generate(
+      7,
+      (i) => DateTime(now.year, now.month, now.day)
+          .subtract(Duration(days: 6 - i)),
+    );
 
-    for (var log in workoutBox.values) {
-      if (log.timestamp.year == today.year &&
-          log.timestamp.month == today.month &&
-          log.timestamp.day == today.day) {
-        caloriesBurned += log.caloriesBurned.toInt();
+    int todayCaloriesBurned = 0;
+    final weeklyCalories = List<int>.filled(7, 0);
+
+    for (var i = 0; i < weekDays.length; i++) {
+      final day = weekDays[i];
+      for (final log in workoutBox.values) {
+        if (_isSameDay(log.timestamp, day)) {
+          weeklyCalories[i] += log.caloriesBurned.toInt();
+        }
+      }
+      for (final log in activityBox.values) {
+        if (_isSameDay(log.timestamp, day)) {
+          weeklyCalories[i] += (log.caloriesBurned ?? 0).toInt();
+        }
+      }
+      if (_isSameDay(day, now)) {
+        todayCaloriesBurned = weeklyCalories[i];
       }
     }
 
-    for (var log in activityBox.values) {
-      if (log.timestamp.year == today.year &&
-          log.timestamp.month == today.month &&
-          log.timestamp.day == today.day) {
-        caloriesBurned += (log.caloriesBurned ?? 0).toInt();
-      }
-    }
+    final stepsProgress = stepsGoal > 0 ? _steps / stepsGoal : 0.0;
+    final caloriesProgress =
+        targetCalories > 0 ? todayCaloriesBurned / targetCalories : 0.0;
 
-    return GridView.count(
-      crossAxisCount: 2,
-      shrinkWrap: true,
-      physics: const NeverScrollableScrollPhysics(),
-      mainAxisSpacing: 16,
-      crossAxisSpacing: 16,
-      childAspectRatio: 1.4,
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        _buildMetricCard(
-          palette,
-          icon: Icons.favorite_rounded,
-          iconColor: palette.primary,
-          iconBg: palette.primary.withValues(alpha: 0.1),
-          label: "Heart Rate",
-          value: _heartRate > 0 ? "${_heartRate.toInt()} bpm" : "-- bpm",
-          valueColor: palette.activityColor,
+        CaloriesStepsComparisonCard(
+          weeklySteps: _weeklySteps,
+          weeklyCalories: weeklyCalories,
+          stepsGoal: stepsGoal,
+          caloriesGoal: targetCalories,
+          dayLabels: weekDayLabels(),
         ),
-        _buildMetricCard(
-          palette,
-          icon: Icons.directions_walk_rounded,
-          iconColor: palette.info,
-          iconBg: palette.info.withValues(alpha: 0.1),
-          label: "Daily Steps",
-          value: _steps > 0
-              ? _steps.toString().replaceAllMapped(
-                  RegExp(r'(\d{1,3})(?=(\d{3})+(?!\d))'),
-                  (Match m) => '${m[1]},',
-                )
-              : "0",
-          valueColor: palette.info,
-        ),
-        _buildMetricCard(
-          palette,
-          icon: Icons.local_fire_department_rounded,
-          iconColor: palette.medicationColor,
-          iconBg: palette.medicationColor.withValues(alpha: 0.1),
-          label: "Burned/Target",
-          value: "$caloriesBurned kcal / $targetCalories",
-          valueColor: palette.medicationColor,
-        ),
-        _buildMetricCard(
-          palette,
-          icon: Icons.trending_up_rounded,
-          iconColor: palette.success,
-          iconBg: palette.success.withValues(alpha: 0.1),
-          label: "BMI",
-          value: bmiValue,
-          valueColor: bmiColor,
+        const SizedBox(height: 16),
+        LayoutBuilder(
+          builder: (context, constraints) {
+            final cards = [
+              HealthGoalMetricCard(
+                icon: Icons.directions_walk_rounded,
+                color: const Color(0xFF10B981),
+                label: 'Steps Goal',
+                value: _steps > 0
+                    ? _steps.toString().replaceAllMapped(
+                        RegExp(r'(\d{1,3})(?=(\d{3})+(?!\d))'),
+                        (m) => '${m[1]},',
+                      )
+                    : '0',
+                subtitle:
+                    'of ${stepsGoal.toString().replaceAllMapped(RegExp(r'(\d{1,3})(?=(\d{3})+(?!\d))'), (m) => '${m[1]},')} goal',
+                progress: stepsProgress,
+              ),
+              HealthGoalMetricCard(
+                icon: Icons.local_fire_department_rounded,
+                color: const Color(0xFFF59E0B),
+                label: 'Calories Goal',
+                value: '$todayCaloriesBurned',
+                subtitle: 'of $targetCalories kcal burned',
+                progress: caloriesProgress,
+              ),
+              HealthGoalMetricCard(
+                icon: Icons.monitor_weight_outlined,
+                color: bmiColor,
+                label: 'BMI',
+                value: bmiLabel,
+                subtitle: profile?.bmiCategory ?? 'Set profile',
+              ),
+            ];
+
+            if (constraints.maxWidth < 520) {
+              return Column(
+                children: [
+                  for (var i = 0; i < cards.length; i++) ...[
+                    if (i > 0) const SizedBox(height: 12),
+                    SizedBox(height: 132, child: cards[i]),
+                  ],
+                ],
+              );
+            }
+
+            return SizedBox(
+              height: 148,
+              child: Row(
+                children: [
+                  for (var i = 0; i < cards.length; i++) ...[
+                    if (i > 0) const SizedBox(width: 12),
+                    Expanded(child: cards[i]),
+                  ],
+                ],
+              ),
+            );
+          },
         ),
       ],
     );
   }
 
-  Widget _buildMetricCard(
-    ColorPalette palette, {
-    required IconData icon,
-    required Color iconColor,
-    required Color iconBg,
-    required String label,
-    required String value,
-    required Color valueColor,
-  }) {
-    return Container(
-      padding: const EdgeInsets.all(12),
-      decoration: BoxDecoration(
-        color: palette.surface,
-        borderRadius: BorderRadius.circular(20),
-        border: Border.all(
-          color: palette.surfaceVariant.withValues(alpha: 0.5),
-        ),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-        children: [
-          Container(
-            padding: const EdgeInsets.all(6),
-            decoration: BoxDecoration(
-              color: iconBg,
-              borderRadius: BorderRadius.circular(10),
-            ),
-            child: Icon(icon, color: iconColor, size: 18),
-          ),
-          Flexible(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Text(
-                  label,
-                  style: AppTheme.caption(
-                    context: context,
-                  ).copyWith(color: palette.textSecondary, fontSize: 11),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                ),
-                const SizedBox(height: 2),
-                Text(
-                  value,
-                  style: AppTheme.body(context: context).copyWith(
-                    fontWeight: FontWeight.bold,
-                    fontSize: 14,
-                    color: valueColor,
-                  ),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                ),
-              ],
-            ),
-          ),
-        ],
-      ),
-    );
-  }
+  bool _isSameDay(DateTime a, DateTime b) =>
+      a.year == b.year && a.month == b.month && a.day == b.day;
 
   Widget _buildAnalyticsBanner(ColorPalette palette) {
     return GestureDetector(

@@ -4,7 +4,7 @@ part of 'prescription_record_model.dart';
 
 class PrescriptionRecordAdapter extends TypeAdapter<PrescriptionRecord> {
   @override
-  final int typeId = 20;
+  final int typeId = 23;
 
   @override
   PrescriptionRecord read(BinaryReader reader) {
