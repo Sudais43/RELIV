@@ -20,6 +20,7 @@ class UserHiveScope {
   UserHiveScope._();
 
   static String? _currentUid;
+  static bool _isDeactivating = false;
 
   static String? get currentUid => _currentUid;
 
@@ -51,10 +52,10 @@ class UserHiveScope {
     'prescription_records',
   ];
 
-  static String scopedBoxName(String baseName) {
-    final uid = _currentUid;
-    if (uid == null || uid.isEmpty) return baseName;
-    return '${baseName}_$uid';
+  static String scopedBoxName(String baseName, [String? uid]) {
+    final resolvedUid = uid ?? _currentUid;
+    if (resolvedUid == null || resolvedUid.isEmpty) return baseName;
+    return '${baseName}_$resolvedUid';
   }
 
   static bool get isActive => _currentUid != null;
@@ -70,7 +71,7 @@ class UserHiveScope {
   }
 
   static Future<void> activateUser(String uid) async {
-    if (_currentUid == uid) return;
+    if (_currentUid == uid && _allBoxesOpen(uid)) return;
 
     if (_currentUid != null) {
       await deactivateUser();
@@ -81,33 +82,74 @@ class UserHiveScope {
     debugPrint('UserHiveScope: activated for uid=$uid');
   }
 
+  static bool _allBoxesOpen(String uid) {
+    return userDataBoxNames.every(
+      (base) => Hive.isBoxOpen(scopedBoxName(base, uid)),
+    );
+  }
+
   static Future<void> deactivateUser() async {
-    for (final baseName in userDataBoxNames) {
-      final name = scopedBoxName(baseName);
-      if (Hive.isBoxOpen(name)) {
-        await Hive.box(name).close();
-      }
+    final uid = _currentUid;
+    if (uid == null) return;
+    if (_isDeactivating) return;
+
+    _isDeactivating = true;
+    try {
+      await _closeUserBoxes(uid);
+      _currentUid = null;
+      debugPrint('UserHiveScope: deactivated uid=$uid');
+    } catch (e, st) {
+      debugPrint('UserHiveScope: deactivate error: $e\n$st');
+      _currentUid = null;
+      rethrow;
+    } finally {
+      _isDeactivating = false;
     }
-    _currentUid = null;
-    debugPrint('UserHiveScope: deactivated');
   }
 
   static Future<void> _openUserBoxes(String uid) async {
     await Future.wait([
-      Hive.openBox<UserProfile>(scopedBoxName('user_profile')),
-      Hive.openBox<Medication>(scopedBoxName('medications')),
-      Hive.openBox<medication_log.Medication>(scopedBoxName('medication_logs')),
-      Hive.openBox<WaterIntakeLog>(scopedBoxName('water_intake_logs')),
-      Hive.openBox<FoodLog>(scopedBoxName('food_logs')),
-      Hive.openBox<ActivityLog>(scopedBoxName('activity_logs')),
-      Hive.openBox<WorkoutPlan>(scopedBoxName('workout_plans')),
-      Hive.openBox<MealPlan>(scopedBoxName('meal_plans')),
-      Hive.openBox<WorkoutLog>(scopedBoxName('workout_logs')),
-      Hive.openBox<ExerciseLog>(scopedBoxName('exercise_logs')),
-      Hive.openBox(scopedBoxName('chat_history')),
-      Hive.openBox<CachedInsights>(scopedBoxName('insights_cache')),
-      Hive.openBox<PrescriptionRecord>(scopedBoxName('prescription_records')),
+      Hive.openBox<UserProfile>(scopedBoxName('user_profile', uid)),
+      Hive.openBox<Medication>(scopedBoxName('medications', uid)),
+      Hive.openBox<medication_log.Medication>(
+        scopedBoxName('medication_logs', uid),
+      ),
+      Hive.openBox<WaterIntakeLog>(scopedBoxName('water_intake_logs', uid)),
+      Hive.openBox<FoodLog>(scopedBoxName('food_logs', uid)),
+      Hive.openBox<ActivityLog>(scopedBoxName('activity_logs', uid)),
+      Hive.openBox<WorkoutPlan>(scopedBoxName('workout_plans', uid)),
+      Hive.openBox<MealPlan>(scopedBoxName('meal_plans', uid)),
+      Hive.openBox<WorkoutLog>(scopedBoxName('workout_logs', uid)),
+      Hive.openBox<ExerciseLog>(scopedBoxName('exercise_logs', uid)),
+      Hive.openBox<dynamic>(scopedBoxName('chat_history', uid)),
+      Hive.openBox<CachedInsights>(scopedBoxName('insights_cache', uid)),
+      Hive.openBox<PrescriptionRecord>(
+        scopedBoxName('prescription_records', uid),
+      ),
     ]);
+  }
+
+  /// Closes each box using the same type it was opened with (required by Hive).
+  static Future<void> _closeUserBoxes(String uid) async {
+    Future<void> close<T>(String baseName) async {
+      final name = scopedBoxName(baseName, uid);
+      if (!Hive.isBoxOpen(name)) return;
+      await Hive.box<T>(name).close();
+    }
+
+    await close<UserProfile>('user_profile');
+    await close<Medication>('medications');
+    await close<medication_log.Medication>('medication_logs');
+    await close<WaterIntakeLog>('water_intake_logs');
+    await close<FoodLog>('food_logs');
+    await close<ActivityLog>('activity_logs');
+    await close<WorkoutPlan>('workout_plans');
+    await close<MealPlan>('meal_plans');
+    await close<WorkoutLog>('workout_logs');
+    await close<ExerciseLog>('exercise_logs');
+    await close<dynamic>('chat_history');
+    await close<CachedInsights>('insights_cache');
+    await close<PrescriptionRecord>('prescription_records');
   }
 
   /// Clears in-memory view only — persisted per-user boxes remain on disk.
@@ -116,12 +158,28 @@ class UserHiveScope {
   }
 
   static Future<void> clearCurrentUserData() async {
-    for (final baseName in userDataBoxNames) {
-      final name = scopedBoxName(baseName);
-      if (Hive.isBoxOpen(name)) {
-        await Hive.box(name).clear();
-      }
+    final uid = _currentUid;
+    if (uid == null) return;
+
+    Future<void> clear<T>(String baseName) async {
+      final name = scopedBoxName(baseName, uid);
+      if (!Hive.isBoxOpen(name)) return;
+      await Hive.box<T>(name).clear();
     }
+
+    await clear<UserProfile>('user_profile');
+    await clear<Medication>('medications');
+    await clear<medication_log.Medication>('medication_logs');
+    await clear<WaterIntakeLog>('water_intake_logs');
+    await clear<FoodLog>('food_logs');
+    await clear<ActivityLog>('activity_logs');
+    await clear<WorkoutPlan>('workout_plans');
+    await clear<MealPlan>('meal_plans');
+    await clear<WorkoutLog>('workout_logs');
+    await clear<ExerciseLog>('exercise_logs');
+    await clear<dynamic>('chat_history');
+    await clear<CachedInsights>('insights_cache');
+    await clear<PrescriptionRecord>('prescription_records');
   }
 }
 

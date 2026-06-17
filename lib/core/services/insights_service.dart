@@ -51,6 +51,12 @@ class InsightsService extends ChangeNotifier {
     });
   }
 
+  void cancelPendingRefresh() {
+    _debounceTimer?.cancel();
+    _debounceTimer = null;
+    _lastScheduledFingerprint = null;
+  }
+
   Future<void> refreshIfNeededInBackground({bool skipPush = false}) async {
     if (!UserHiveScope.isActive || _backgroundRefreshInProgress) return;
     if (!needsRefresh()) return;

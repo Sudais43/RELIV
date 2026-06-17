@@ -16,6 +16,7 @@ import '../../profile/screens/profile_setup_screen.dart';
 import '../../profile/provider/profile_provider.dart';
 import '../provider/theme_mode_provider.dart';
 import '../../../auth_gate.dart';
+import '../../../core/services/insights_service.dart';
 import '../../../core/services/user_hive_scope.dart';
 
 class SettingsScreen extends StatefulWidget {
@@ -222,21 +223,28 @@ class _SettingsScreenState extends State<SettingsScreen> {
     );
 
     try {
+      InsightsService.instance.cancelPendingRefresh();
+      await UserHiveScope.logout();
       final authService = AuthService();
       await authService.signOut();
-      await UserHiveScope.logout();
     } catch (e) {
       debugPrint('Logout failed: $e');
-      await UserHiveScope.logout();
+      InsightsService.instance.cancelPendingRefresh();
+      try {
+        await UserHiveScope.logout();
+      } catch (_) {}
+      try {
+        await AuthService().signOut();
+      } catch (_) {}
+    } finally {
+      await _dismissLogoutDialog();
+      if (mounted) {
+        Navigator.of(context, rootNavigator: true).pushAndRemoveUntil(
+          MaterialPageRoute(builder: (context) => const AuthGate()),
+          (route) => false,
+        );
+      }
     }
-
-    await _dismissLogoutDialog();
-
-    if (!mounted) return;
-    Navigator.of(context, rootNavigator: true).pushAndRemoveUntil(
-      MaterialPageRoute(builder: (context) => const AuthGate()),
-      (route) => false,
-    );
   }
 
   // 2. Clear Data Logic

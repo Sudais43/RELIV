@@ -13,6 +13,7 @@ import 'features/profile/screens/profile_setup_screen.dart';
 import 'features/profile/provider/profile_provider.dart';
 import 'core/services/sync_service.dart';
 import 'core/services/user_hive_scope.dart';
+import 'core/services/insights_service.dart';
 
 class AuthGate extends StatefulWidget {
   const AuthGate({super.key});
@@ -86,8 +87,11 @@ class _AuthGateState extends State<AuthGate> {
         }
 
         if (_scopeReady) {
-          WidgetsBinding.instance.addPostFrameCallback((_) {
-            UserHiveScope.logout();
+          WidgetsBinding.instance.addPostFrameCallback((_) async {
+            if (UserHiveScope.isActive) {
+              InsightsService.instance.cancelPendingRefresh();
+              await UserHiveScope.logout();
+            }
             if (mounted) setState(() => _scopeReady = false);
           });
         }
