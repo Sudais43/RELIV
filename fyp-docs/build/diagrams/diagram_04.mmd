@@ -1,0 +1,141 @@
+classDiagram
+  class UserProfile {
+    +String name
+    +int age
+    +String gender
+    +double weightKg
+    +double heightCm
+    +List~String~ allergies
+    +List~String~ conditions
+    +String activityLevel
+    +String healthGoal
+    +double targetWeightKg
+    +double bmi
+    +bool isSynced
+    +computedBmi() double
+    +bmiCategory() String
+  }
+
+  class Medication {
+    +String id
+    +String name
+    +String dosage
+    +String time
+    +String instructions
+    +bool isActive
+    +bool isSynced
+  }
+
+  class FoodLog {
+    +String id
+    +String mealName
+    +String mealType
+    +double calories
+    +double protein
+    +double carbs
+    +double fat
+    +DateTime timestamp
+    +bool isSynced
+  }
+
+  class WorkoutLog {
+    +String id
+    +String exerciseName
+    +int durationMinutes
+    +int caloriesBurned
+    +DateTime timestamp
+    +bool isSynced
+  }
+
+  class ActivityLog {
+    +String id
+    +String activityName
+    +int durationMinutes
+    +double caloriesBurned
+    +DateTime timestamp
+    +bool isSynced
+  }
+
+  class WaterIntakeLog {
+    +String id
+    +int amount
+    +DateTime timestamp
+    +bool isSynced
+  }
+
+  class PrescriptionRecord {
+    +String id
+    +String title
+    +String summary
+    +String ocrText
+    +Map extractedFields
+    +DateTime createdAt
+    +bool isSynced
+  }
+
+  class DietDrugInteraction {
+    +String medication
+    +String foodOrActivity
+    +String severity
+    +String advice
+  }
+
+  class CachedInsights {
+    +String chatResponse
+    +bool hasSuggestion
+    +String suggestionCategory
+    +List~String~ suggestionItems
+    +Map suggestionMetrics
+    +String logFingerprint
+    +List~DietDrugInteraction~ dietDrugInteractions
+  }
+
+  class HealthAssistantResponse {
+    +String chatResponse
+    +bool hasSuggestion
+    +HealthSuggestionCategory suggestionCategory
+    +HealthAssistantSuggestionData suggestionData
+  }
+
+  class UserHiveScope {
+    +String currentUid
+    +activateUser(uid) void
+    +deactivateUser() void
+    +box~T~(baseName) Box
+  }
+
+  class SyncService {
+    +syncNow() Future
+    +start() void
+  }
+
+  class InsightsService {
+    +loadInsights(forceRefresh) Future
+    +computeLogFingerprint() String
+  }
+
+  class HealthAssistantService {
+    +callHealthAssistant(query) Future
+    +fetchDailyInsights() Future
+    +reviewPrescriptionImage(uri) Future
+  }
+
+  class HealthService {
+    +getTodaySteps() Future
+    +getWeeklySteps() Future
+  }
+
+  UserProfile "1" --> "*" Medication : manages
+  UserProfile "1" --> "*" FoodLog : logs
+  UserProfile "1" --> "*" WorkoutLog : logs
+  UserProfile "1" --> "*" ActivityLog : logs
+  UserProfile "1" --> "*" WaterIntakeLog : logs
+  UserProfile "1" --> "*" PrescriptionRecord : stores
+  CachedInsights "1" *-- "*" DietDrugInteraction : contains
+  InsightsService ..> CachedInsights : creates
+  InsightsService ..> HealthAssistantService : uses
+  InsightsService ..> SyncService : uses
+  HealthAssistantService ..> HealthAssistantResponse : returns
+  SyncService ..> UserHiveScope : reads
+  UserHiveScope ..> UserProfile : scopes
+  UserHiveScope ..> FoodLog : scopes

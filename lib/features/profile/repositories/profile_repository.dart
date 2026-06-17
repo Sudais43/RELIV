@@ -20,6 +20,12 @@ class ProfileRepository {
     await _profileBox.put('current_user', profile);
   }
 
+  /// Persists a profile downloaded from Firestore without marking it pending upload.
+  Future<void> saveProfileFromRemote(UserProfile profile) async {
+    profile.isSynced = true;
+    await _profileBox.put('current_user', profile);
+  }
+
   Future<void> syncProfile(UserProfile profile, String userId) async {
     try {
       await _firestore

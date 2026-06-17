@@ -87,18 +87,30 @@ class CaloriesStepsComparisonCard extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Expanded(
                     child: Text(
-                      'Calories vs Steps Comparison',
+                      'Calories vs Steps',
                       style: AppTheme.subHeader(context: context).copyWith(
-                        fontSize: 16,
+                        fontSize: 15,
                       ),
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
                     ),
                   ),
-                  _LegendDot(color: _stepsColor, label: 'Steps'),
-                  const SizedBox(width: 12),
-                  _LegendDot(color: _caloriesColor, label: 'Calories'),
+                  const SizedBox(width: 8),
+                  Flexible(
+                    child: Wrap(
+                      spacing: 8,
+                      runSpacing: 4,
+                      alignment: WrapAlignment.end,
+                      children: const [
+                        _LegendDot(color: _stepsColor, label: 'Steps'),
+                        _LegendDot(color: _caloriesColor, label: 'Calories'),
+                      ],
+                    ),
+                  ),
                 ],
               ),
               const SizedBox(height: 20),
@@ -367,9 +379,10 @@ class HealthGoalMetricCard extends StatelessWidget {
           border: Border.all(color: color.withValues(alpha: 0.2)),
         ),
         child: Padding(
-          padding: const EdgeInsets.all(16),
+          padding: const EdgeInsets.all(14),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               Container(
                 padding: const EdgeInsets.all(8),
@@ -377,42 +390,45 @@ class HealthGoalMetricCard extends StatelessWidget {
                   color: color.withValues(alpha: 0.15),
                   borderRadius: BorderRadius.circular(12),
                 ),
-                child: Icon(icon, color: color, size: 22),
+                child: Icon(icon, color: color, size: 20),
               ),
-              const Spacer(),
               Text(
                 label,
                 style: TextStyle(
-                  fontSize: 12,
+                  fontSize: 11,
                   color: palette.textSecondary,
                   fontWeight: FontWeight.w500,
                 ),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
               ),
-              const SizedBox(height: 4),
-              Text(
-                value,
-                style: AppTheme.subHeader(context: context).copyWith(
-                  fontSize: 18,
-                  color: color,
+              FittedBox(
+                fit: BoxFit.scaleDown,
+                alignment: Alignment.centerLeft,
+                child: Text(
+                  value,
+                  style: AppTheme.subHeader(context: context).copyWith(
+                    fontSize: 17,
+                    color: color,
+                  ),
                 ),
               ),
-              const SizedBox(height: 2),
               Text(
                 subtitle,
-                style: TextStyle(fontSize: 11, color: palette.textTertiary),
+                style: TextStyle(fontSize: 10, color: palette.textTertiary),
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
               ),
-              if (progress != null) ...[
-                const SizedBox(height: 10),
+              if (progress != null)
                 ClipRRect(
                   borderRadius: BorderRadius.circular(4),
                   child: LinearProgressIndicator(
                     value: progress!.clamp(0.0, 1.0),
-                    minHeight: 6,
+                    minHeight: 5,
                     backgroundColor: color.withValues(alpha: 0.12),
                     valueColor: AlwaysStoppedAnimation(color),
                   ),
                 ),
-              ],
             ],
           ),
         ),

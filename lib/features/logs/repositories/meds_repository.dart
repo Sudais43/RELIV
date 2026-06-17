@@ -64,8 +64,16 @@ class MedsRepository {
     }
   }
 
-  Future<void> saveAllMedsLocally(List<Medication> meds) async {
+  Future<void> saveAllMedsLocally(
+    List<Medication> meds, {
+    bool fromRemote = false,
+  }) async {
     for (var med in meds) {
+      if (fromRemote) {
+        med.isSynced = true;
+        await _medBox.put(med.id, med);
+        continue;
+      }
       if (_medBox.containsKey(med.id)) {
         continue;
       }

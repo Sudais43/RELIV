@@ -65,8 +65,16 @@ class WorkoutRepository {
     }
   }
 
-  Future<void> saveAllWorkoutLogsLocally(List<WorkoutLog> logs) async {
+  Future<void> saveAllWorkoutLogsLocally(
+    List<WorkoutLog> logs, {
+    bool fromRemote = false,
+  }) async {
     for (var log in logs) {
+      if (fromRemote) {
+        log.isSynced = true;
+        await _workoutLogBox.put(log.id, log);
+        continue;
+      }
       if (_workoutLogBox.containsKey(log.id)) {
         continue;
       }

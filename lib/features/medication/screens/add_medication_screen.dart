@@ -11,11 +11,13 @@ import '../models/medication_model.dart';
 
 class AddMedicationScreen extends StatefulWidget {
   final String? initialMedicationName;
+  final String? initialDosage;
   final Medication? existingMedication;
 
   const AddMedicationScreen({
     super.key,
     this.initialMedicationName,
+    this.initialDosage,
     this.existingMedication,
   });
 
@@ -34,6 +36,9 @@ class _AddMedicationScreenState extends State<AddMedicationScreen> {
     // Pre-fill medication name if provided (from OCR scan)
     if (widget.initialMedicationName != null) {
       _nameController.text = widget.initialMedicationName!;
+    }
+    if (widget.initialDosage != null && widget.initialDosage!.isNotEmpty) {
+      _dosageController.text = widget.initialDosage!;
     }
     // Pre-fill existing medication data if editing
     if (widget.existingMedication != null) {

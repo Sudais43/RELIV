@@ -1,0 +1,25 @@
+sequenceDiagram
+  autonumber
+  participant User
+  participant CameraScreen
+  participant HealthAssistantService
+  participant CloudFn as healthAssistant_Genkit
+  participant Firestore
+  participant Gemini
+  participant PrescriptionRepo
+  participant Hive
+
+  User->>CameraScreen: Capture prescription photo
+  CameraScreen->>CameraScreen: Encode image base64 data URI
+  CameraScreen->>HealthAssistantService: reviewPrescriptionImage
+  HealthAssistantService->>CloudFn: callable with imageDataUri
+  CloudFn->>Firestore: fetch medications prescription_records
+  CloudFn->>Gemini: multimodal prescription analysis
+  Gemini-->>CloudFn: structured response
+  CloudFn-->>HealthAssistantService: HealthAssistantResponse
+  HealthAssistantService-->>CameraScreen: analysis text
+  CameraScreen-->>User: Show review modal
+  User->>CameraScreen: Confirm save record
+  CameraScreen->>PrescriptionRepo: savePrescriptionFromOcr
+  PrescriptionRepo->>Hive: put prescription_records uid
+  PrescriptionRepo->>Firestore: sync on next cycle

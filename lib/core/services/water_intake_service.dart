@@ -83,7 +83,7 @@ class WaterIntakeService {
       await _openBox();
       final remoteLogs = await _repository.fetchAllLogsFromFirebase(user.uid);
       if (remoteLogs.isEmpty) return;
-      await _repository.saveAllLogsLocally(remoteLogs);
+      await _repository.saveAllLogsLocally(remoteLogs, fromRemote: true);
     } catch (e) {
       debugPrint('Failed to fetch water logs from Firebase: $e');
     }

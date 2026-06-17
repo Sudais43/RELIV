@@ -1,0 +1,41 @@
+flowchart LR
+  subgraph actors [Actors]
+    direction TB
+    Patient((Patient))
+    System((System))
+    HIL((Health Intelligence Layer))
+  end
+
+  subgraph ucs [Implemented Use Cases]
+    direction TB
+    UC1[UC-AUTH-01 Secure Login]
+    UC2[UC-PROF-01 Complete Profile Setup]
+    UC3[UC-AUTH-02 Reset Password]
+    UC4[UC-MED-01 Scan Prescription Camera]
+    UC5[UC-MED-02 Add Medication and Reminder]
+    UC6[UC-MED-03 Log Medication Dose]
+    UC7[UC-MED-04 Discontinue Medication]
+    UC8[UC-NUT-01 Log Meal]
+    UC9[UC-NUT-02 Log Water Intake]
+    UC10[UC-WKT-01 Log Workout]
+    UC11[UC-HLT-01 Sync Daily Steps]
+    UC12[UC-AI-01 Query AI Assistant]
+    UC13[UC-AI-02 Refresh Daily Insights]
+    UC14[UC-AI-03 Review Diet-Drug Alert]
+    UC15[UC-AI-04 Save AI Meal or Workout Plan]
+    UC16[UC-SYS-01 Offline Log and Cloud Sync]
+    UC17[UC-SYS-02 Schedule Reminders]
+    UC18[UC-SYS-03 Toggle Theme]
+    UC19[UC-SYS-04 Logout with Pre-Sync]
+    UC20[UC-OCR-02 ML Kit Prescription Parse]
+    UC21[UC-PROF-02 Edit Reliv Profile]
+    UC22[UC-AI-05 View Health Score Dashboard]
+  end
+
+  Patient --> UC1 & UC2 & UC3 & UC4 & UC5 & UC6 & UC7
+  Patient --> UC8 & UC9 & UC10 & UC11 & UC12 & UC13 & UC14 & UC15
+  Patient --> UC18 & UC19 & UC20 & UC21 & UC22
+
+  System --> UC11 & UC16 & UC17
+
+  HIL --> UC4 & UC12 & UC13 & UC15

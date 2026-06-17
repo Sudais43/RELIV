@@ -1,62 +1,72 @@
-import 'dart:convert';
+import 'dart:async';
+import 'package:flutter/foundation.dart';
 
-import 'package:crypto/crypto.dart';
-
-import '../../features/activity/models/activity_model.dart';
 import '../../features/ai/models/health_assistant_response.dart';
 import '../../features/ai/services/health_assistant_service.dart';
 import '../../features/analytics/models/cached_insights_model.dart';
-import '../../features/medication/models/medication_model.dart';
-import '../../features/nutrition/models/food_model.dart';
-import '../../features/workout/models/workout_log_model.dart';
+import 'daily_health_summary_builder.dart';
 import 'sync_service.dart';
 import 'user_hive_scope.dart';
 
-/// Caches AI insights locally and only calls Genkit when logs change or the
-/// user explicitly refreshes — reducing token burn.
-class InsightsService {
+/// Caches AI insights locally; refreshes at most once per debounce window per day.
+class InsightsService extends ChangeNotifier {
   InsightsService._();
 
   static final InsightsService instance = InsightsService._();
 
   static const _cacheKey = 'latest_insights';
+  static const _debounceDuration = Duration(seconds: 50);
+
+  bool _backgroundRefreshInProgress = false;
+  Timer? _debounceTimer;
+  String? _lastScheduledFingerprint;
 
   CachedInsights? get cached {
     if (!UserHiveScope.isActive) return null;
     return UserHive.box<CachedInsights>('insights_cache').get(_cacheKey);
   }
 
-  String computeLogFingerprint() {
-    if (!UserHiveScope.isActive) return '';
-
-    final parts = <String>[];
-
-    void addFromBox<T>(String name, DateTime? Function(T item) ts) {
-      try {
-        final box = UserHive.box<T>(name);
-        parts.add('$name:${box.length}');
-        for (final item in box.values) {
-          final t = ts(item);
-          if (t != null) parts.add(t.toIso8601String());
-        }
-      } catch (_) {}
-    }
-
-    addFromBox<FoodLog>('food_logs', (f) => f.timestamp);
-    addFromBox<WorkoutLog>('workout_logs', (w) => w.timestamp);
-    addFromBox<Medication>('medications', (_) => null);
-    addFromBox<ActivityLog>('activity_logs', (a) => a.timestamp);
-
-    final digest = sha256.convert(utf8.encode(parts.join('|')));
-    return digest.toString();
-  }
+  String computeLogFingerprint() =>
+      DailyHealthSummaryBuilder.instance.todayLogFingerprint();
 
   bool needsRefresh({bool force = false}) {
     if (force) return true;
-    final current = computeLogFingerprint();
     final existing = cached;
     if (existing == null) return true;
-    return existing.logFingerprint != current;
+    return existing.logFingerprint != computeLogFingerprint();
+  }
+
+  /// Debounced — avoids replacing the whole daily summary on every single log tap.
+  void scheduleRefreshAfterSync() {
+    if (!UserHiveScope.isActive) return;
+    final fp = computeLogFingerprint();
+    if (!needsRefresh() && cached != null) return;
+    if (_lastScheduledFingerprint == fp && _debounceTimer?.isActive == true) {
+      return;
+    }
+    _lastScheduledFingerprint = fp;
+    _debounceTimer?.cancel();
+    _debounceTimer = Timer(_debounceDuration, () {
+      unawaited(refreshIfNeededInBackground(skipPush: true));
+    });
+  }
+
+  Future<void> refreshIfNeededInBackground({bool skipPush = false}) async {
+    if (!UserHiveScope.isActive || _backgroundRefreshInProgress) return;
+    if (!needsRefresh()) return;
+
+    _backgroundRefreshInProgress = true;
+    try {
+      if (!skipPush) {
+        await SyncService.instance.syncNow(triggerInsights: false);
+      }
+      await _fetchAndCacheInsights(forceRefresh: false);
+      notifyListeners();
+    } catch (e) {
+      debugPrint('InsightsService background refresh failed: $e');
+    } finally {
+      _backgroundRefreshInProgress = false;
+    }
   }
 
   Future<CachedInsights> loadInsights({bool forceRefresh = false}) async {
@@ -64,13 +74,26 @@ class InsightsService {
       return cached!;
     }
 
-    await SyncService.instance.syncNow();
+    await SyncService.instance.syncNow(triggerInsights: false);
+    final result = await _fetchAndCacheInsights(forceRefresh: forceRefresh);
+    notifyListeners();
+    return result;
+  }
+
+  Future<CachedInsights> _fetchAndCacheInsights({
+    required bool forceRefresh,
+  }) async {
+    final localSummary =
+        DailyHealthSummaryBuilder.instance.buildMultiDaySummary(days: 3);
+    final previous = cached;
 
     final response = await HealthAssistantService.instance.fetchDailyInsights(
       forceRefresh: forceRefresh,
+      localHealthSummary: localSummary,
+      previousSummary: previous?.chatResponse,
     );
 
-    final interactions = _parseDietDrugInteractions(response);
+    final interactions = _parseDietDrugInteractions(response, previous);
     final fingerprint = computeLogFingerprint();
 
     final cachedInsights = CachedInsights(
@@ -93,6 +116,7 @@ class InsightsService {
 
   List<DietDrugInteraction> _parseDietDrugInteractions(
     HealthAssistantResponse response,
+    CachedInsights? previous,
   ) {
     final metrics = response.suggestionData?.metrics ?? {};
     final interactions = <DietDrugInteraction>[];
@@ -124,6 +148,10 @@ class InsightsService {
           ),
         );
       }
+    }
+
+    if (interactions.isEmpty && previous != null) {
+      return previous.dietDrugInteractions;
     }
 
     return interactions;

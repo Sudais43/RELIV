@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:reliv/features/medication/models/medication_model.dart';
 import '../repositories/meds_repository.dart';
+import '../../../core/services/sync_service.dart';
 import '../../../core/services/user_hive_scope.dart';
 
 class MedsProvider extends ChangeNotifier {
@@ -82,10 +83,8 @@ class MedsProvider extends ChangeNotifier {
     if (user == null) return;
 
     final remoteMeds = await _repository.fetchAllMedsFromFirebase(user.uid);
-    if (remoteMeds.isNotEmpty) {
-      await _repository.saveAllMedsLocally(remoteMeds);
-      loadMedications();
-    }
+    await _repository.saveAllMedsLocally(remoteMeds, fromRemote: true);
+    loadMedications();
   }
 
   Future<void> addMedication(Medication med) async {
@@ -98,10 +97,7 @@ class MedsProvider extends ChangeNotifier {
     // 3. Attempt sync if user is logged in
     final user = FirebaseAuth.instance.currentUser;
     if (user != null) {
-      await _repository.syncMedication(med, user.uid);
-
-      // Reload to update isSynced status in UI
-      loadMedications();
+      unawaited(SyncService.instance.syncNow());
     }
   }
 

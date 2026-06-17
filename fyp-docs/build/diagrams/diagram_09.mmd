@@ -1,0 +1,45 @@
+flowchart TB
+  subgraph presentation [Presentation Layer]
+    HomeUI[Home Dashboard]
+    LogsUI[Logs Tabs]
+    InsightsUI[Analytics Screen]
+    ChatUI[AI Chat Screen]
+    SettingsUI[Settings]
+  end
+
+  subgraph application [Application Layer]
+    Providers[Provider State Notifiers]
+    Repos[Repositories]
+  end
+
+  subgraph domain [Domain Layer]
+    Models[Hive Models]
+    Services[Core Services]
+  end
+
+  subgraph infrastructure [Infrastructure Layer]
+    HiveDB[(Hive Local DB)]
+    FirebaseAuth[Firebase Auth]
+    FirestoreDB[(Firestore)]
+    CloudFunctions[Genkit Cloud Functions]
+    HealthConnect[Health Connect API]
+    LocalNotif[Local Notifications]
+  end
+
+  HomeUI --> Providers
+  LogsUI --> Providers
+  InsightsUI --> Services
+  ChatUI --> Services
+  SettingsUI --> Providers
+
+  Providers --> Repos
+  Services --> Repos
+  Repos --> Models
+  Repos --> HiveDB
+  Repos --> FirestoreDB
+
+  Services --> CloudFunctions
+  Services --> HiveDB
+  HomeUI --> HealthConnect
+  Providers --> LocalNotif
+  presentation --> FirebaseAuth

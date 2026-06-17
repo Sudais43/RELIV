@@ -16,7 +16,6 @@ import '../../profile/screens/profile_setup_screen.dart';
 import '../../profile/provider/profile_provider.dart';
 import '../provider/theme_mode_provider.dart';
 import '../../../auth_gate.dart';
-import '../../../core/services/sync_service.dart';
 import '../../../core/services/user_hive_scope.dart';
 
 class SettingsScreen extends StatefulWidget {
@@ -160,36 +159,15 @@ class _SettingsScreenState extends State<SettingsScreen> {
     }
   }
 
-  bool _hasUnsyncedData() {
-    if (!UserHiveScope.isActive) return false;
-
-    final boxesToCheck = UserHiveScope.userDataBoxNames;
-
-    for (final boxName in boxesToCheck) {
-      try {
-        final box = UserHive.box(boxName);
-        final hasUnsynced = box.values.any((e) {
-          try {
-            return (e as dynamic).isSynced == false;
-          } catch (_) {
-            return false;
-          }
-        });
-        if (hasUnsynced) return true;
-      } catch (e) {
-        debugPrint('Error checking sync status for box $boxName: $e');
-      }
-    }
-    return false;
-  }
-
-  Future<void> _clearAllLocalUserData() async {
-    if (UserHiveScope.isActive) {
-      await UserHiveScope.clearCurrentUserData();
+  Future<void> _dismissLogoutDialog() async {
+    if (!mounted) return;
+    final navigator = Navigator.of(context, rootNavigator: true);
+    if (navigator.canPop()) {
+      navigator.pop();
     }
   }
 
-  // 1. Logout Logic
+  // 1. Logout Logic — immediate sign-out (data syncs while online during use).
   Future<void> _signOut() async {
     final palette = AppTheme.colors(context);
     final confirm = await showDialog<bool>(
@@ -220,83 +198,11 @@ class _SettingsScreenState extends State<SettingsScreen> {
 
     if (!mounted || confirm != true) return;
 
-    // Check if there is unsynced data
-    if (_hasUnsyncedData()) {
-      // Show loading indicator dialog while syncing
-      showDialog(
-        context: context,
-        barrierDismissible: false,
-        builder: (context) => AlertDialog(
-          backgroundColor: palette.surface,
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-          content: Row(
-            children: [
-              const CircularProgressIndicator(),
-              const SizedBox(width: 20),
-              Expanded(
-                child: Text(
-                  "Syncing your data to cloud...",
-                  style: TextStyle(color: palette.textPrimary),
-                ),
-              ),
-            ],
-          ),
-        ),
-      );
-
-      try {
-        // Trigger immediate sync
-        await SyncService.instance.syncNow();
-        // Wait for up to 5 seconds to let sync finish
-        int waitTime = 0;
-        while (_hasUnsyncedData() && waitTime < 5) {
-          await Future.delayed(const Duration(seconds: 1));
-          waitTime++;
-        }
-      } catch (e) {
-        debugPrint('Logout sync failed: $e');
-      }
-
-      // Close the loading dialog
-      if (!mounted) return;
-      Navigator.of(context).pop();
-
-      // If still unsynced (offline or sync failed), warn the user
-      if (_hasUnsyncedData()) {
-        final proceed = await showDialog<bool>(
-          context: context,
-          builder: (context) => AlertDialog(
-            backgroundColor: palette.surface,
-            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-            title: Text("Unsynced Changes!", style: TextStyle(color: palette.error)),
-            content: Text(
-              "We couldn't sync all your latest data to the cloud. Logging out now will delete any unsynced data on this device permanently. Do you want to proceed?",
-              style: TextStyle(color: palette.textSecondary),
-            ),
-            actions: [
-              TextButton(
-                onPressed: () => Navigator.pop(context, false),
-                child: Text(
-                  "Cancel",
-                  style: TextStyle(color: palette.textSecondary),
-                ),
-              ),
-              TextButton(
-                onPressed: () => Navigator.pop(context, true),
-                child: Text("Discard & Log Out", style: TextStyle(color: palette.error)),
-              ),
-            ],
-          ),
-        );
-
-        if (!mounted || proceed != true) return;
-      }
-    }
-
-    // Show a general clean/wipe progress dialog
+    if (!mounted) return;
     showDialog(
       context: context,
       barrierDismissible: false,
+      useRootNavigator: true,
       builder: (context) => AlertDialog(
         backgroundColor: palette.surface,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
@@ -306,7 +212,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
             const SizedBox(width: 20),
             Expanded(
               child: Text(
-                "Cleaning local cache...",
+                "Signing out...",
                 style: TextStyle(color: palette.textPrimary),
               ),
             ),
@@ -315,20 +221,19 @@ class _SettingsScreenState extends State<SettingsScreen> {
       ),
     );
 
-    // Close user-scoped boxes (data stays on disk for this account)
-    await UserHiveScope.logout();
+    try {
+      final authService = AuthService();
+      await authService.signOut();
+      await UserHiveScope.logout();
+    } catch (e) {
+      debugPrint('Logout failed: $e');
+      await UserHiveScope.logout();
+    }
+
+    await _dismissLogoutDialog();
+
     if (!mounted) return;
-
-    // Sign out of auth providers
-    final authService = AuthService();
-    await authService.signOut();
-    if (!mounted) return;
-
-    // Close progress dialog
-    Navigator.of(context).pop();
-
-    // Force navigation back to AuthGate to reset the app state
-    Navigator.of(context).pushAndRemoveUntil(
+    Navigator.of(context, rootNavigator: true).pushAndRemoveUntil(
       MaterialPageRoute(builder: (context) => const AuthGate()),
       (route) => false,
     );

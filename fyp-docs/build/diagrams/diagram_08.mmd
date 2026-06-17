@@ -1,0 +1,15 @@
+flowchart TD
+  Start([App Launch]) --> InitFirebase[Initialize Firebase and Hive]
+  InitFirebase --> AuthGate{AuthGate listen authState}
+  AuthGate -->|No user| Onboarding{First launch?}
+  Onboarding -->|Yes| ShowOnboarding[OnboardingScreen]
+  Onboarding -->|No| Login[EnhancedLoginScreen]
+  ShowOnboarding --> Login
+  AuthGate -->|User signed in| ActivateHive[UserHiveScope.activateUser]
+  ActivateHive --> FetchCloud[Fetch Firestore data]
+  FetchCloud --> ProfileCheck{Profile complete?}
+  ProfileCheck -->|No| Setup[ProfileSetupScreen]
+  ProfileCheck -->|Yes| Main[MainScaffold 5 tabs]
+  Setup -->|Submit| Main
+  Login -->|Success| ActivateHive
+  Main --> End([User session active])

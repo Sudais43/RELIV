@@ -601,92 +601,124 @@ class InsightsExerciseSection extends StatelessWidget {
 }
 
 class InsightsAdherenceSection extends StatelessWidget {
-  final double adherence;
-  final int medCount;
+  final double mealAdherence;
+  final double exerciseAdherence;
 
   const InsightsAdherenceSection({
     super.key,
+    required this.mealAdherence,
+    required this.exerciseAdherence,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      children: [
+        _AdherenceCard(
+          title: 'Meal Logging',
+          subtitle: 'Days with meals logged (7-day)',
+          icon: Icons.restaurant_outlined,
+          accent: const Color(0xFFF59E0B),
+          adherence: mealAdherence,
+        ),
+        const SizedBox(height: 12),
+        _AdherenceCard(
+          title: 'Exercise Logging',
+          subtitle: 'Days with workouts or activity (7-day)',
+          icon: Icons.fitness_center_outlined,
+          accent: const Color(0xFF10B981),
+          adherence: exerciseAdherence,
+        ),
+      ],
+    );
+  }
+}
+
+class _AdherenceCard extends StatelessWidget {
+  final String title;
+  final String subtitle;
+  final IconData icon;
+  final Color accent;
+  final double adherence;
+
+  const _AdherenceCard({
+    required this.title,
+    required this.subtitle,
+    required this.icon,
+    required this.accent,
     required this.adherence,
-    required this.medCount,
   });
 
   @override
   Widget build(BuildContext context) {
     final palette = AppTheme.colors(context);
-    const accent = Color(0xFF3B82F6);
+    final pct = (adherence * 100).round();
 
     return InsightsSectionCard(
-      title: 'Medication Adherence',
-      subtitle: medCount == 0
-          ? 'No medications tracked'
-          : '$medCount active medication${medCount == 1 ? '' : 's'}',
-      icon: Icons.medication_liquid,
+      title: title,
+      subtitle: subtitle,
+      icon: icon,
       accent: accent,
-      child: medCount == 0
-          ? _EmptyChartHint(palette: palette, message: 'Add meds to track adherence')
-          : Column(
+      child: Row(
+        children: [
+          SizedBox(
+            width: 88,
+            height: 88,
+            child: Stack(
+              alignment: Alignment.center,
               children: [
-                Row(
-                  children: [
-                    SizedBox(
-                      width: 100,
-                      height: 100,
-                      child: Stack(
-                        alignment: Alignment.center,
-                        children: [
-                          CircularProgressIndicator(
-                            value: adherence,
-                            strokeWidth: 10,
-                            backgroundColor: accent.withValues(alpha: 0.12),
-                            valueColor: const AlwaysStoppedAnimation(accent),
-                            strokeCap: StrokeCap.round,
-                          ),
-                          Padding(
-                            padding: const EdgeInsets.all(16),
-                            child: FittedBox(
-                              fit: BoxFit.scaleDown,
-                              child: Text(
-                                '${(adherence * 100).toInt()}%',
-                                style: const TextStyle(
-                                  fontSize: 24,
-                                  fontWeight: FontWeight.bold,
-                                  color: accent,
-                                ),
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
+                CircularProgressIndicator(
+                  value: adherence.clamp(0.0, 1.0),
+                  strokeWidth: 9,
+                  backgroundColor: accent.withValues(alpha: 0.12),
+                  valueColor: AlwaysStoppedAnimation(accent),
+                  strokeCap: StrokeCap.round,
+                ),
+                FittedBox(
+                  child: Text(
+                    '$pct%',
+                    style: TextStyle(
+                      fontSize: 20,
+                      fontWeight: FontWeight.bold,
+                      color: accent,
                     ),
-                    const SizedBox(width: 20),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            adherence >= 0.8 ? 'On track' : 'Needs attention',
-                            style: AppTheme.subHeader(context: context).copyWith(
-                              fontSize: 16,
-                              color: accent,
-                            ),
-                          ),
-                          const SizedBox(height: 8),
-                          ClipRRect(
-                            borderRadius: BorderRadius.circular(8),
-                            child: LinearProgressIndicator(
-                              value: adherence,
-                              minHeight: 10,
-                              backgroundColor: accent.withValues(alpha: 0.12),
-                              valueColor: const AlwaysStoppedAnimation(accent),
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ],
+                  ),
                 ),
               ],
             ),
+          ),
+          const SizedBox(width: 16),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  adherence >= 0.7 ? 'On track' : 'Log more often',
+                  style: AppTheme.subHeader(context: context).copyWith(
+                    fontSize: 15,
+                    color: accent,
+                  ),
+                ),
+                const SizedBox(height: 8),
+                ClipRRect(
+                  borderRadius: BorderRadius.circular(8),
+                  child: LinearProgressIndicator(
+                    value: adherence.clamp(0.0, 1.0),
+                    minHeight: 8,
+                    backgroundColor: accent.withValues(alpha: 0.12),
+                    valueColor: AlwaysStoppedAnimation(accent),
+                  ),
+                ),
+                const SizedBox(height: 6),
+                Text(
+                  '$pct% of the last 7 days',
+                  style: TextStyle(fontSize: 12, color: palette.textSecondary),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
     );
   }
 }
@@ -762,8 +794,10 @@ class _EmptyChartHint extends StatelessWidget {
 
 void showInsightsAiDetailSheet(
   BuildContext context,
-  HealthAssistantResponse response,
-) {
+  HealthAssistantResponse response, {
+  List<({String title, String body})> localSections = const [],
+  List<DietDrugInteraction> interactions = const [],
+}) {
   final palette = AppTheme.colors(context);
   showModalBottomSheet(
     context: context,
@@ -801,10 +835,49 @@ void showInsightsAiDetailSheet(
               ],
             ),
             const SizedBox(height: 16),
+            if (localSections.isNotEmpty) ...[
+              for (final section in localSections) ...[
+                Text(
+                  section.title,
+                  style: AppTheme.subHeader(context: ctx).copyWith(fontSize: 15),
+                ),
+                const SizedBox(height: 8),
+                SelectableText(
+                  section.body,
+                  style: AppTheme.body(context: ctx).copyWith(
+                    height: 1.5,
+                    color: palette.textSecondary,
+                  ),
+                ),
+                const SizedBox(height: 16),
+              ],
+            ],
+            Text(
+              'AI Analysis',
+              style: AppTheme.subHeader(context: ctx).copyWith(fontSize: 15),
+            ),
+            const SizedBox(height: 8),
             SelectableText(
               response.chatResponse,
               style: AppTheme.body(context: ctx).copyWith(height: 1.55),
             ),
+            if (interactions.isNotEmpty) ...[
+              const SizedBox(height: 20),
+              Text(
+                'Diet–Drug Interactions',
+                style: AppTheme.subHeader(context: ctx).copyWith(fontSize: 15),
+              ),
+              const SizedBox(height: 8),
+              ...interactions.map(
+                (ix) => Padding(
+                  padding: const EdgeInsets.only(bottom: 10),
+                  child: Text(
+                    '• ${ix.medication} + ${ix.foodOrActivity} (${ix.severity}): ${ix.advice}',
+                    style: AppTheme.body(context: ctx).copyWith(height: 1.45),
+                  ),
+                ),
+              ),
+            ],
             if (response.hasStructuredSuggestion && response.suggestionData != null) ...[
               const SizedBox(height: 20),
               Text(

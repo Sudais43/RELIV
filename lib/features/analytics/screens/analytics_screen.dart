@@ -3,6 +3,7 @@ import 'package:hive_flutter/hive_flutter.dart';
 import 'package:provider/provider.dart';
 
 import 'package:reliv/features/ai/models/health_assistant_response.dart';
+import 'package:reliv/core/services/daily_health_summary_builder.dart';
 import 'package:reliv/core/services/insights_service.dart';
 import 'package:reliv/core/services/user_hive_scope.dart';
 import 'package:reliv/features/analytics/models/cached_insights_model.dart';
@@ -10,7 +11,6 @@ import 'package:reliv/features/analytics/widgets/insights_dashboard_widgets.dart
 
 import '../../../core/theme/app_theme.dart';
 import '../../activity/models/activity_model.dart';
-import '../../medication/models/medication_model.dart';
 import '../../nutrition/models/food_model.dart';
 import '../../workout/models/workout_log_model.dart';
 import '../../profile/provider/profile_provider.dart';
@@ -30,6 +30,23 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
   void initState() {
     super.initState();
     _loadInsights(forceRefresh: false);
+    InsightsService.instance.addListener(_onInsightsUpdated);
+  }
+
+  @override
+  void dispose() {
+    InsightsService.instance.removeListener(_onInsightsUpdated);
+    super.dispose();
+  }
+
+  void _onInsightsUpdated() {
+    if (!mounted) return;
+    final cached = InsightsService.instance.cached;
+    if (cached != null) {
+      setState(() {
+        _insightsFuture = Future.value(cached);
+      });
+    }
   }
 
   void _loadInsights({required bool forceRefresh}) {
@@ -75,10 +92,10 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
     return activityBurn + workoutBurn;
   }
 
-  double _calculateMedicationAdherence(List<Medication> medications) {
-    if (medications.isEmpty) return 1.0;
-    return 0.85;
-  }
+  double _mealAdherence() => DailyHealthSummaryBuilder.mealAdherenceLast7Days();
+
+  double _exerciseAdherence() =>
+      DailyHealthSummaryBuilder.exerciseAdherenceLast7Days();
 
   ({int score, String message}) _healthScore(
     double todayFood,
@@ -130,7 +147,6 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
     final foodBox = UserHive.box<FoodLog>('food_logs');
     final activityBox = UserHive.box<ActivityLog>('activity_logs');
     final workoutBox = UserHive.box<WorkoutLog>('workout_logs');
-    final medBox = UserHive.box<Medication>('medications');
     final palette = AppTheme.colors(context);
     final profile = context.watch<ProfileProvider>().profile;
 
@@ -145,22 +161,17 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
               return ValueListenableBuilder(
                 valueListenable: workoutBox.listenable(),
                 builder: (context, Box<WorkoutLog> wBox, _) {
-                  return ValueListenableBuilder(
-                    valueListenable: medBox.listenable(),
-                    builder: (context, Box<Medication> mBox, _) {
-                      final foods = fBox.values.toList();
-                      final activities = aBox.values.toList();
-                      final workouts = wBox.values.toList();
-                      final medications = mBox.values.toList();
+                  final foods = fBox.values.toList();
+                  final activities = aBox.values.toList();
+                  final workouts = wBox.values.toList();
 
                       final totalFood = _calculateTodayFoodCalories(foods);
                       final totalBurn = _calculateTodayBurn(
                         activities,
                         workouts,
                       );
-                      final adherence = _calculateMedicationAdherence(
-                        medications,
-                      );
+                      final mealAdherence = _mealAdherence();
+                      final exerciseAdherence = _exerciseAdherence();
                       final last7Days = List.generate(
                         7,
                         (i) => DateTime.now().subtract(Duration(days: 6 - i)),
@@ -245,6 +256,12 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
                                             showInsightsAiDetailSheet(
                                               context,
                                               _toResponse(cached),
+                                              localSections:
+                                                  DailyHealthSummaryBuilder
+                                                      .instance
+                                                      .buildDetailSections(),
+                                              interactions:
+                                                  cached.dietDrugInteractions,
                                             );
                                           },
                                         ),
@@ -277,16 +294,14 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
                                 ),
                                 const SizedBox(height: 16),
                                 InsightsAdherenceSection(
-                                  adherence: adherence,
-                                  medCount: medications.length,
+                                  mealAdherence: mealAdherence,
+                                  exerciseAdherence: exerciseAdherence,
                                 ),
                               ]),
                             ),
                           ),
                         ],
                       );
-                    },
-                  );
                 },
               );
             },

@@ -55,8 +55,16 @@ class PrescriptionRepository {
     }
   }
 
-  Future<void> saveAllLocally(List<PrescriptionRecord> records) async {
+  Future<void> saveAllLocally(
+    List<PrescriptionRecord> records, {
+    bool fromRemote = false,
+  }) async {
     for (final record in records) {
+      if (fromRemote) {
+        record.isSynced = true;
+        await _box.put(record.id, record);
+        continue;
+      }
       if (!_box.containsKey(record.id)) {
         record.isSynced = true;
         await _box.put(record.id, record);

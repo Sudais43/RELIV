@@ -1,11 +1,10 @@
-import 'dart:convert';
-
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:animate_do/animate_do.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/widgets/glass_card.dart';
-import '../../ai/services/health_assistant_service.dart';
+import '../../../core/services/prescription_ocr_service.dart';
+import '../../ai/models/health_assistant_response.dart';
 import '../../medication/screens/add_medication_screen.dart';
 import '../../logs/tabs/prescriptions_tab.dart';
 
@@ -19,60 +18,46 @@ class CameraScreen extends StatefulWidget {
 }
 
 class _CameraScreenState extends State<CameraScreen> {
-  final ImagePicker _picker = ImagePicker();
   bool _isProcessing = false;
 
-  // 1. Open Camera and Capture Image
-  Future<void> _scanPrescription() async {
+  Future<void> _scanFrom(ImageSource source) async {
+    if (_isProcessing) return;
+
+    setState(() => _isProcessing = true);
+
     try {
-      setState(() => _isProcessing = true);
-
-      // Request camera permission (handled by image_picker automatically)
-      // But we'll catch the error if denied
-      
-      // Pick image from camera
-      final XFile? image = await _picker.pickImage(
-        source: ImageSource.camera,
-        imageQuality: 85,
-      );
-
-      if (image == null) {
-        // User cancelled or permission denied
-        setState(() => _isProcessing = false);
-        return;
-      }
-
-      final bytes = await image.readAsBytes();
-      final imageDataUri = 'data:${image.mimeType ?? 'image/jpeg'};base64,${base64Encode(bytes)}';
-
-      final response = await HealthAssistantService.instance.reviewPrescriptionImage(
-        imageDataUri: imageDataUri,
-        imageMimeType: image.mimeType ?? 'image/jpeg',
-      );
+      final response = await PrescriptionOcrService.instance.scanFromSource(source);
 
       if (widget.saveToRecords) {
         await savePrescriptionFromOcr(response);
       }
 
-      setState(() => _isProcessing = false);
-
       if (mounted) {
+        setState(() => _isProcessing = false);
         _showResultModal(response);
       }
-    } catch (e) {
-      setState(() => _isProcessing = false);
+    } on PrescriptionOcrException catch (e) {
       if (mounted) {
-        _showErrorSnackBar("Error scanning prescription: ${e.toString()}");
+        setState(() => _isProcessing = false);
+        if (e.message != 'No image selected.') {
+          _showErrorSnackBar(e.message);
+        }
+      }
+    } catch (e) {
+      if (mounted) {
+        setState(() => _isProcessing = false);
+        _showErrorSnackBar(
+          'Could not read prescription. Check your connection and try again.',
+        );
+        debugPrint('Prescription scan error: $e');
       }
     }
   }
 
-  // 2. Show Result Modal with Extracted Text
   void _showResultModal(HealthAssistantResponse response) {
-    final suggestedName = response.suggestionData?.title.isNotEmpty == true
-        ? response.suggestionData!.title
-        : response.chatResponse;
-    final TextEditingController textController = TextEditingController(text: suggestedName);
+    final fields = PrescriptionOcrService.instance.parseMedicationFields(response);
+    final TextEditingController textController =
+        TextEditingController(text: fields.name);
     final palette = AppTheme.colors(context);
 
     showModalBottomSheet(
@@ -87,7 +72,6 @@ class _CameraScreenState extends State<CameraScreen> {
         ),
         child: Column(
           children: [
-            // Handle Bar
             Container(
               margin: const EdgeInsets.only(top: 12),
               width: 40,
@@ -97,9 +81,7 @@ class _CameraScreenState extends State<CameraScreen> {
                 borderRadius: BorderRadius.circular(2),
               ),
             ),
-
             const SizedBox(height: 20),
-
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 20),
               child: Row(
@@ -143,9 +125,7 @@ class _CameraScreenState extends State<CameraScreen> {
                 ],
               ),
             ),
-
             const SizedBox(height: 16),
-
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 20),
               child: Container(
@@ -185,10 +165,7 @@ class _CameraScreenState extends State<CameraScreen> {
                 ),
               ),
             ),
-
             const SizedBox(height: 20),
-
-            // Extracted Text Field (Editable)
             Expanded(
               child: Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 20),
@@ -198,53 +175,30 @@ class _CameraScreenState extends State<CameraScreen> {
                     maxLines: null,
                     expands: true,
                     decoration: InputDecoration(
-                      hintText: "Extracted text appears here...",
-                      border: InputBorder.none,
-                      contentPadding: const EdgeInsets.all(16),
-                      hintStyle: TextStyle(color: palette.textTertiary),
-                    ),
-                    style: TextStyle(
-                      fontSize: 15,
-                      height: 1.6,
-                      color: palette.textPrimary,
+                      labelText: 'Medication Name',
+                      border: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                      filled: true,
+                      fillColor: palette.surface,
                     ),
                   ),
                 ),
               ),
             ),
-
-            const SizedBox(height: 16),
-
-            // Add to Meds Button
             Padding(
               padding: const EdgeInsets.all(20),
               child: SizedBox(
                 width: double.infinity,
-                height: 56,
                 child: ElevatedButton.icon(
                   onPressed: () {
-                    final medicationName = textController.text.trim();
-                    if (medicationName.isEmpty) {
-                      ScaffoldMessenger.of(context).showSnackBar(
-                        SnackBar(
-                          content: const Text("Please enter medication name"),
-                          backgroundColor: palette.error,
-                          behavior: SnackBarBehavior.floating,
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(12),
-                          ),
-                        ),
-                      );
-                      return;
-                    }
-
                     Navigator.pop(context);
-
                     Navigator.push(
                       context,
                       MaterialPageRoute(
                         builder: (_) => AddMedicationScreen(
-                          initialMedicationName: medicationName,
+                          initialMedicationName: textController.text.trim(),
+                          initialDosage: fields.dosage,
                         ),
                       ),
                     );
@@ -275,7 +229,6 @@ class _CameraScreenState extends State<CameraScreen> {
     );
   }
 
-  // 3. Show Error SnackBar
   void _showErrorSnackBar(String message) {
     final palette = AppTheme.colors(context);
     ScaffoldMessenger.of(context).showSnackBar(
@@ -289,7 +242,7 @@ class _CameraScreenState extends State<CameraScreen> {
         ),
         backgroundColor: palette.error,
         behavior: SnackBarBehavior.floating,
-        duration: const Duration(seconds: 3),
+        duration: const Duration(seconds: 4),
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(12),
         ),
@@ -309,20 +262,14 @@ class _CameraScreenState extends State<CameraScreen> {
         backgroundColor: Colors.transparent,
         elevation: 0,
       ),
-      body: Container(
-        decoration: BoxDecoration(
-
-        ),
-        child: Stack(
+      body: Stack(
         children: [
-          // Main Content
           Center(
             child: Padding(
               padding: const EdgeInsets.all(32),
               child: Column(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  // Icon Illustration
                   FadeIn(
                     duration: const Duration(milliseconds: 600),
                     child: Container(
@@ -339,10 +286,7 @@ class _CameraScreenState extends State<CameraScreen> {
                       ),
                     ),
                   ),
-
                   const SizedBox(height: 40),
-
-                  // Title
                   FadeInUp(
                     duration: const Duration(milliseconds: 600),
                     delay: const Duration(milliseconds: 100),
@@ -356,124 +300,86 @@ class _CameraScreenState extends State<CameraScreen> {
                       ),
                     ),
                   ),
-
                   const SizedBox(height: 12),
-
-                  // Subtitle
                   FadeInUp(
                     duration: const Duration(milliseconds: 600),
                     delay: const Duration(milliseconds: 200),
                     child: Text(
-                      "Take a photo of your prescription\nand we'll extract the medication name",
+                      "Take a photo or choose from gallery.\nAI will extract medication details.",
                       textAlign: TextAlign.center,
                       style: TextStyle(
-                        fontSize: 15,
+                        fontSize: 16,
                         color: palette.textSecondary,
                         height: 1.5,
                       ),
                     ),
                   ),
-
-                  const SizedBox(height: 50),
-
-                  // Scan Button
+                  const SizedBox(height: 48),
                   FadeInUp(
                     duration: const Duration(milliseconds: 600),
                     delay: const Duration(milliseconds: 300),
-                    child: SizedBox(
-                      width: double.infinity,
-                      height: 64,
-                      child: ElevatedButton.icon(
-                        onPressed: _isProcessing ? null : _scanPrescription,
-                        icon: Icon(
-                          _isProcessing ? Icons.hourglass_empty : Icons.camera_alt,
-                          size: 28,
-                        ),
-                        label: Text(
-                          _isProcessing ? "Processing..." : "Open Camera",
-                          style: const TextStyle(
-                            fontSize: 18,
-                            fontWeight: FontWeight.w600,
-                            letterSpacing: 0.5,
-                          ),
-                        ),
-                        style: ElevatedButton.styleFrom(
-                          backgroundColor: palette.primary,
-                          foregroundColor: palette.onPrimary,
-                          elevation: 4,
-                          shadowColor: palette.primary.withValues(alpha: 0.4),
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(20),
-                          ),
-                        ),
-                      ),
-                    ),
-                  ),
-
-                  const SizedBox(height: 24),
-
-                  // Tips
-                  FadeInUp(
-                    duration: const Duration(milliseconds: 600),
-                    delay: const Duration(milliseconds: 400),
-                    child: GlassCard(
-                      child: Padding(
-                        padding: const EdgeInsets.all(16),
-                        child: Row(
-                          children: [
-                            Icon(
-                              Icons.lightbulb_outline,
-                              color: palette.warning,
-                              size: 24,
-                            ),
-                            const SizedBox(width: 12),
-                            Expanded(
-                              child: Text(
-                                "Tip: Ensure good lighting and text is clearly visible",
-                                style: TextStyle(
-                                  fontSize: 13,
-                                  color: palette.textSecondary,
-                                  height: 1.4,
-                                ),
+                    child: Column(
+                      children: [
+                        SizedBox(
+                          width: double.infinity,
+                          child: ElevatedButton.icon(
+                            onPressed: _isProcessing
+                                ? null
+                                : () => _scanFrom(ImageSource.camera),
+                            icon: const Icon(Icons.camera_alt),
+                            label: const Text('Take Photo'),
+                            style: ElevatedButton.styleFrom(
+                              backgroundColor: palette.primary,
+                              foregroundColor: palette.onPrimary,
+                              padding: const EdgeInsets.symmetric(vertical: 16),
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(16),
                               ),
                             ),
-                          ],
+                          ),
                         ),
-                      ),
+                        const SizedBox(height: 12),
+                        SizedBox(
+                          width: double.infinity,
+                          child: OutlinedButton.icon(
+                            onPressed: _isProcessing
+                                ? null
+                                : () => _scanFrom(ImageSource.gallery),
+                            icon: const Icon(Icons.photo_library_outlined),
+                            label: const Text('Choose from Gallery'),
+                            style: OutlinedButton.styleFrom(
+                              padding: const EdgeInsets.symmetric(vertical: 16),
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(16),
+                              ),
+                            ),
+                          ),
+                        ),
+                      ],
                     ),
                   ),
                 ],
               ),
             ),
           ),
-
-          // Loading Overlay
           if (_isProcessing)
             Container(
-              color: Colors.black54,
-              child: Center(
+              color: Colors.black.withValues(alpha: 0.35),
+              child: const Center(
                 child: Column(
-                  mainAxisAlignment: MainAxisAlignment.center,
+                  mainAxisSize: MainAxisSize.min,
                   children: [
-                    CircularProgressIndicator(
-                      valueColor: AlwaysStoppedAnimation<Color>(palette.primary),
-                      strokeWidth: 4,
-                    ),
-                    const SizedBox(height: 16),
-                    const Text(
-                      "Extracting text...",
-                      style: TextStyle(
-                        color: Colors.white,
-                        fontSize: 16,
-                        fontWeight: FontWeight.w500,
-                      ),
+                    CircularProgressIndicator(),
+                    SizedBox(height: 16),
+                    Text(
+                      'Reading prescription...',
+                      style: TextStyle(color: Colors.white, fontSize: 16),
                     ),
                   ],
                 ),
               ),
             ),
         ],
-        ),
       ),
     );
   }

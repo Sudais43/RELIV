@@ -799,14 +799,14 @@ class _DashboardScreenState extends State<DashboardScreen>
                 children: [
                   for (var i = 0; i < cards.length; i++) ...[
                     if (i > 0) const SizedBox(height: 12),
-                    SizedBox(height: 132, child: cards[i]),
+                    SizedBox(height: 128, child: cards[i]),
                   ],
                 ],
               );
             }
 
             return SizedBox(
-              height: 148,
+              height: 136,
               child: Row(
                 children: [
                   for (var i = 0; i < cards.length; i++) ...[

@@ -1,0 +1,31 @@
+sequenceDiagram
+  autonumber
+  participant User
+  participant AnalyticsScreen
+  participant InsightsService
+  participant SyncService
+  participant Repositories
+  participant Firestore
+  participant CloudFn as healthAssistant_Genkit
+  participant Gemini as Gemini_2_5_Flash
+  participant Hive
+
+  User->>AnalyticsScreen: Tap Refresh Insights
+  AnalyticsScreen->>InsightsService: loadInsights(forceRefresh true)
+  InsightsService->>InsightsService: needsRefresh check
+  InsightsService->>SyncService: syncNow()
+  SyncService->>Repositories: sync profile logs meds etc
+  Repositories->>Hive: read isSynced false records
+  Repositories->>Firestore: write users uid collections
+  Repositories->>Hive: set isSynced true
+  InsightsService->>CloudFn: fetchDailyInsights HTTPS callable
+  CloudFn->>Firestore: buildHistoricalContext profile plus logs
+  CloudFn->>CloudFn: scoreHistoricalRecord top 12 records
+  CloudFn->>Gemini: generate structured JSON prompt
+  Gemini-->>CloudFn: HealthAssistantResponse JSON
+  CloudFn-->>InsightsService: parsed response
+  InsightsService->>InsightsService: parseDietDrugInteractions
+  InsightsService->>InsightsService: computeLogFingerprint SHA256
+  InsightsService->>Hive: put insights_cache latest_insights
+  InsightsService-->>AnalyticsScreen: CachedInsights
+  AnalyticsScreen-->>User: Render score charts interactions summary

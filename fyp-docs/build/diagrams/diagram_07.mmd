@@ -1,0 +1,93 @@
+erDiagram
+  USER ||--o{ MEDICATION : has
+  USER ||--o{ FOOD_LOG : has
+  USER ||--o{ WORKOUT_LOG : has
+  USER ||--o{ ACTIVITY_LOG : has
+  USER ||--o{ EXERCISE_LOG : has
+  USER ||--o{ WATER_INTAKE_LOG : has
+  USER ||--o{ PRESCRIPTION_RECORD : has
+  USER ||--o| CACHED_INSIGHTS : caches_locally
+
+  USER {
+    string uid PK
+    string name
+    int age
+    string gender
+    float weightKg
+    float heightCm
+    string healthGoal
+    float targetWeightKg
+    float bmi
+    string activityLevel
+  }
+
+  MEDICATION {
+    string id PK
+    string userId FK
+    string name
+    string dosage
+    string time
+    boolean isActive
+    boolean isSynced
+  }
+
+  FOOD_LOG {
+    string id PK
+    string userId FK
+    string mealName
+    float calories
+    float protein
+    float carbs
+    float fat
+    datetime timestamp
+    boolean isSynced
+  }
+
+  WORKOUT_LOG {
+    string id PK
+    string userId FK
+    string exerciseName
+    int durationMinutes
+    int caloriesBurned
+    datetime timestamp
+    boolean isSynced
+  }
+
+  ACTIVITY_LOG {
+    string id PK
+    string userId FK
+    string activityName
+    float caloriesBurned
+    datetime timestamp
+  }
+
+  EXERCISE_LOG {
+    string id PK
+    string userId FK
+    string exerciseId
+    int durationMinutes
+    float calories
+  }
+
+  WATER_INTAKE_LOG {
+    string id PK
+    string userId FK
+    int amount
+    datetime timestamp
+  }
+
+  PRESCRIPTION_RECORD {
+    string id PK
+    string userId FK
+    string title
+    string summary
+    string ocrText
+    datetime createdAt
+  }
+
+  CACHED_INSIGHTS {
+    string cacheKey PK
+    string userId FK
+    string chatResponse
+    string logFingerprint
+  }

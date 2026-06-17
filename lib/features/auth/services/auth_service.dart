@@ -117,12 +117,20 @@ class AuthService {
 
   Future<void> signOut() async {
     try {
-      await _googleSignIn.signOut();
+      if (_googleInitialized) {
+        await _googleSignIn.signOut().timeout(
+          const Duration(seconds: 3),
+          onTimeout: () => debugPrint('Google signOut timed out'),
+        );
+      }
     } catch (e) {
       debugPrint("Google Sign Out Error: $e");
     }
 
-    await _firebaseAuth.signOut();
+    await _firebaseAuth.signOut().timeout(
+      const Duration(seconds: 5),
+      onTimeout: () => debugPrint('Firebase signOut timed out'),
+    );
   }
 
   Future<void> resetPassword(String email) async {

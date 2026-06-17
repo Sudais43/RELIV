@@ -13,7 +13,6 @@ import 'features/profile/screens/profile_setup_screen.dart';
 import 'features/profile/provider/profile_provider.dart';
 import 'core/services/sync_service.dart';
 import 'core/services/user_hive_scope.dart';
-import 'features/logs/repositories/prescription_repository.dart';
 
 class AuthGate extends StatefulWidget {
   const AuthGate({super.key});
@@ -56,7 +55,7 @@ class _AuthGateState extends State<AuthGate> {
             builder: (context, profileProvider, _) {
               final profile = profileProvider.profile;
 
-              if (profile != null) {
+              if (profile != null && _syncAttempted && !_isSyncing) {
                 return const MainScaffold();
               }
 
@@ -66,7 +65,7 @@ class _AuthGateState extends State<AuthGate> {
                 });
               }
 
-              if (_isSyncing || (!_syncAttempted && profile == null)) {
+              if (_isSyncing || !_syncAttempted) {
                 return const Scaffold(
                   body: Center(
                     child: Column(
@@ -127,6 +126,9 @@ class _AuthGateState extends State<AuthGate> {
       }
     } catch (e) {
       debugPrint('AuthGate: failed to activate user scope: $e');
+      if (mounted) {
+        setState(() => _scopeReady = true);
+      }
     }
   }
 
@@ -141,23 +143,21 @@ class _AuthGateState extends State<AuthGate> {
     });
 
     try {
+      await SyncService.instance
+          .pullAllFromFirebase(currentUser.uid)
+          .timeout(const Duration(seconds: 45));
+
+      if (!mounted) return;
+
       final profileProvider = context.read<ProfileProvider>();
       final medsProvider = context.read<MedsProvider>();
       final nutritionProvider = context.read<NutritionProvider>();
       final workoutProvider = context.read<WorkoutProvider>();
-      final prescriptionRepo = PrescriptionRepository();
 
-      await Future.wait([
-        profileProvider.fetchAndSaveProfile(),
-        medsProvider.fetchAndSaveMeds(),
-        nutritionProvider.fetchAndSaveFoodLogs(),
-        workoutProvider.fetchAndSaveWorkoutLogs(),
-        SyncService.instance.fetchAndSaveActivityLogs(currentUser.uid),
-        SyncService.instance.fetchAndSaveExerciseLogs(currentUser.uid),
-        prescriptionRepo.fetchFromFirebase(currentUser.uid).then(
-              (records) => prescriptionRepo.saveAllLocally(records),
-            ),
-      ]).timeout(const Duration(seconds: 15));
+      profileProvider.reloadForCurrentUser();
+      medsProvider.reloadForCurrentUser();
+      nutritionProvider.reloadForCurrentUser();
+      workoutProvider.reloadForCurrentUser();
     } catch (e) {
       debugPrint("AuthGate: Data sync failed or timed out: $e");
     } finally {

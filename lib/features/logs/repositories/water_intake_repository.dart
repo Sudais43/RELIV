@@ -51,8 +51,16 @@ class WaterIntakeRepository {
     }
   }
 
-  Future<void> saveAllLogsLocally(List<WaterIntakeLog> logs) async {
+  Future<void> saveAllLogsLocally(
+    List<WaterIntakeLog> logs, {
+    bool fromRemote = false,
+  }) async {
     for (final log in logs) {
+      if (fromRemote) {
+        log.isSynced = true;
+        await _waterBox.put(log.id, log);
+        continue;
+      }
       if (_waterBox.containsKey(log.id)) {
         continue;
       }

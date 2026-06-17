@@ -1,0 +1,30 @@
+flowchart TB
+  subgraph clients [Mobile Clients]
+    APK[Android APK Flutter build]
+    IPA[iOS App Flutter build]
+  end
+
+  subgraph gcp [Google Cloud via Firebase]
+    Project[Project reliv-77023]
+    AuthDeploy[Firebase Authentication]
+    FSDeploy[Cloud Firestore]
+    FnDeploy["Cloud Function healthAssistant (us-central1)"]
+    SM[Secret Manager]
+  end
+
+  subgraph ai_cloud [Google AI]
+    GeminiDeploy[Gemini 2.5 Flash API]
+  end
+
+  APK --> AuthDeploy
+  IPA --> AuthDeploy
+  APK --> FSDeploy
+  IPA --> FSDeploy
+  APK --> FnDeploy
+  IPA --> FnDeploy
+  FnDeploy --> SM
+  FnDeploy --> FSDeploy
+  FnDeploy --> GeminiDeploy
+
+  APK --> HiveOnDevice[(Hive on device)]
+  IPA --> HiveOnDevice

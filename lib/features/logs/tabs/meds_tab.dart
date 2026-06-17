@@ -4,7 +4,7 @@ import 'package:reliv/features/logs/provider/meds_provider.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../medication/models/medication_model.dart';
 import '../widgets/medication_card.dart';
-import '../widgets/add_prescription_sheet.dart';
+import '../../ocr/screens/camera_screen.dart';
 import '../widgets/add_medicine_sheet.dart';
 import '../widgets/reminder_setup_sheet.dart';
 
@@ -231,11 +231,9 @@ class MedsTab extends StatelessWidget {
               color: Colors.purple,
               onTap: () {
                 Navigator.pop(context);
-                showModalBottomSheet(
-                  context: context,
-                  isScrollControlled: true,
-                  backgroundColor: Colors.transparent,
-                  builder: (context) => const AddPrescriptionSheet(),
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(builder: (_) => const CameraScreen()),
                 );
               },
             ),

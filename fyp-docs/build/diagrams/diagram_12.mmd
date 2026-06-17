@@ -1,0 +1,31 @@
+flowchart TB
+  subgraph flutter_app [Flutter Application]
+    UI[Screens and Widgets]
+    Providers[MedsProvider NutritionProvider WorkoutProvider ProfileProvider]
+    CoreServices[SyncService InsightsService HealthAssistantService HealthService]
+    HiveLocal[(Hive UID Scoped Boxes)]
+  end
+
+  subgraph firebase [Firebase Backend]
+    Auth[Firebase Auth]
+    FS[(Firestore)]
+    Fn[healthAssistant onCallGenkit]
+    Secret[GEMINI_API_KEY Secret]
+  end
+
+  subgraph external [External APIs]
+    Gemini[Gemini 2.5 Flash]
+    HC[Health Connect]
+  end
+
+  UI --> Providers
+  UI --> CoreServices
+  Providers --> HiveLocal
+  CoreServices --> HiveLocal
+  CoreServices --> Fn
+  Providers --> FS
+  UI --> HC
+  UI --> Auth
+  Fn --> FS
+  Fn --> Secret
+  Fn --> Gemini

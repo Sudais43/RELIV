@@ -66,8 +66,16 @@ class ExerciseLogRepository {
     }
   }
 
-  Future<void> saveAllLogsLocally(List<ExerciseLog> logs) async {
+  Future<void> saveAllLogsLocally(
+    List<ExerciseLog> logs, {
+    bool fromRemote = false,
+  }) async {
     for (final log in logs) {
+      if (fromRemote) {
+        log.isSynced = true;
+        await _logBox.put(log.id, log);
+        continue;
+      }
       if (_logBox.containsKey(log.id)) {
         continue;
       }

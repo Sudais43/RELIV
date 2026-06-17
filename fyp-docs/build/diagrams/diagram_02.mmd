@@ -1,0 +1,7 @@
+flowchart LR
+  Ingestion[Data Ingestion] --> Persistence[Hive Persistence]
+  Persistence --> Sync[Firestore Sync]
+  Sync --> Context[Context Assembly]
+  Context --> AI[Gemini Reasoning]
+  AI --> UI[Insights and Chat UI]
+  Persistence --> UI

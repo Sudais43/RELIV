@@ -64,8 +64,16 @@ class NutritionRepository {
     }
   }
 
-  Future<void> saveAllFoodLogsLocally(List<FoodLog> logs) async {
+  Future<void> saveAllFoodLogsLocally(
+    List<FoodLog> logs, {
+    bool fromRemote = false,
+  }) async {
     for (var log in logs) {
+      if (fromRemote) {
+        log.isSynced = true;
+        await _foodBox.put(log.id, log);
+        continue;
+      }
       if (_foodBox.containsKey(log.id)) {
         continue;
       }

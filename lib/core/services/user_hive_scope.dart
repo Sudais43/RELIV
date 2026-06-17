@@ -39,6 +39,18 @@ class UserHiveScope {
     'prescription_records',
   ];
 
+  /// Hive boxes whose items are pushed to Firestore via [SyncService].
+  static const List<String> firestoreSyncedBoxNames = [
+    'user_profile',
+    'medications',
+    'water_intake_logs',
+    'food_logs',
+    'activity_logs',
+    'workout_logs',
+    'exercise_logs',
+    'prescription_records',
+  ];
+
   static String scopedBoxName(String baseName) {
     final uid = _currentUid;
     if (uid == null || uid.isEmpty) return baseName;

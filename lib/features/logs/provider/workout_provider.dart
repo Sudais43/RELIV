@@ -1,7 +1,10 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import '../../workout/models/workout_log_model.dart';
 import '../repositories/workout_repository.dart';
+import '../../../core/services/sync_service.dart';
 import '../../../core/services/user_hive_scope.dart';
 
 class WorkoutProvider extends ChangeNotifier {
@@ -48,10 +51,8 @@ class WorkoutProvider extends ChangeNotifier {
     if (user == null) return;
 
     final remoteLogs = await _repository.fetchAllWorkoutLogsFromFirebase(user.uid);
-    if (remoteLogs.isNotEmpty) {
-      await _repository.saveAllWorkoutLogsLocally(remoteLogs);
-      loadWorkoutLogs();
-    }
+    await _repository.saveAllWorkoutLogsLocally(remoteLogs, fromRemote: true);
+    loadWorkoutLogs();
   }
 
   Future<void> addWorkoutLog(WorkoutLog log) async {
@@ -60,8 +61,7 @@ class WorkoutProvider extends ChangeNotifier {
 
     final user = FirebaseAuth.instance.currentUser;
     if (user != null) {
-      await _repository.syncWorkoutLog(log, user.uid);
-      loadWorkoutLogs();
+      unawaited(SyncService.instance.syncNow());
     }
   }
 

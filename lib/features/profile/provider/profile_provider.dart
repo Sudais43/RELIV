@@ -61,8 +61,11 @@ class ProfileProvider extends ChangeNotifier {
     final remoteProfile =
         await _repository.fetchProfileFromFirebase(user.uid);
     if (remoteProfile != null) {
-      final withEmail = remoteProfile.copyWith(email: user.email);
-      await _repository.saveProfileLocally(withEmail);
+      final withEmail = remoteProfile.copyWith(
+        email: user.email,
+        isSynced: true,
+      );
+      await _repository.saveProfileFromRemote(withEmail);
       _profile = withEmail;
       notifyListeners();
     }

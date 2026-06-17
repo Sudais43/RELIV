@@ -61,11 +61,55 @@ class HealthAssistantService {
               );
   }
 
-  Future<HealthAssistantResponse> fetchDailyInsights({bool forceRefresh = false}) {
+  Future<HealthAssistantResponse> fetchDailyInsights({
+    bool forceRefresh = false,
+    String? localHealthSummary,
+    String? previousSummary,
+  }) {
+    final today = DateTime.now();
+    final dateLabel =
+        '${today.year}-${today.month.toString().padLeft(2, '0')}-${today.day.toString().padLeft(2, '0')}';
+
+    final buffer = StringBuffer()
+      ..writeln(
+        'Generate my comprehensive DAILY health summary for $dateLabel.',
+      )
+      ..writeln(
+        'This must be ONE integrated summary for the whole day — not a reaction to a single latest log.',
+      )
+      ..writeln(
+        'Include these sections in chatResponse (use clear headings):',
+      )
+      ..writeln('1) Overall day assessment and greeting')
+      ..writeln('2) Activity recap — workouts, steps, calories burned (last 3 days with numbers)')
+      ..writeln('3) Hydration recap — water intake ml per day (last 3 days)')
+      ..writeln('4) Nutrition and meal logging summary')
+      ..writeln('5) Medication notes if relevant')
+      ..writeln('6) Diet-drug interaction warnings (also populate interaction_0_* metrics)');
+
+    if (localHealthSummary != null && localHealthSummary.isNotEmpty) {
+      buffer.writeln('\n$localHealthSummary');
+      buffer.writeln(
+        '\nTreat the local snapshot above as authoritative for activity and hydration figures.',
+      );
+    }
+
+    if (!forceRefresh &&
+        previousSummary != null &&
+        previousSummary.trim().isNotEmpty) {
+      buffer.writeln(
+        '\nPrevious summary for today (merge new data into this narrative, do not discard prior insights):\n$previousSummary',
+      );
+    }
+
+    if (forceRefresh) {
+      buffer.writeln(
+        '\nForce refresh: re-analyze all logs and update diet-drug interaction metrics.',
+      );
+    }
+
     return callHealthAssistant(
-      query: forceRefresh
-          ? 'Generate my daily health summary from recent logs. Include diet-drug interaction analysis with structured metrics interaction_0_med, interaction_0_food, interaction_0_severity, interaction_0_advice for each risk found.'
-          : 'Generate my daily health summary from recent logs.',
+      query: buffer.toString(),
       forceRefresh: forceRefresh,
     );
   }

@@ -1,7 +1,10 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import '../../nutrition/models/food_model.dart';
 import '../repositories/nutrition_repository.dart';
+import '../../../core/services/sync_service.dart';
 import '../../../core/services/user_hive_scope.dart';
 
 class NutritionProvider extends ChangeNotifier {
@@ -48,10 +51,8 @@ class NutritionProvider extends ChangeNotifier {
     if (user == null) return;
 
     final remoteLogs = await _repository.fetchAllFoodLogsFromFirebase(user.uid);
-    if (remoteLogs.isNotEmpty) {
-      await _repository.saveAllFoodLogsLocally(remoteLogs);
-      loadFoodLogs();
-    }
+    await _repository.saveAllFoodLogsLocally(remoteLogs, fromRemote: true);
+    loadFoodLogs();
   }
 
   Future<void> addFoodLog(FoodLog log) async {
@@ -60,8 +61,7 @@ class NutritionProvider extends ChangeNotifier {
 
     final user = FirebaseAuth.instance.currentUser;
     if (user != null) {
-      await _repository.syncFoodLog(log, user.uid);
-      loadFoodLogs();
+      unawaited(SyncService.instance.syncNow());
     }
   }
 

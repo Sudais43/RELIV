@@ -3,8 +3,6 @@ import 'package:flutter/foundation.dart';
 
 import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:firebase_auth/firebase_auth.dart';
-import 'package:cloud_firestore/cloud_firestore.dart';
-import 'package:hive_flutter/hive_flutter.dart';
 
 import '../../features/logs/repositories/meds_repository.dart';
 import '../../features/logs/repositories/nutrition_repository.dart';
@@ -20,8 +18,8 @@ import '../../features/logs/models/water_intake_log.dart';
 import '../../features/workout/models/workout_log_model.dart';
 import '../../features/activity/models/activity_model.dart';
 import '../../features/exercise/models/exercise_log_model.dart';
-import '../../features/profile/models/user_profile_model.dart';
 import '../../features/logs/models/prescription_record_model.dart';
+import 'insights_service.dart';
 import 'user_hive_scope.dart';
 
 class SyncService {
@@ -44,7 +42,7 @@ class SyncService {
   StreamSubscription<User?>? _authSubscription;
   StreamSubscription<ConnectivityResult>? _connectivitySubscription;
   bool _isSyncing = false;
-  final FirebaseFirestore _firestore = FirebaseFirestore.instance;
+  bool _isPulling = false;
 
   void start({Duration interval = defaultInterval}) {
     _authSubscription ??= FirebaseAuth.instance.authStateChanges().listen((
@@ -77,7 +75,74 @@ class SyncService {
     _connectivitySubscription = null;
   }
 
-  Future<void> syncNow() async {
+  /// Downloads all user collections from Firestore into Hive (new device / login).
+  Future<void> pullAllFromFirebase(String userId) async {
+    if (_isPulling || !UserHiveScope.isActive) return;
+    _isPulling = true;
+    try {
+      final remoteProfile =
+          await _profileRepository.fetchProfileFromFirebase(userId);
+      if (remoteProfile != null) {
+        final email = FirebaseAuth.instance.currentUser?.email;
+        final profile = remoteProfile.copyWith(
+          email: email,
+          isSynced: true,
+        );
+        await _profileRepository.saveProfileFromRemote(profile);
+      }
+
+      final results = await Future.wait([
+        _nutritionRepository.fetchAllFoodLogsFromFirebase(userId),
+        _workoutRepository.fetchAllWorkoutLogsFromFirebase(userId),
+        _medsRepository.fetchAllMedsFromFirebase(userId),
+        _waterIntakeRepository.fetchAllLogsFromFirebase(userId),
+        _activityRepository.fetchAllActivityLogsFromFirebase(userId),
+        _exerciseLogRepository.fetchAllLogsFromFirebase(userId),
+        _prescriptionRepository.fetchFromFirebase(userId),
+      ]);
+
+      await Future.wait([
+        _nutritionRepository.saveAllFoodLogsLocally(
+          results[0] as List<FoodLog>,
+          fromRemote: true,
+        ),
+        _workoutRepository.saveAllWorkoutLogsLocally(
+          results[1] as List<WorkoutLog>,
+          fromRemote: true,
+        ),
+        _medsRepository.saveAllMedsLocally(
+          results[2] as List<Medication>,
+          fromRemote: true,
+        ),
+        _waterIntakeRepository.saveAllLogsLocally(
+          results[3] as List<WaterIntakeLog>,
+          fromRemote: true,
+        ),
+        _activityRepository.saveAllActivityLogsLocally(
+          results[4] as List<ActivityLog>,
+          fromRemote: true,
+        ),
+        _exerciseLogRepository.saveAllLogsLocally(
+          results[5] as List<ExerciseLog>,
+          fromRemote: true,
+        ),
+        _prescriptionRepository.saveAllLocally(
+          results[6] as List<PrescriptionRecord>,
+          fromRemote: true,
+        ),
+      ]);
+
+      debugPrint('SyncService: pulled remote data for uid=$userId');
+      InsightsService.instance.scheduleRefreshAfterSync();
+    } catch (e) {
+      debugPrint('SyncService: pullAllFromFirebase failed: $e');
+      rethrow;
+    } finally {
+      _isPulling = false;
+    }
+  }
+
+  Future<void> syncNow({bool triggerInsights = true}) async {
     if (_isSyncing || !UserHiveScope.isActive) {
       return;
     }
@@ -97,9 +162,50 @@ class SyncService {
       await _syncActivityLogs(user.uid);
       await _syncExerciseLogs(user.uid);
       await _syncPrescriptionRecords(user.uid);
+
+      if (triggerInsights) {
+        InsightsService.instance.scheduleRefreshAfterSync();
+      }
     } finally {
       _isSyncing = false;
     }
+  }
+
+  /// Push pending Firestore changes before logout (no AI insights).
+  Future<void> syncPendingForLogout() async {
+    var waitedMs = 0;
+    while (_isSyncing && waitedMs < 8000) {
+      await Future.delayed(const Duration(milliseconds: 200));
+      waitedMs += 200;
+    }
+
+    await syncNow(triggerInsights: false).timeout(
+      const Duration(seconds: 8),
+      onTimeout: () {
+        debugPrint('SyncService: logout sync timed out');
+      },
+    );
+  }
+
+  bool hasPendingFirestoreSync() {
+    if (!UserHiveScope.isActive) return false;
+
+    for (final boxName in UserHiveScope.firestoreSyncedBoxNames) {
+      try {
+        final box = UserHive.box(boxName);
+        final hasUnsynced = box.values.any((e) {
+          try {
+            return (e as dynamic).isSynced == false;
+          } catch (_) {
+            return false;
+          }
+        });
+        if (hasUnsynced) return true;
+      } catch (e) {
+        debugPrint('SyncService: pending check failed for $boxName: $e');
+      }
+    }
+    return false;
   }
 
   Future<void> _syncProfile(String userId) async {
@@ -112,17 +218,19 @@ class SyncService {
   Future<void> fetchAndSaveActivityLogs(String userId) async {
     final remoteLogs =
         await _activityRepository.fetchAllActivityLogsFromFirebase(userId);
-    if (remoteLogs.isNotEmpty) {
-      await _activityRepository.saveAllActivityLogsLocally(remoteLogs);
-    }
+    await _activityRepository.saveAllActivityLogsLocally(
+      remoteLogs,
+      fromRemote: true,
+    );
   }
 
   Future<void> fetchAndSaveExerciseLogs(String userId) async {
     final remoteLogs =
         await _exerciseLogRepository.fetchAllLogsFromFirebase(userId);
-    if (remoteLogs.isNotEmpty) {
-      await _exerciseLogRepository.saveAllLogsLocally(remoteLogs);
-    }
+    await _exerciseLogRepository.saveAllLogsLocally(
+      remoteLogs,
+      fromRemote: true,
+    );
   }
 
   Future<void> _syncFoodLogs(String userId) async {
