@@ -1,0 +1,35 @@
+flowchart LR
+  subgraph reliv_mobile [reliv/lib]
+    main[main.dart]
+    gate[auth_gate.dart]
+
+    subgraph core_pkg [core]
+      services[services/]
+      theme[theme/]
+      widgets[widgets/]
+    end
+
+    subgraph feat [features]
+      f_auth[auth/]
+      f_profile[profile/]
+      f_home[home/]
+      f_logs[logs/]
+      f_analytics[analytics/]
+      f_ai[ai/]
+      f_ocr[ocr/]
+      f_settings[settings/]
+    end
+  end
+
+  subgraph reliv_backend [reliv-genkit/functions]
+    index[index.ts]
+    genkit_sample[genkit-sample.ts dev only]
+  end
+
+  main --> core_pkg
+  main --> feat
+  gate --> f_auth
+  f_ai --> index
+  f_analytics --> f_ai
+  f_ocr --> f_ai
+  feat --> core_pkg

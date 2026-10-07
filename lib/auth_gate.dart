@@ -1,86 +1,176 @@
+import 'dart:async';
 import 'package:flutter/material.dart';
-import 'package:supabase_flutter/supabase_flutter.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:hive_flutter/hive_flutter.dart';
-import 'features/auth/screens/enhanced_login_screen.dart';
-import 'features/auth/screens/reset_password_screen.dart';
-import 'features/home/screens/main_scaffold.dart';
-import 'features/onboarding/screens/onboarding_screen.dart';
-import 'features/profile/screens/profile_setup_screen.dart';
-import 'features/profile/models/user_profile_model.dart';
+import 'package:provider/provider.dart';
+import 'features/auth/presentation/screens/enhanced_login_screen.dart';
+import 'features/home/presentation/screens/main_scaffold.dart';
+import 'features/logs/presentation/provider/meds_provider.dart';
+import 'features/logs/presentation/provider/nutrition_provider.dart';
+import 'features/logs/presentation/provider/workout_provider.dart';
+import 'features/onboarding/presentation/screens/onboarding_screen.dart';
+import 'features/profile/presentation/screens/profile_setup_screen.dart';
+import 'features/profile/presentation/provider/profile_provider.dart';
+import 'core/data/services/sync_service.dart';
+import 'core/data/services/user_hive_scope.dart';
+import 'core/data/services/insights_service.dart';
 
-class AuthGate extends StatelessWidget {
+class AuthGate extends StatefulWidget {
   const AuthGate({super.key});
 
   @override
+  State<AuthGate> createState() => _AuthGateState();
+}
+
+class _AuthGateState extends State<AuthGate> {
+  bool _isSyncing = false;
+  String? _lastUserId;
+  bool _syncAttempted = false;
+  bool _scopeReady = false;
+
+  @override
   Widget build(BuildContext context) {
-    // 1. Listen to the Supabase Auth State stream
-    return StreamBuilder<AuthState>(
-      stream: Supabase.instance.client.auth.onAuthStateChange,
+    return StreamBuilder<User?>(
+      stream: FirebaseAuth.instance.authStateChanges(),
       builder: (context, snapshot) {
-        // Check if we already have a session in the client even if stream is waiting
-        final session = Supabase.instance.client.auth.currentSession;
-        
-        // If the stream has data, use it (it might be a sign out event)
-        final streamSession = snapshot.data?.session;
-        
-        // Use the stream session if available, otherwise fallback to currentSession
-        // But be careful: if stream emitted a "signed out" event, streamSession is null.
-        // So we should rely on the stream state if it's active.
-        
-        final effectiveSession = snapshot.hasData ? streamSession : session;
+        final user = snapshot.data;
 
-        final event = snapshot.data?.event;
-
-        // STATE 1: Loading (Only if we don't have a session and stream is waiting)
-        if (snapshot.connectionState == ConnectionState.waiting && effectiveSession == null) {
-          return const Scaffold(
-            body: Center(
-              child: CircularProgressIndicator(),
-            ),
-          );
+        if (user?.uid != _lastUserId) {
+          _lastUserId = user?.uid;
+          _isSyncing = false;
+          _syncAttempted = false;
+          _scopeReady = false;
         }
 
-        // Handle Password Recovery Event
-        if (event == AuthChangeEvent.passwordRecovery) {
-          return const ResetPasswordScreen();
-        }
+        if (user != null) {
+          if (!_scopeReady) {
+            WidgetsBinding.instance.addPostFrameCallback((_) {
+              _activateUserScope(context, user.uid);
+            });
+            return const Scaffold(
+              body: Center(child: CircularProgressIndicator()),
+            );
+          }
 
-        if (effectiveSession != null) {
-          // STATE 3: Authenticated - Check if profile exists
-          // We use ValueListenableBuilder to listen to changes in the profile box
-          // This ensures that if the profile is added, we switch to MainScaffold immediately
-          return ValueListenableBuilder(
-            valueListenable: Hive.box<UserProfile>('user_profile').listenable(),
-            builder: (context, Box<UserProfile> box, _) {
-              if (box.isEmpty) {
-                // User has no profile - Force profile creation
-                return const ProfileSetupScreen();
-              } else {
-                // User has profile - Go to Main Hub
+          return Consumer<ProfileProvider>(
+            builder: (context, profileProvider, _) {
+              final profile = profileProvider.profile;
+
+              if (profile != null && _syncAttempted && !_isSyncing) {
                 return const MainScaffold();
               }
-            },
-          );
-        } else {
-          // STATE 2: Unauthenticated - Check onboarding status
-          // Listen to settings box to switch to Login screen automatically
-          return ValueListenableBuilder(
-            valueListenable: Hive.box('settings').listenable(keys: ['onboarding_complete']),
-            builder: (context, Box box, _) {
-              final onboardingComplete = box.get(
-                'onboarding_complete',
-                defaultValue: false,
-              );
 
-              if (onboardingComplete) {
-                return const EnhancedLoginScreen();
-              } else {
-                return const OnboardingScreen();
+              if (!_syncAttempted && !_isSyncing) {
+                WidgetsBinding.instance.addPostFrameCallback((_) {
+                  _syncProfile(context);
+                });
               }
+
+              if (_isSyncing || !_syncAttempted) {
+                return const Scaffold(
+                  body: Center(
+                    child: Column(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        CircularProgressIndicator(),
+                        SizedBox(height: 16),
+                        Text('Loading your health data...'),
+                      ],
+                    ),
+                  ),
+                );
+              }
+
+              return const ProfileSetupScreen();
             },
           );
         }
+
+        if (_scopeReady) {
+          WidgetsBinding.instance.addPostFrameCallback((_) async {
+            if (UserHiveScope.isActive) {
+              InsightsService.instance.cancelPendingRefresh();
+              await UserHiveScope.logout();
+            }
+            if (mounted) setState(() => _scopeReady = false);
+          });
+        }
+
+        final settingsBox = Hive.box('settings');
+        return ValueListenableBuilder(
+          valueListenable: settingsBox.listenable(
+            keys: ['onboarding_complete'],
+          ),
+          builder: (context, box, _) {
+            final onboardingComplete =
+                box.get('onboarding_complete', defaultValue: false) == true;
+            if (onboardingComplete) {
+              return const EnhancedLoginScreen();
+            }
+            return const OnboardingScreen();
+          },
+        );
       },
     );
+  }
+
+  Future<void> _activateUserScope(BuildContext context, String uid) async {
+    if (!mounted || _scopeReady) return;
+
+    try {
+      await UserHiveScope.activateUser(uid);
+
+      context.read<ProfileProvider>().reloadForCurrentUser();
+      context.read<MedsProvider>().reloadForCurrentUser();
+      context.read<NutritionProvider>().reloadForCurrentUser();
+      context.read<WorkoutProvider>().reloadForCurrentUser();
+
+      if (mounted) {
+        setState(() => _scopeReady = true);
+      }
+    } catch (e) {
+      debugPrint('AuthGate: failed to activate user scope: $e');
+      if (mounted) {
+        setState(() => _scopeReady = true);
+      }
+    }
+  }
+
+  Future<void> _syncProfile(BuildContext context) async {
+    if (!mounted || _isSyncing) return;
+
+    final currentUser = FirebaseAuth.instance.currentUser;
+    if (currentUser == null) return;
+
+    setState(() {
+      _isSyncing = true;
+    });
+
+    try {
+      await SyncService.instance
+          .pullAllFromFirebase(currentUser.uid)
+          .timeout(const Duration(seconds: 45));
+
+      if (!mounted) return;
+
+      final profileProvider = context.read<ProfileProvider>();
+      final medsProvider = context.read<MedsProvider>();
+      final nutritionProvider = context.read<NutritionProvider>();
+      final workoutProvider = context.read<WorkoutProvider>();
+
+      profileProvider.reloadForCurrentUser();
+      medsProvider.reloadForCurrentUser();
+      nutritionProvider.reloadForCurrentUser();
+      workoutProvider.reloadForCurrentUser();
+    } catch (e) {
+      debugPrint("AuthGate: Data sync failed or timed out: $e");
+    } finally {
+      if (mounted) {
+        setState(() {
+          _isSyncing = false;
+          _syncAttempted = true;
+        });
+      }
+    }
   }
 }

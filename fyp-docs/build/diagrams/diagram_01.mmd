@@ -1,0 +1,29 @@
+flowchart TB
+  subgraph client [Flutter Mobile Client]
+    UI[Material 3 UI]
+    Hive[Hive Per-UID Storage]
+    HealthAPI[Health Connect Steps]
+  end
+
+  subgraph pillars [Three Health Pillars]
+    Med[Medication and OCR]
+    Nut[Nutrition and Hydration]
+    Fit[Exercise and Activity]
+  end
+
+  subgraph cloud [Firebase Cloud]
+    Auth[Firebase Auth]
+    FS[Firestore]
+    CF[Genkit healthAssistant]
+    Gemini[Gemini 2.5 Flash]
+  end
+
+  UI --> pillars
+  pillars --> Hive
+  Hive -->|SyncService push| FS
+  UI -->|Insights and Chat| CF
+  CF --> FS
+  CF --> Gemini
+  CF -->|Structured JSON| UI
+  HealthAPI --> UI
+  Auth --> UI

@@ -8,7 +8,7 @@
 ## 🔍 Validation Coverage
 
 ### ✅ Enhanced Login Screen
-**Location**: `lib/features/auth/screens/enhanced_login_screen.dart`
+**Location**: `lib/features/auth/presentation/screens/enhanced_login_screen.dart`
 
 **Email Validation Rules**:
 - ✅ Real-time validation (validates as user types after first touch)
@@ -42,7 +42,7 @@ void _validateEmailRealtime() {
 ---
 
 ### ✅ Enhanced Register Screen
-**Location**: `lib/features/auth/screens/enhanced_register_screen.dart`
+**Location**: `lib/features/auth/presentation/screens/enhanced_register_screen.dart`
 
 **Email Validation Rules** (same as login):
 - ✅ Real-time validation with RFC 5322 regex
@@ -115,7 +115,7 @@ static String? validatePasswordMatch(String password, String confirmPassword) {
 ---
 
 ### ✅ Forgot Password Screen
-**Location**: `lib/features/auth/screens/forgot_password_screen.dart`
+**Location**: `lib/features/auth/presentation/screens/forgot_password_screen.dart`
 
 **Email Validation Rules**:
 - ✅ Real-time validation (same RFC 5322 regex)

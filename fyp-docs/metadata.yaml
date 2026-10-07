@@ -1,0 +1,16 @@
+---
+title: "Reliv — AI-Powered Holistic Wellness Ecosystem"
+author: "[Student Name]"
+date: "[Year]"
+lang: en-GB
+documentclass: report
+fontsize: 12pt
+mainfont: "Times New Roman"
+sansfont: "Arial"
+monofont: "Consolas"
+geometry: margin=1in
+linestretch: 1.15
+toc: true
+toc-depth: 3
+numbersections: true
+---

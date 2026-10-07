@@ -213,7 +213,7 @@ final activityBox = Hive.box<ActivityLog>('activity_logs');
 I've created two diagnostic tools for you:
 
 ### 1️⃣ **System Diagnostics Utility**
-**File**: `lib/core/utils/system_diagnostics.dart`
+**File**: `lib/core/shared/utils/system_diagnostics.dart`
 
 **Features**:
 - ✅ Prints count of items in every Hive box
@@ -225,7 +225,7 @@ I've created two diagnostic tools for you:
 
 **Usage**:
 ```dart
-import 'package:reliv/core/utils/system_diagnostics.dart';
+import 'package:reliv/core/shared/utils/system_diagnostics.dart';
 
 // Run full diagnostics
 await SystemDiagnostics.run();
@@ -235,7 +235,7 @@ bool healthy = await SystemDiagnostics.healthCheck();
 ```
 
 ### 2️⃣ **Debug Screen UI**
-**File**: `lib/features/settings/screens/debug_screen.dart`
+**File**: `lib/features/settings/presentation/screens/debug_screen.dart`
 
 **Features**:
 - ✅ "Quick Health Check" button (returns ✅/❌)
@@ -327,7 +327,7 @@ Pending Notifications: 3
 ### Method 2: Code Integration
 ```dart
 // Add this anywhere you want to debug
-import 'package:reliv/core/utils/system_diagnostics.dart';
+import 'package:reliv/core/shared/utils/system_diagnostics.dart';
 
 // In a button's onPressed:
 ElevatedButton(
@@ -821,8 +821,8 @@ When asked about testing methodology, you can say:
 ## ⚠️ BEFORE PRODUCTION
 
 **Remove these files**:
-- `lib/core/utils/system_diagnostics.dart`
-- `lib/features/settings/screens/debug_screen.dart`
+- `lib/core/shared/utils/system_diagnostics.dart`
+- `lib/features/settings/presentation/screens/debug_screen.dart`
 
 **Remove from Settings**:
 - "System Diagnostics" list tile

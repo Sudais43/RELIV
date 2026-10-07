@@ -3,7 +3,7 @@
 ## ✅ What Was Completed
 
 ### 1. Enhanced Color System
-**File:** [lib/core/theme/color_system.dart](lib/core/theme/color_system.dart)
+**File:** [lib/core/presentation/theme/color_system.dart](lib/core/presentation/theme/color_system.dart)
 
 **Added:**
 - `AppColors.brandGradient` - Main cyan → cerulean gradient
@@ -12,7 +12,7 @@
 - Updated dark mode overlay color for proper glow effects
 
 ### 2. Premium Visual Helpers
-**File:** [lib/core/theme/app_theme.dart](lib/core/theme/app_theme.dart)
+**File:** [lib/core/presentation/theme/app_theme.dart](lib/core/presentation/theme/app_theme.dart)
 
 **Added 4 Helper Methods:**
 ```dart

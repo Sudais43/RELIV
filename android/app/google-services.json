@@ -1,0 +1,54 @@
+{
+  "project_info": {
+    "project_number": "684615191407",
+    "project_id": "reliv-77023",
+    "storage_bucket": "reliv-77023.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:684615191407:android:4378e82829ce73d4dc369a",
+        "android_client_info": {
+          "package_name": "com.example.reliv"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "684615191407-vretq4qf5e5n426tv1f00nc200li2ikh.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.example.reliv",
+            "certificate_hash": "037aef6dec958aaf030e341e8ebb2e9a4a20c8ae"
+          }
+        },
+        {
+          "client_id": "684615191407-giu8h58fhvm11cqf8eu6ic8cimbhjlo4.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCOGiDghrFwoWjQN0gNrLNWMyv2S8X9daI"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "684615191407-giu8h58fhvm11cqf8eu6ic8cimbhjlo4.apps.googleusercontent.com",
+              "client_type": 3
+            },
+            {
+              "client_id": "684615191407-cbo1rohngd6e5s35b2vunctk69j8empt.apps.googleusercontent.com",
+              "client_type": 2,
+              "ios_info": {
+                "bundle_id": "com.example.reliv"
+              }
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

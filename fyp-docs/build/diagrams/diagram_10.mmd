@@ -1,0 +1,41 @@
+flowchart TB
+  subgraph lib [lib]
+    subgraph core [core]
+      core_services[services]
+      core_theme[theme]
+      core_widgets[widgets]
+    end
+
+    subgraph features [features]
+      auth[auth]
+      profile[profile]
+      home[home]
+      logs[logs]
+      medication[medication]
+      nutrition[nutrition]
+      workout[workout]
+      exercise[exercise]
+      activity[activity]
+      analytics[analytics]
+      ai[ai]
+      ocr[ocr]
+      settings[settings]
+      onboarding[onboarding]
+    end
+
+    main_dart[main.dart]
+    auth_gate[auth_gate.dart]
+  end
+
+  subgraph backend [reliv-genkit/functions]
+    index_ts[index.ts healthAssistant]
+  end
+
+  main_dart --> core
+  main_dart --> features
+  auth_gate --> auth
+  auth_gate --> profile
+  features --> core
+  ai --> backend
+  analytics --> ai
+  ocr --> ai

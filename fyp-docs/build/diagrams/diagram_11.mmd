@@ -1,0 +1,44 @@
+flowchart TB
+  subgraph devices [Client Devices]
+    Android[Android App APK]
+    iOS[iOS App]
+  end
+
+  subgraph firebase [Firebase Project reliv-77023]
+    AuthSvc[Firebase Authentication]
+    FirestoreSvc[Cloud Firestore]
+    AppCheck[Firebase App Check]
+    subgraph functions [Cloud Functions us-central1]
+      HealthAsst[healthAssistant Genkit Action]
+    end
+    SecretMgr[Secret Manager GEMINI_API_KEY]
+  end
+
+  subgraph google [Google AI]
+    GeminiAPI[Gemini 2.5 Flash API]
+  end
+
+  subgraph local [On-Device]
+    HiveStore[(Hive Encrypted Storage)]
+    HealthKit[Health Connect or HealthKit]
+    NotifEngine[Local Notification Scheduler]
+  end
+
+  Android --> HiveStore
+  iOS --> HiveStore
+  Android --> HealthKit
+  iOS --> HealthKit
+  Android --> NotifEngine
+  iOS --> NotifEngine
+
+  Android --> AuthSvc
+  iOS --> AuthSvc
+  Android --> FirestoreSvc
+  iOS --> FirestoreSvc
+  Android --> AppCheck
+  Android --> HealthAsst
+  iOS --> HealthAsst
+
+  HealthAsst --> SecretMgr
+  HealthAsst --> FirestoreSvc
+  HealthAsst --> GeminiAPI

@@ -45,7 +45,7 @@ void _save() async {
 ## 🛠️ **Fixes Applied**
 
 ### Fix 1: Request Notification Permission on Dashboard Load
-**File**: `lib/features/home/screens/dashboard_screen.dart`
+**File**: `lib/features/home/presentation/screens/dashboard_screen.dart`
 
 **Changes**:
 1. Changed `StatelessWidget` → `StatefulWidget`
@@ -81,7 +81,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
 ---
 
 ### Fix 2: Fixed Medication Save with Success Message
-**File**: `lib/features/medication/screens/add_medication_screen.dart`
+**File**: `lib/features/medication/presentation/screens/add_medication_screen.dart`
 
 **Changes**:
 1. Show SnackBar BEFORE Navigator.pop()
@@ -115,7 +115,7 @@ Navigator.pop(context);  // ✅ Then close
 ---
 
 ### Fix 3: Fixed Food Log with Success Message
-**File**: `lib/features/nutrition/screens/add_food_screen.dart`
+**File**: `lib/features/nutrition/presentation/screens/add_food_screen.dart`
 
 **Changes**:
 1. Same pattern as medication fix
@@ -127,7 +127,7 @@ Navigator.pop(context);  // ✅ Then close
 ---
 
 ### Fix 4: Fixed Activity Log with Success Message
-**File**: `lib/features/activity/screens/add_activity_screen.dart`
+**File**: `lib/features/activity/presentation/screens/add_activity_screen.dart`
 
 **Changes**:
 1. Same pattern as medication fix

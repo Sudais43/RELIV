@@ -59,29 +59,7 @@
 
 ---
 
-#### ⬜ Test 1.2: Mood Log Persistence
-**Status**: Not Started  
-**Priority**: 🔴 CRITICAL  
-
-**Steps**:
-1. ⬜ Ensure WiFi is OFF
-2. ⬜ Navigate to Home/Dashboard
-3. ⬜ Tap a mood button (e.g., "Happy 😊")
-4. ⬜ Force close the app
-5. ⬜ Reopen the app
-6. ⬜ Check Recent Mood widget
-
-**Expected Result**:
-- ✅ Last mood logged shows "Happy 😊"
-- ✅ Timestamp is correct
-
-**Actual Result**: _[Record here]_
-
-**Pass/Fail**: ⬜ PASS  |  ⬜ FAIL
-
----
-
-#### ⬜ Test 1.3: Food Log Persistence
+#### ⬜ Test 1.2: Food Log Persistence
 **Status**: Not Started  
 **Priority**: 🟡 HIGH  
 
@@ -105,21 +83,21 @@
 
 ---
 
-#### ⬜ Test 1.4: Activity Log Persistence
+#### ⬜ Test 1.3: Workout Log Persistence
 **Status**: Not Started  
 **Priority**: 🟡 HIGH  
 
 **Steps**:
 1. ⬜ WiFi OFF
-2. ⬜ Navigate to Activity screen
-3. ⬜ Add activity: Type="Running", Duration=30, Calories=300
+2. ⬜ Navigate to Logs → Workout tab
+3. ⬜ Add workout: Exercise="Walking", Duration=30
 4. ⬜ Save
 5. ⬜ Force close app
 6. ⬜ Reopen
-7. ⬜ Check Activity screen
+7. ⬜ Check Workout tab
 
 **Expected Result**:
-- ✅ Activity appears in list with correct data
+- ✅ Workout appears in list with correct duration and calories
 
 **Actual Result**: _[Record here]_
 
@@ -351,7 +329,53 @@
 
 ## 📊 TESTING SUMMARY
 
-**Total Tests**: 15  
+### Test Suite 7: AI Insights (Added for FYP)
+
+#### ⬜ Test 7.1: Insights Refresh
+**Status**: Not Started  
+**Priority**: 🔴 CRITICAL  
+
+**Steps**:
+1. ⬜ Log at least one meal and one medication
+2. ⬜ Ensure network is ON
+3. ⬜ Open Insights tab
+4. ⬜ Tap refresh button
+5. ⬜ Wait for AI summary to load
+
+**Expected Result**:
+- ✅ AI summary text appears
+- ✅ Health score ring renders without overlap
+- ✅ Charts are readable (not compact/overlapping)
+
+**Actual Result**: _[Record here]_
+
+**Pass/Fail**: ⬜ PASS  |  ⬜ FAIL
+
+---
+
+#### ⬜ Test 7.2: Prescription OCR (Genkit)
+**Status**: Not Started  
+**Priority**: 🟡 HIGH  
+
+**Steps**:
+1. ⬜ Open Logs → Records → Scan
+2. ⬜ Capture clear prescription image
+3. ⬜ Wait for AI analysis modal
+4. ⬜ Save to records
+
+**Expected Result**:
+- ✅ Analysis text displayed
+- ✅ Record appears in Prescriptions tab
+
+**Actual Result**: _[Record here]_
+
+**Pass/Fail**: ⬜ PASS  |  ⬜ FAIL
+
+---
+
+**Note:** Mood logging test removed — feature not implemented in current MVP. See `fyp-docs/chapters/chapter-06-testing.md` for full test matrix.
+
+**Total Tests**: 16  
 **Tests Passed**: 0  
 **Tests Failed**: 0  
 **Tests Skipped**: 0  
@@ -359,7 +383,7 @@
 
 ### Critical Tests Status
 - [ ] Medication Persistence (1.1)
-- [ ] Mood Persistence (1.2)
+- [ ] Insights Refresh (7.1)
 - [ ] Notification Scheduling (2.1)
 - [ ] Notification Triggering (2.2)
 - [ ] Session Persistence (3.1)

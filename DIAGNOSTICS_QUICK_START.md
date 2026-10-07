@@ -17,7 +17,7 @@
 
 ### Method 3: Code Integration
 ```dart
-import 'package:reliv/core/utils/system_diagnostics.dart';
+import 'package:reliv/core/shared/utils/system_diagnostics.dart';
 
 // In any button or initState:
 await SystemDiagnostics.run();
@@ -160,8 +160,8 @@ Pending Notifications: 3
 ## Before Production
 
 ⚠️ **REMOVE THESE FILES**:
-- `lib/core/utils/system_diagnostics.dart`
-- `lib/features/settings/screens/debug_screen.dart`
+- `lib/core/shared/utils/system_diagnostics.dart`
+- `lib/features/settings/presentation/screens/debug_screen.dart`
 
 ⚠️ **REMOVE FROM SETTINGS**:
 - "System Diagnostics" list tile in `settings_screen.dart`

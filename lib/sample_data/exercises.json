@@ -1,122 +1,4923 @@
 [
   {
-    "id": "push_ups",
-    "name": "Push-ups",
-    "category": "Strength",
-    "muscle_group": "Chest",
-    "calories_per_minute": 8,
-    "description": "A classic bodyweight exercise that targets the chest, shoulders, and triceps."
+    "id": 1003,
+    "name": "Bicycling, mountain, uphill, vigorous",
+    "met": 14,
+    "category": "bicycling",
+    "isEstimated": false
   },
   {
-    "id": "squats",
-    "name": "Squats",
-    "category": "Strength",
-    "muscle_group": "Legs",
-    "calories_per_minute": 6,
-    "description": "A lower body exercise that targets the quadriceps, hamstrings, and glutes."
+    "id": 1004,
+    "name": "Bicycling, mountain, competitive racing",
+    "met": 16,
+    "category": "bicycling",
+    "isEstimated": false
   },
   {
-    "id": "lunges",
-    "name": "Lunges",
-    "category": "Strength",
-    "muscle_group": "Legs",
-    "calories_per_minute": 7,
-    "description": "A unilateral leg exercise that improves balance and strength."
+    "id": 1008,
+    "name": "Bicycling, BMX",
+    "met": 8.5,
+    "category": "bicycling",
+    "isEstimated": true
   },
   {
-    "id": "plank",
-    "name": "Plank",
-    "category": "Core",
-    "muscle_group": "Abs",
-    "calories_per_minute": 4,
-    "description": "A core stabilization exercise that strengthens the abdominals and back."
+    "id": 1009,
+    "name": "Bicycling, mountain, general",
+    "met": 8.5,
+    "category": "bicycling",
+    "isEstimated": true
   },
   {
-    "id": "jumping_jacks",
-    "name": "Jumping Jacks",
-    "category": "Cardio",
-    "muscle_group": "Full Body",
-    "calories_per_minute": 10,
-    "description": "A full-body cardio exercise that increases heart rate."
+    "id": 1010,
+    "name": "Bicycling, <10 mph, leisure, to work or for pleasure (Taylor Code 115)",
+    "met": 4,
+    "category": "bicycling",
+    "isEstimated": false
   },
   {
-    "id": "burpees",
-    "name": "Burpees",
-    "category": "Cardio",
-    "muscle_group": "Full Body",
-    "calories_per_minute": 12,
-    "description": "A high-intensity full-body exercise that combines a squat, push-up, and jump."
+    "id": 1011,
+    "name": "Bicycling, to/from work, self selected pace",
+    "met": 6.8,
+    "category": "bicycling",
+    "isEstimated": false
   },
   {
-    "id": "mountain_climbers",
-    "name": "Mountain Climbers",
-    "category": "Cardio",
-    "muscle_group": "Core",
-    "calories_per_minute": 10,
-    "description": "A dynamic exercise that targets the core and elevates heart rate."
+    "id": 1013,
+    "name": "Bicycling, on dirt or farm road, moderate pace",
+    "met": 5.8,
+    "category": "bicycling",
+    "isEstimated": false
   },
   {
-    "id": "running",
-    "name": "Running",
-    "category": "Cardio",
-    "muscle_group": "Legs",
-    "calories_per_minute": 11,
-    "description": "A cardiovascular exercise that improves endurance and burns calories."
+    "id": 1014,
+    "name": "Bicycling, general",
+    "met": 7,
+    "category": "bicycling",
+    "isEstimated": false
   },
   {
-    "id": "cycling",
-    "name": "Cycling",
-    "category": "Cardio",
-    "muscle_group": "Legs",
-    "calories_per_minute": 8,
-    "description": "A low-impact cardio exercise that strengthens the legs."
+    "id": 1015,
+    "name": "Bicycling, self-selected easy pace",
+    "met": 4.3,
+    "category": "bicycling",
+    "isEstimated": false
   },
   {
-    "id": "yoga",
-    "name": "Yoga",
-    "category": "Flexibility",
-    "muscle_group": "Full Body",
-    "calories_per_minute": 3,
-    "description": "A practice that combines physical postures, breathing techniques, and meditation."
+    "id": 1016,
+    "name": "Bicycling, self-selected moderate pace",
+    "met": 7,
+    "category": "bicycling",
+    "isEstimated": false
   },
   {
-    "id": "bench_press",
-    "name": "Bench Press",
-    "category": "Strength",
-    "muscle_group": "Chest",
-    "calories_per_minute": 5,
-    "description": "A compound exercise that targets the chest, shoulders, and triceps using a barbell or dumbbells."
+    "id": 1017,
+    "name": "Bicycling, self-selected vigorous pace",
+    "met": 9,
+    "category": "bicycling",
+    "isEstimated": false
   },
   {
-    "id": "deadlift",
-    "name": "Deadlift",
-    "category": "Strength",
-    "muscle_group": "Back",
-    "calories_per_minute": 6,
-    "description": "A compound exercise that targets the posterior chain, including the back, glutes, and hamstrings."
+    "id": 1018,
+    "name": "Bicycling, leisure 5.5 mph",
+    "met": 3.5,
+    "category": "bicycling",
+    "isEstimated": false
   },
   {
-    "id": "pull_ups",
-    "name": "Pull-ups",
-    "category": "Strength",
-    "muscle_group": "Back",
-    "calories_per_minute": 8,
-    "description": "An upper body exercise that targets the back and biceps."
+    "id": 1019,
+    "name": "Bicycling, leisure, 9.4 mph",
+    "met": 5.8,
+    "category": "bicycling",
+    "isEstimated": false
   },
   {
-    "id": "bicep_curls",
-    "name": "Bicep Curls",
-    "category": "Strength",
-    "muscle_group": "Arms",
-    "calories_per_minute": 4,
-    "description": "An isolation exercise that targets the biceps."
+    "id": 1020,
+    "name": "Bicycling, 10-11.9 mph, leisure, slow, light effort",
+    "met": 6.8,
+    "category": "bicycling",
+    "isEstimated": false
   },
   {
-    "id": "tricep_dips",
-    "name": "Tricep Dips",
-    "category": "Strength",
-    "muscle_group": "Arms",
-    "calories_per_minute": 5,
-    "description": "An exercise that targets the triceps using body weight or a bench."
+    "id": 1030,
+    "name": "Bicycling, 12-13.9 mph, leisure, moderate effort",
+    "met": 8,
+    "category": "bicycling",
+    "isEstimated": false
+  },
+  {
+    "id": 1040,
+    "name": "Bicycling, 14-15.9 mph, racing or leisure, fast, vigorous effort",
+    "met": 10,
+    "category": "bicycling",
+    "isEstimated": false
+  },
+  {
+    "id": 1050,
+    "name": "Bicycling, 16-19 mph, racing/not drafting or >19 mph drafting, very fast, racing general",
+    "met": 12,
+    "category": "bicycling",
+    "isEstimated": true
+  },
+  {
+    "id": 1060,
+    "name": "Bicycling, >20 mph, racing, not drafting",
+    "met": 16.8,
+    "category": "bicycling",
+    "isEstimated": false
+  },
+  {
+    "id": 1065,
+    "name": "Bicycling, 12 mph, seated, hands on brake hoods or bar drops, 80 rpm",
+    "met": 8.5,
+    "category": "bicycling",
+    "isEstimated": false
+  },
+  {
+    "id": 1066,
+    "name": "Bicycling, 12 mph, standing, hands on brake hoods, 60 rpm",
+    "met": 9,
+    "category": "bicycling",
+    "isEstimated": false
+  },
+  {
+    "id": 1070,
+    "name": "Unicycling",
+    "met": 5,
+    "category": "bicycling",
+    "isEstimated": true
+  },
+  {
+    "id": 1080,
+    "name": "E-bike (electrically assisted) without electronic support",
+    "met": 6.8,
+    "category": "bicycling",
+    "isEstimated": false
+  },
+  {
+    "id": 1084,
+    "name": "E-bike (electrically assisted) with light electronic support",
+    "met": 6,
+    "category": "bicycling",
+    "isEstimated": false
+  },
+  {
+    "id": 1088,
+    "name": "E-bike (electrically assisted) with high electronic support",
+    "met": 4,
+    "category": "bicycling",
+    "isEstimated": false
+  },
+  {
+    "id": 1200,
+    "name": "Bicycling, stationary, general",
+    "met": 6.8,
+    "category": "bicycling",
+    "isEstimated": false
+  },
+  {
+    "id": 1210,
+    "name": "Bicycling, stationary, 25-30 watts, very light to light effort",
+    "met": 3.5,
+    "category": "bicycling",
+    "isEstimated": false
+  },
+  {
+    "id": 1214,
+    "name": "Bicycling, stationary, 50 watts, light effort",
+    "met": 4,
+    "category": "bicycling",
+    "isEstimated": false
+  },
+  {
+    "id": 1216,
+    "name": "Bicycling, stationary, 60 watts, light to moderate effort",
+    "met": 5,
+    "category": "bicycling",
+    "isEstimated": false
+  },
+  {
+    "id": 1218,
+    "name": "Bicycling, stationary, 70-80 watts",
+    "met": 5.8,
+    "category": "bicycling",
+    "isEstimated": false
+  },
+  {
+    "id": 1220,
+    "name": "Bicycling, stationary, 90-100 watts, moderate to vigorous",
+    "met": 6,
+    "category": "bicycling",
+    "isEstimated": false
+  },
+  {
+    "id": 1224,
+    "name": "Bicycling, stationary, 101-125 watts",
+    "met": 6.8,
+    "category": "bicycling",
+    "isEstimated": false
+  },
+  {
+    "id": 1228,
+    "name": "Bicycling, stationary, 126-150 watts",
+    "met": 8,
+    "category": "bicycling",
+    "isEstimated": false
+  },
+  {
+    "id": 1232,
+    "name": "Bicycling, stationary, 151-199 watts",
+    "met": 10.3,
+    "category": "bicycling",
+    "isEstimated": false
+  },
+  {
+    "id": 1236,
+    "name": "Bicycling, stationary, 200-229 watts, vigorous",
+    "met": 10.8,
+    "category": "bicycling",
+    "isEstimated": false
+  },
+  {
+    "id": 1240,
+    "name": "Bicycling, stationary, 230-250 watts, very vigorous",
+    "met": 12.5,
+    "category": "bicycling",
+    "isEstimated": false
+  },
+  {
+    "id": 1244,
+    "name": "Bicycling, stationary, 270-305 watts, very vigorous",
+    "met": 13.8,
+    "category": "bicycling",
+    "isEstimated": false
+  },
+  {
+    "id": 1248,
+    "name": "Bicycling, stationary, >325 watts, very vigorous",
+    "met": 16.3,
+    "category": "bicycling",
+    "isEstimated": false
+  },
+  {
+    "id": 1252,
+    "name": "Bicycling, concentric only, 100 W",
+    "met": 5.5,
+    "category": "bicycling",
+    "isEstimated": false
+  },
+  {
+    "id": 1254,
+    "name": "Bicycling, concentric only, 200 W",
+    "met": 11,
+    "category": "bicycling",
+    "isEstimated": false
+  },
+  {
+    "id": 1262,
+    "name": "Bicycling, eccentric only, 100 to 149 W",
+    "met": 2.3,
+    "category": "bicycling",
+    "isEstimated": false
+  },
+  {
+    "id": 1264,
+    "name": "Bicycling, eccentric only, 200 W",
+    "met": 4,
+    "category": "bicycling",
+    "isEstimated": false
+  },
+  {
+    "id": 1270,
+    "name": "Bicycling, stationary, RPM/Spin bike class",
+    "met": 9,
+    "category": "bicycling",
+    "isEstimated": false
+  },
+  {
+    "id": 1290,
+    "name": "Bicycling, interactive virtual cycling, indoor cycle ergometer",
+    "met": 8.8,
+    "category": "bicycling",
+    "isEstimated": false
+  },
+  {
+    "id": 1305,
+    "name": "Bicycling, high intensity interval training",
+    "met": 8.8,
+    "category": "bicycling",
+    "isEstimated": false
+  },
+  {
+    "id": 2000,
+    "name": "Aerobic, general",
+    "met": 7.3,
+    "category": "conditioning",
+    "isEstimated": false
+  },
+  {
+    "id": 2001,
+    "name": "Aerobic, step, with 4-inch step",
+    "met": 5.5,
+    "category": "conditioning",
+    "isEstimated": false
+  },
+  {
+    "id": 2002,
+    "name": "Aerobic, step, with 6 – 8 inch step",
+    "met": 7.3,
+    "category": "conditioning",
+    "isEstimated": false
+  },
+  {
+    "id": 2003,
+    "name": "Aerobic, step, with 10 – 12 inch step",
+    "met": 9,
+    "category": "conditioning",
+    "isEstimated": false
+  },
+  {
+    "id": 2004,
+    "name": "Bench step class, general",
+    "met": 7.8,
+    "category": "conditioning",
+    "isEstimated": false
+  },
+  {
+    "id": 2005,
+    "name": "Aerobic dance, low impact, moderate effort",
+    "met": 4.8,
+    "category": "conditioning",
+    "isEstimated": false
+  },
+  {
+    "id": 2006,
+    "name": "Aerobic dance, high impact, vigorous effort",
+    "met": 8,
+    "category": "conditioning",
+    "isEstimated": false
+  },
+  {
+    "id": 2007,
+    "name": "Aerobic dance wearing 10-15 lb weights",
+    "met": 10,
+    "category": "conditioning",
+    "isEstimated": false
+  },
+  {
+    "id": 2008,
+    "name": "Army type obstacle course exercise, boot camp training program",
+    "met": 5,
+    "category": "conditioning",
+    "isEstimated": false
+  },
+  {
+    "id": 2020,
+    "name": "Calisthenics (e.g., pushups, sit ups, pull-ups, jumping jacks, burpees, battling ropes), vigorous effort",
+    "met": 7.5,
+    "category": "conditioning",
+    "isEstimated": false
+  },
+  {
+    "id": 2022,
+    "name": "Calisthenics (e.g., pushups, sit ups, pull-ups, lunges), moderate effort",
+    "met": 3.8,
+    "category": "conditioning",
+    "isEstimated": false
+  },
+  {
+    "id": 2024,
+    "name": "Calisthenics (e.g., curl ups, abdominal crunches, plank), light effort",
+    "met": 2.8,
+    "category": "conditioning",
+    "isEstimated": false
+  },
+  {
+    "id": 2030,
+    "name": "Calisthenics, light or moderate effort, general (e.g., back exercises), going up & down from floor (Taylor Code 150)",
+    "met": 3.5,
+    "category": "conditioning",
+    "isEstimated": false
+  },
+  {
+    "id": 2032,
+    "name": "Circuit training, body weight exercises",
+    "met": 6,
+    "category": "conditioning",
+    "isEstimated": false
+  },
+  {
+    "id": 2034,
+    "name": "Circuit training, light effort",
+    "met": 3.5,
+    "category": "conditioning",
+    "isEstimated": false
+  },
+  {
+    "id": 2035,
+    "name": "Circuit training, moderate effort",
+    "met": 5,
+    "category": "conditioning",
+    "isEstimated": false
+  },
+  {
+    "id": 2040,
+    "name": "Circuit training, including kettlebells, some aerobic movement with minimal rest, general, vigorous intensity",
+    "met": 7.5,
+    "category": "conditioning",
+    "isEstimated": false
+  },
+  {
+    "id": 2045,
+    "name": "Curves™ exercise routines in women",
+    "met": 3.5,
+    "category": "conditioning",
+    "isEstimated": false
+  },
+  {
+    "id": 2048,
+    "name": "Elliptical trainer, moderate effort",
+    "met": 5,
+    "category": "conditioning",
+    "isEstimated": false
+  },
+  {
+    "id": 2049,
+    "name": "Elliptical trainer, vigorous effort",
+    "met": 9,
+    "category": "conditioning",
+    "isEstimated": false
+  },
+  {
+    "id": 2050,
+    "name": "Resistance (weight lifting – free weight, nautilus or universal-type), power lifting or body building, vigorous effort (Taylor Code 210)",
+    "met": 6,
+    "category": "conditioning",
+    "isEstimated": false
+  },
+  {
+    "id": 2052,
+    "name": "Resistance (weight) training, squats, deadlift, slow or explosive effort",
+    "met": 5,
+    "category": "conditioning",
+    "isEstimated": false
+  },
+  {
+    "id": 2054,
+    "name": "Resistance (weight) training, multiple exercises, 8-15 reps at varied resistance",
+    "met": 3.5,
+    "category": "conditioning",
+    "isEstimated": false
+  },
+  {
+    "id": 2055,
+    "name": "Resistance Training, circuit, reciprocal supersets, peripheral heart action training",
+    "met": 5.8,
+    "category": "conditioning",
+    "isEstimated": false
+  },
+  {
+    "id": 2056,
+    "name": "Body weight resistance exercises (e.g., squat, lunge, push-up, crunch), general",
+    "met": 3,
+    "category": "conditioning",
+    "isEstimated": false
+  },
+  {
+    "id": 2057,
+    "name": "Body weight resistance exercises (e.g., squat, lunge, push-up, crunch), high intensity",
+    "met": 6.5,
+    "category": "conditioning",
+    "isEstimated": false
+  },
+  {
+    "id": 2058,
+    "name": "Kettlebell swings",
+    "met": 9.8,
+    "category": "conditioning",
+    "isEstimated": false
+  },
+  {
+    "id": 2060,
+    "name": "Health club exercise, general (Taylor Code 160)",
+    "met": 5.5,
+    "category": "conditioning",
+    "isEstimated": false
+  },
+  {
+    "id": 2061,
+    "name": "Health club exercise classes, general, gym/weight training combined in one visit",
+    "met": 5,
+    "category": "conditioning",
+    "isEstimated": false
+  },
+  {
+    "id": 2062,
+    "name": "Health club exercise, conditioning classes",
+    "met": 7.8,
+    "category": "conditioning",
+    "isEstimated": false
+  },
+  {
+    "id": 2064,
+    "name": "Home exercise, general",
+    "met": 3.8,
+    "category": "conditioning",
+    "isEstimated": false
+  },
+  {
+    "id": 2065,
+    "name": "Stair treadmill ergometer, general",
+    "met": 9.3,
+    "category": "conditioning",
+    "isEstimated": false
+  },
+  {
+    "id": 2068,
+    "name": "Rope skipping exercise, general",
+    "met": 11,
+    "category": "conditioning",
+    "isEstimated": false
+  },
+  {
+    "id": 2069,
+    "name": "Jumping rope, Digi-Jump Machine, 120 jumps/minute",
+    "met": 9,
+    "category": "conditioning",
+    "isEstimated": false
+  },
+  {
+    "id": 2070,
+    "name": "Rowing, stationary ergometer, general, vigorous effort",
+    "met": 7.3,
+    "category": "conditioning",
+    "isEstimated": false
+  },
+  {
+    "id": 2071,
+    "name": "Rowing, stationary ergometer, general, <100 watts, moderate effort",
+    "met": 5,
+    "category": "conditioning",
+    "isEstimated": false
+  },
+  {
+    "id": 2072,
+    "name": "Rowing, stationary, 100 to 149 watts, vigorous effort",
+    "met": 7.5,
+    "category": "conditioning",
+    "isEstimated": false
+  },
+  {
+    "id": 2073,
+    "name": "Rowing, stationary, 150 to 199 watts, vigorous effort",
+    "met": 11,
+    "category": "conditioning",
+    "isEstimated": false
+  },
+  {
+    "id": 2074,
+    "name": "Rowing, stationary, ≥ 200 watts, very vigorous effort",
+    "met": 14,
+    "category": "conditioning",
+    "isEstimated": false
+  },
+  {
+    "id": 2078,
+    "name": "Shuttle running, forward/backward/lateral",
+    "met": 11,
+    "category": "conditioning",
+    "isEstimated": false
+  },
+  {
+    "id": 2080,
+    "name": "Ski machine, general",
+    "met": 6.8,
+    "category": "conditioning",
+    "isEstimated": false
+  },
+  {
+    "id": 2082,
+    "name": "Ski ergometer, cross country, double poling, slow to moderate speed",
+    "met": 10.5,
+    "category": "conditioning",
+    "isEstimated": false
+  },
+  {
+    "id": 2084,
+    "name": "Ski ergometer, cross country, double poling, fast to maximum speed",
+    "met": 18,
+    "category": "conditioning",
+    "isEstimated": false
+  },
+  {
+    "id": 2085,
+    "name": "Slide board exercise, general",
+    "met": 10.5,
+    "category": "conditioning",
+    "isEstimated": false
+  },
+  {
+    "id": 2090,
+    "name": "Slimnastics, jazzercise",
+    "met": 6,
+    "category": "conditioning",
+    "isEstimated": true
+  },
+  {
+    "id": 2101,
+    "name": "Stretching, mild",
+    "met": 2.3,
+    "category": "conditioning",
+    "isEstimated": false
+  },
+  {
+    "id": 2103,
+    "name": "Pilates, traditional, mat",
+    "met": 1.8,
+    "category": "conditioning",
+    "isEstimated": false
+  },
+  {
+    "id": 2105,
+    "name": "Pilates, general",
+    "met": 2.8,
+    "category": "conditioning",
+    "isEstimated": false
+  },
+  {
+    "id": 2107,
+    "name": "Pound, combination of Pilates and body movements with drumming",
+    "met": 8.5,
+    "category": "conditioning",
+    "isEstimated": false
+  },
+  {
+    "id": 2108,
+    "name": "Pole dancing, exercise class",
+    "met": 4.5,
+    "category": "conditioning",
+    "isEstimated": false
+  },
+  {
+    "id": 2110,
+    "name": "Teaching exercise classes (e.g., aerobic, water)",
+    "met": 6.8,
+    "category": "conditioning",
+    "isEstimated": false
+  },
+  {
+    "id": 2112,
+    "name": "Therapeutic exercise ball, Fitball exercise",
+    "met": 2.8,
+    "category": "conditioning",
+    "isEstimated": false
+  },
+  {
+    "id": 2114,
+    "name": "Therapeutic exercise ball, Fitball exercise, high intensity",
+    "met": 9.5,
+    "category": "conditioning",
+    "isEstimated": false
+  },
+  {
+    "id": 2115,
+    "name": "Upper body exercise, arm ergometer, general, light",
+    "met": 2.8,
+    "category": "conditioning",
+    "isEstimated": false
+  },
+  {
+    "id": 2116,
+    "name": "Arm Ergometer, hand bike, 15W",
+    "met": 2,
+    "category": "conditioning",
+    "isEstimated": false
+  },
+  {
+    "id": 2117,
+    "name": "Arm Ergometer, hand bike, 25-30W",
+    "met": 2.8,
+    "category": "conditioning",
+    "isEstimated": false
+  },
+  {
+    "id": 2118,
+    "name": "Arm Ergometer, hand bike, 45W",
+    "met": 3.5,
+    "category": "conditioning",
+    "isEstimated": false
+  },
+  {
+    "id": 2119,
+    "name": "Upper body exercise, stationary bicycle – Airdyne (arms only) 40 rpm, moderate intensity",
+    "met": 4.3,
+    "category": "conditioning",
+    "isEstimated": false
+  },
+  {
+    "id": 2120,
+    "name": "Water aerobics, water calisthenics, water exercise",
+    "met": 5.3,
+    "category": "conditioning",
+    "isEstimated": false
+  },
+  {
+    "id": 2135,
+    "name": "Whirlpool, sitting",
+    "met": 1.3,
+    "category": "conditioning",
+    "isEstimated": true
+  },
+  {
+    "id": 2140,
+    "name": "Video, exercise workouts, TV conditioning programs (e.g., yoga, stretching, seated), light effort",
+    "met": 2.5,
+    "category": "conditioning",
+    "isEstimated": false
+  },
+  {
+    "id": 2143,
+    "name": "Video, exercise workouts, TV conditioning programs (e.g., cardio-resistance training), moderate",
+    "met": 4,
+    "category": "conditioning",
+    "isEstimated": true
+  },
+  {
+    "id": 2145,
+    "name": "Video, exercise workouts, TV conditioning programs (e.g., cardio-resistance training), vigorous",
+    "met": 6,
+    "category": "conditioning",
+    "isEstimated": false
+  },
+  {
+    "id": 2150,
+    "name": "Yoga, Hatha",
+    "met": 2.3,
+    "category": "conditioning",
+    "isEstimated": false
+  },
+  {
+    "id": 2153,
+    "name": "Yoga, Hatha, high intensity",
+    "met": 8,
+    "category": "conditioning",
+    "isEstimated": false
+  },
+  {
+    "id": 2155,
+    "name": "Yoga, Hot",
+    "met": 3,
+    "category": "conditioning",
+    "isEstimated": false
+  },
+  {
+    "id": 2160,
+    "name": "Yoga, Power",
+    "met": 4,
+    "category": "conditioning",
+    "isEstimated": true
+  },
+  {
+    "id": 2170,
+    "name": "Yoga, Nadisodhana",
+    "met": 2,
+    "category": "conditioning",
+    "isEstimated": false
+  },
+  {
+    "id": 2175,
+    "name": "Yoga, General",
+    "met": 2.3,
+    "category": "conditioning",
+    "isEstimated": false
+  },
+  {
+    "id": 2180,
+    "name": "Yoga, Surya Namaskar",
+    "met": 3.5,
+    "category": "conditioning",
+    "isEstimated": false
+  },
+  {
+    "id": 2185,
+    "name": "Yoga, Vinyasa",
+    "met": 2.7,
+    "category": "conditioning",
+    "isEstimated": false
+  },
+  {
+    "id": 2200,
+    "name": "Native New Zealander PA, (e.g., Haka Powhiri, Poi, Moteatea, etc.), general moderate effort",
+    "met": 5.3,
+    "category": "conditioning",
+    "isEstimated": false
+  },
+  {
+    "id": 2205,
+    "name": "Native New Zealander PA, general, vigorous effort",
+    "met": 6.8,
+    "category": "conditioning",
+    "isEstimated": false
+  },
+  {
+    "id": 2210,
+    "name": "High intensity interval exercise, moderate effort",
+    "met": 7,
+    "category": "conditioning",
+    "isEstimated": false
+  },
+  {
+    "id": 2214,
+    "name": "High intensity interval exercise, burpees, mountain climbers, squat jumps, Tabata, vigorous effort",
+    "met": 11,
+    "category": "conditioning",
+    "isEstimated": false
+  },
+  {
+    "id": 2225,
+    "name": "Balance Exercise Assist Robot (BEAR), simulated skiing, tennis, rodeo",
+    "met": 2.3,
+    "category": "conditioning",
+    "isEstimated": false
+  },
+  {
+    "id": 2230,
+    "name": "Hooping (formerly known as hula® hooping)",
+    "met": 5.8,
+    "category": "conditioning",
+    "isEstimated": false
+  },
+  {
+    "id": 2240,
+    "name": "Impulse Training System, Inertial Exercise Trainer",
+    "met": 9,
+    "category": "conditioning",
+    "isEstimated": false
+  },
+  {
+    "id": 2280,
+    "name": "Virtual Reality Fitness, Supernatural™ “Flow”, “Boxing” vigorous intensity",
+    "met": 7.9,
+    "category": "conditioning",
+    "isEstimated": false
+  },
+  {
+    "id": 2284,
+    "name": "ExerCube, workout series",
+    "met": 9.3,
+    "category": "conditioning",
+    "isEstimated": false
+  },
+  {
+    "id": 2288,
+    "name": "Blackbox Immersive virtual reality exergaming system, vigorous intensity",
+    "met": 13,
+    "category": "conditioning",
+    "isEstimated": false
+  },
+  {
+    "id": 2300,
+    "name": "Wand exercise, Life-Build-Line",
+    "met": 3,
+    "category": "conditioning",
+    "isEstimated": false
+  },
+  {
+    "id": 2310,
+    "name": "Zumba, group class",
+    "met": 6.5,
+    "category": "conditioning",
+    "isEstimated": false
+  },
+  {
+    "id": 2315,
+    "name": "Zumba, home video",
+    "met": 5.5,
+    "category": "conditioning",
+    "isEstimated": false
+  },
+  {
+    "id": 2340,
+    "name": "Sit to stand exercise, 6-12 times/min",
+    "met": 2.8,
+    "category": "conditioning",
+    "isEstimated": false
+  },
+  {
+    "id": 2344,
+    "name": "Sit to stand exercise, 18-24 times/min",
+    "met": 4,
+    "category": "conditioning",
+    "isEstimated": false
+  },
+  {
+    "id": 5010,
+    "name": "Cleaning, sweeping carpet or floors, general",
+    "met": 3.3,
+    "category": "home",
+    "isEstimated": false
+  },
+  {
+    "id": 5011,
+    "name": "Cleaning, sweeping, slow, light effort",
+    "met": 2.3,
+    "category": "home",
+    "isEstimated": false
+  },
+  {
+    "id": 5012,
+    "name": "Cleaning, sweeping, fast, moderate effort",
+    "met": 3.8,
+    "category": "home",
+    "isEstimated": false
+  },
+  {
+    "id": 5020,
+    "name": "Cleaning heavy or major (e.g., wash car, clean garage), moderate effort",
+    "met": 3.5,
+    "category": "home",
+    "isEstimated": true
+  },
+  {
+    "id": 5021,
+    "name": "Cleaning, mopping, standing, moderate effort",
+    "met": 3.5,
+    "category": "home",
+    "isEstimated": false
+  },
+  {
+    "id": 5022,
+    "name": "Cleaning windows, washing windows, general",
+    "met": 3.3,
+    "category": "home",
+    "isEstimated": false
+  },
+  {
+    "id": 5023,
+    "name": "Mopping, standing, light effort",
+    "met": 2.5,
+    "category": "home",
+    "isEstimated": false
+  },
+  {
+    "id": 5024,
+    "name": "Polishing floors, standing, walking slowly, using electric polishing machine",
+    "met": 4.5,
+    "category": "home",
+    "isEstimated": false
+  },
+  {
+    "id": 5025,
+    "name": "Multiple household tasks all at once, light effort",
+    "met": 2.8,
+    "category": "home",
+    "isEstimated": false
+  },
+  {
+    "id": 5026,
+    "name": "Multiple household tasks all at once, moderate effort",
+    "met": 3.3,
+    "category": "home",
+    "isEstimated": false
+  },
+  {
+    "id": 5027,
+    "name": "Multiple household tasks all at once, vigorous effort",
+    "met": 4.3,
+    "category": "home",
+    "isEstimated": false
+  },
+  {
+    "id": 5030,
+    "name": "Cleaning, house or cabin, general, moderate effort",
+    "met": 3.3,
+    "category": "home",
+    "isEstimated": false
+  },
+  {
+    "id": 5032,
+    "name": "Dusting or polishing furniture, general",
+    "met": 2.5,
+    "category": "home",
+    "isEstimated": false
+  },
+  {
+    "id": 5035,
+    "name": "Kitchen activity, general, (e.g., cooking, washing dishes, cleaning up) moderate effort",
+    "met": 3.3,
+    "category": "home",
+    "isEstimated": false
+  },
+  {
+    "id": 5040,
+    "name": "Cleaning, general (straightening up, changing linen, carrying out trash), light effort",
+    "met": 2.5,
+    "category": "home",
+    "isEstimated": false
+  },
+  {
+    "id": 5041,
+    "name": "Wash dishes, standing or in general (not broken into stand/walk components)",
+    "met": 2,
+    "category": "home",
+    "isEstimated": false
+  },
+  {
+    "id": 5042,
+    "name": "Wash dishes, clearing dishes from table, walking, light effort",
+    "met": 2,
+    "category": "home",
+    "isEstimated": false
+  },
+  {
+    "id": 5043,
+    "name": "Vacuuming, general, moderate effort",
+    "met": 3,
+    "category": "home",
+    "isEstimated": false
+  },
+  {
+    "id": 5044,
+    "name": "Butchering animals, small",
+    "met": 3,
+    "category": "home",
+    "isEstimated": true
+  },
+  {
+    "id": 5045,
+    "name": "Butchering animals, large, vigorous effort",
+    "met": 6,
+    "category": "home",
+    "isEstimated": true
+  },
+  {
+    "id": 5046,
+    "name": "Cutting and smoking fish, drying fish or meat",
+    "met": 2.3,
+    "category": "home",
+    "isEstimated": true
+  },
+  {
+    "id": 5048,
+    "name": "Tanning hides, general",
+    "met": 4,
+    "category": "home",
+    "isEstimated": true
+  },
+  {
+    "id": 5049,
+    "name": "Cooking or food preparation, moderate effort",
+    "met": 3.5,
+    "category": "home",
+    "isEstimated": false
+  },
+  {
+    "id": 5050,
+    "name": "Cooking or food preparation – standing or sitting or in general (not broken into stand/walk components), manual appliances, light effort",
+    "met": 2,
+    "category": "home",
+    "isEstimated": false
+  },
+  {
+    "id": 5051,
+    "name": "Cooking or food preparation, walking",
+    "met": 2.3,
+    "category": "home",
+    "isEstimated": false
+  },
+  {
+    "id": 5052,
+    "name": "Serving food, setting/cleaning table, implied walking or standing",
+    "met": 2.3,
+    "category": "home",
+    "isEstimated": false
+  },
+  {
+    "id": 5053,
+    "name": "Feeding household animals",
+    "met": 2.5,
+    "category": "home",
+    "isEstimated": true
+  },
+  {
+    "id": 5054,
+    "name": "carrying groceries, on level ground, walking",
+    "met": 3.5,
+    "category": "home",
+    "isEstimated": false
+  },
+  {
+    "id": 5055,
+    "name": "Putting away groceries (e.g. carrying groceries, carrying packages)",
+    "met": 2.5,
+    "category": "home",
+    "isEstimated": false
+  },
+  {
+    "id": 5056,
+    "name": "Carrying groceries upstairs",
+    "met": 5.3,
+    "category": "home",
+    "isEstimated": false
+  },
+  {
+    "id": 5057,
+    "name": "Cooking Indian bread or other food on an outside stove",
+    "met": 3,
+    "category": "home",
+    "isEstimated": true
+  },
+  {
+    "id": 5060,
+    "name": "Food shopping with or without a grocery cart; carrying a 10 lb bag; standing or walking",
+    "met": 3.3,
+    "category": "home",
+    "isEstimated": false
+  },
+  {
+    "id": 5065,
+    "name": "Non-food shopping, with or without cart, standing or walking",
+    "met": 2.3,
+    "category": "home",
+    "isEstimated": true
+  },
+  {
+    "id": 5070,
+    "name": "Ironing",
+    "met": 1.8,
+    "category": "home",
+    "isEstimated": false
+  },
+  {
+    "id": 5080,
+    "name": "Knitting, sewing, light effort, wrapping presents, sitting",
+    "met": 1.3,
+    "category": "home",
+    "isEstimated": false
+  },
+  {
+    "id": 5082,
+    "name": "Sewing with a machine",
+    "met": 2.8,
+    "category": "home",
+    "isEstimated": false
+  },
+  {
+    "id": 5090,
+    "name": "Laundry, fold or hang clothes, put clothes in washer or dryer, packing suitcase, washing clothes by hand, implied standing, light effort",
+    "met": 2.3,
+    "category": "home",
+    "isEstimated": false
+  },
+  {
+    "id": 5091,
+    "name": "Laundry, fold or hang clothes, sitting",
+    "met": 2,
+    "category": "home",
+    "isEstimated": false
+  },
+  {
+    "id": 5092,
+    "name": "Laundry, moderate effort",
+    "met": 4,
+    "category": "home",
+    "isEstimated": false
+  },
+  {
+    "id": 5095,
+    "name": "Laundry, putting away clothes, gathering clothes to pack, putting away laundry, implied walking",
+    "met": 2,
+    "category": "home",
+    "isEstimated": false
+  },
+  {
+    "id": 5100,
+    "name": "Making bed, changing linens",
+    "met": 3,
+    "category": "home",
+    "isEstimated": false
+  },
+  {
+    "id": 5110,
+    "name": "Maple syruping/sugar bushing (including carrying buckets, carrying wood)",
+    "met": 5,
+    "category": "home",
+    "isEstimated": true
+  },
+  {
+    "id": 5120,
+    "name": "Moving furniture, household items, carrying boxes",
+    "met": 5.8,
+    "category": "home",
+    "isEstimated": false
+  },
+  {
+    "id": 5121,
+    "name": "Moving, lifting light loads",
+    "met": 5,
+    "category": "home",
+    "isEstimated": false
+  },
+  {
+    "id": 5125,
+    "name": "Organizing a room",
+    "met": 4.8,
+    "category": "home",
+    "isEstimated": false
+  },
+  {
+    "id": 5130,
+    "name": "Scrubbing floors, on hands and knees, scrubbing bathroom, bathtub, moderate effort",
+    "met": 3.5,
+    "category": "home",
+    "isEstimated": false
+  },
+  {
+    "id": 5131,
+    "name": "Scrubbing floors, on hands and knees, scrubbing bathroom, bathtub, light effort",
+    "met": 2,
+    "category": "home",
+    "isEstimated": false
+  },
+  {
+    "id": 5132,
+    "name": "Scrubbing floors, on hands and knees, scrubbing bathroom, bathtub, vigorous effort",
+    "met": 6.5,
+    "category": "home",
+    "isEstimated": false
+  },
+  {
+    "id": 5140,
+    "name": "Sweeping garage, sidewalk, or outside house",
+    "met": 3,
+    "category": "home",
+    "isEstimated": false
+  },
+  {
+    "id": 5146,
+    "name": "Standing, packing/unpacking boxes, occasional lifting lightweight household items, loading or unloading items into a car, moderate effort",
+    "met": 3.8,
+    "category": "home",
+    "isEstimated": false
+  },
+  {
+    "id": 5147,
+    "name": "Implied walking, putting away household items, moderate effort",
+    "met": 3,
+    "category": "home",
+    "isEstimated": false
+  },
+  {
+    "id": 5148,
+    "name": "Watering plants",
+    "met": 2,
+    "category": "home",
+    "isEstimated": false
+  },
+  {
+    "id": 5149,
+    "name": "Building a fire inside",
+    "met": 2.5,
+    "category": "home",
+    "isEstimated": true
+  },
+  {
+    "id": 5150,
+    "name": "Moving household items upstairs, carrying boxes or furniture",
+    "met": 9,
+    "category": "home",
+    "isEstimated": true
+  },
+  {
+    "id": 5160,
+    "name": "Standing, light effort tasks (pump gas, change light bulb, etc.)",
+    "met": 2,
+    "category": "home",
+    "isEstimated": true
+  },
+  {
+    "id": 5165,
+    "name": "Walking, moderate effort tasks, non-cleaning (readying to leave, shut/lock doors, close windows, etc.",
+    "met": 3.5,
+    "category": "home",
+    "isEstimated": false
+  },
+  {
+    "id": 5170,
+    "name": "Sitting, playing with child(ren), light effort, only active periods",
+    "met": 2.3,
+    "category": "home",
+    "isEstimated": false
+  },
+  {
+    "id": 5171,
+    "name": "Standing, playing with child(ren), light effort, only active periods",
+    "met": 2.8,
+    "category": "home",
+    "isEstimated": true
+  },
+  {
+    "id": 5175,
+    "name": "Walking/running, playing with child(ren), moderate effort, only active periods",
+    "met": 3.5,
+    "category": "home",
+    "isEstimated": false
+  },
+  {
+    "id": 5180,
+    "name": "Walking/running, playing with child(ren), vigorous effort, only active periods",
+    "met": 5.8,
+    "category": "home",
+    "isEstimated": false
+  },
+  {
+    "id": 5181,
+    "name": "Walking and carrying small child, child weighing 15 lbs or more",
+    "met": 3,
+    "category": "home",
+    "isEstimated": false
+  },
+  {
+    "id": 5182,
+    "name": "Walking and carrying small child, child weighing less than 15 lbs",
+    "met": 2.5,
+    "category": "home",
+    "isEstimated": false
+  },
+  {
+    "id": 5183,
+    "name": "Standing, holding child",
+    "met": 2,
+    "category": "home",
+    "isEstimated": false
+  },
+  {
+    "id": 5184,
+    "name": "Child care, infant, general",
+    "met": 2.5,
+    "category": "home",
+    "isEstimated": false
+  },
+  {
+    "id": 5185,
+    "name": "Child care: sitting or kneeling, dressing, bathing, grooming, feeding, occasional lifting of child-light effort, general",
+    "met": 2,
+    "category": "home",
+    "isEstimated": false
+  },
+  {
+    "id": 5186,
+    "name": "Child care: standing, dressing, bathing, grooming, feeding, occasional lifting of child- light effort",
+    "met": 3.5,
+    "category": "home",
+    "isEstimated": false
+  },
+  {
+    "id": 5188,
+    "name": "Reclining with baby",
+    "met": 1.5,
+    "category": "home",
+    "isEstimated": true
+  },
+  {
+    "id": 5189,
+    "name": "Breastfeeding, sitting or reclining",
+    "met": 2,
+    "category": "home",
+    "isEstimated": false
+  },
+  {
+    "id": 5190,
+    "name": "Sit, playing with animals, light, only active period",
+    "met": 2.5,
+    "category": "home",
+    "isEstimated": true
+  },
+  {
+    "id": 5191,
+    "name": "Stand, playing with animals, light effort, only active periods",
+    "met": 2.8,
+    "category": "home",
+    "isEstimated": true
+  },
+  {
+    "id": 5192,
+    "name": "Walk or run, playing with animals, general, light effort, only active periods",
+    "met": 2.8,
+    "category": "home",
+    "isEstimated": false
+  },
+  {
+    "id": 5193,
+    "name": "Walk/run, playing with animals, moderate effort, only active periods",
+    "met": 4,
+    "category": "home",
+    "isEstimated": true
+  },
+  {
+    "id": 5194,
+    "name": "Walk/run, playing with animals, vigorous effort, only active periods",
+    "met": 5,
+    "category": "home",
+    "isEstimated": true
+  },
+  {
+    "id": 5195,
+    "name": "Standing, bathing dog",
+    "met": 3.5,
+    "category": "home",
+    "isEstimated": true
+  },
+  {
+    "id": 5197,
+    "name": "Animal care, household animals, general",
+    "met": 2.3,
+    "category": "home",
+    "isEstimated": false
+  },
+  {
+    "id": 5200,
+    "name": "Elder care, disabled adult, bathing, dressing, moving into and out of bed, only active periods",
+    "met": 3,
+    "category": "home",
+    "isEstimated": false
+  },
+  {
+    "id": 5205,
+    "name": "Elder care, disabled adult, feeding, combing hair, light effort, only active periods",
+    "met": 1.8,
+    "category": "home",
+    "isEstimated": false
+  },
+  {
+    "id": 5300,
+    "name": "Handwashing",
+    "met": 1.3,
+    "category": "home",
+    "isEstimated": false
+  },
+  {
+    "id": 12010,
+    "name": "Jog/walk combination (jogging component of less than 10 minutes) (Taylor Code 180)",
+    "met": 6,
+    "category": "running",
+    "isEstimated": false
+  },
+  {
+    "id": 12020,
+    "name": "Jogging, general, self-selected pace",
+    "met": 7.5,
+    "category": "running",
+    "isEstimated": false
+  },
+  {
+    "id": 12025,
+    "name": "Jogging, in place",
+    "met": 4.8,
+    "category": "running",
+    "isEstimated": false
+  },
+  {
+    "id": 12026,
+    "name": "Jogging 2.6 to 3.7 mph",
+    "met": 3.3,
+    "category": "running",
+    "isEstimated": false
+  },
+  {
+    "id": 12027,
+    "name": "Jogging on a mini-tramp",
+    "met": 4.5,
+    "category": "running",
+    "isEstimated": true
+  },
+  {
+    "id": 12028,
+    "name": "Running, 4 to 4.2 mph (13 min/mile)",
+    "met": 6.5,
+    "category": "running",
+    "isEstimated": false
+  },
+  {
+    "id": 12029,
+    "name": "Running 4.3 to 4.8 mph",
+    "met": 7.8,
+    "category": "running",
+    "isEstimated": false
+  },
+  {
+    "id": 12030,
+    "name": "Running, 5.0 to 5.2 mph (12 min/mile)",
+    "met": 8.5,
+    "category": "running",
+    "isEstimated": false
+  },
+  {
+    "id": 12045,
+    "name": "Running, 5.5 -5.8 mph",
+    "met": 9,
+    "category": "running",
+    "isEstimated": false
+  },
+  {
+    "id": 12050,
+    "name": "Running, 6-6.3 mph (10 min/mile)",
+    "met": 9.3,
+    "category": "running",
+    "isEstimated": false
+  },
+  {
+    "id": 12060,
+    "name": "Running, 6.7 mph (9 min/mile)",
+    "met": 10.5,
+    "category": "running",
+    "isEstimated": false
+  },
+  {
+    "id": 12070,
+    "name": "Running, 7 mph (8.5 min/mile)",
+    "met": 11,
+    "category": "running",
+    "isEstimated": false
+  },
+  {
+    "id": 12080,
+    "name": "Running, 7.5 mph (8 min/mile)",
+    "met": 11.8,
+    "category": "running",
+    "isEstimated": false
+  },
+  {
+    "id": 12090,
+    "name": "Running, 8 mph (7.5 min/mile)",
+    "met": 12,
+    "category": "running",
+    "isEstimated": false
+  },
+  {
+    "id": 12100,
+    "name": "Running, 8.6 mph (7 min/mile)",
+    "met": 12.5,
+    "category": "running",
+    "isEstimated": false
+  },
+  {
+    "id": 12110,
+    "name": "Running, 9 mph (6.5 min/mile)",
+    "met": 13,
+    "category": "running",
+    "isEstimated": false
+  },
+  {
+    "id": 12115,
+    "name": "Running, 9.3 to 9.6 mph",
+    "met": 14.8,
+    "category": "running",
+    "isEstimated": false
+  },
+  {
+    "id": 12120,
+    "name": "Running, 10 mph (6 min/mile)",
+    "met": 14.8,
+    "category": "running",
+    "isEstimated": false
+  },
+  {
+    "id": 12130,
+    "name": "Running, 11 mph (5.5 min/mile)",
+    "met": 16.8,
+    "category": "running",
+    "isEstimated": false
+  },
+  {
+    "id": 12132,
+    "name": "Running, 12 mph (5.0 min/mile)",
+    "met": 18.5,
+    "category": "running",
+    "isEstimated": false
+  },
+  {
+    "id": 12134,
+    "name": "Running, 13 mph (4.6 min/mile)",
+    "met": 19.8,
+    "category": "running",
+    "isEstimated": false
+  },
+  {
+    "id": 12135,
+    "name": "Running, 14 mph (4.3 min/mile)",
+    "met": 23,
+    "category": "running",
+    "isEstimated": false
+  },
+  {
+    "id": 12140,
+    "name": "Running, cross country",
+    "met": 9.3,
+    "category": "running",
+    "isEstimated": false
+  },
+  {
+    "id": 12145,
+    "name": "Running, self-selected pace",
+    "met": 10.5,
+    "category": "running",
+    "isEstimated": false
+  },
+  {
+    "id": 12150,
+    "name": "Running (Taylor Code 200)",
+    "met": 8,
+    "category": "running",
+    "isEstimated": false
+  },
+  {
+    "id": 12170,
+    "name": "Running, stairs, up",
+    "met": 15,
+    "category": "running",
+    "isEstimated": true
+  },
+  {
+    "id": 12180,
+    "name": "Running, on a track, team practice",
+    "met": 10,
+    "category": "running",
+    "isEstimated": true
+  },
+  {
+    "id": 12184,
+    "name": "Running, on track, 500-1500m, competitive",
+    "met": 18,
+    "category": "running",
+    "isEstimated": false
+  },
+  {
+    "id": 12186,
+    "name": "Running, on track, 2000-3000m, competitive",
+    "met": 19.3,
+    "category": "running",
+    "isEstimated": false
+  },
+  {
+    "id": 12190,
+    "name": "Running, training, pushing a wheelchair or baby carrier",
+    "met": 8,
+    "category": "running",
+    "isEstimated": true
+  },
+  {
+    "id": 12200,
+    "name": "Running, marathon",
+    "met": 13.3,
+    "category": "running",
+    "isEstimated": false
+  },
+  {
+    "id": 12255,
+    "name": "Running uphill, 4.5mph, 5% incline",
+    "met": 10.3,
+    "category": "running",
+    "isEstimated": false
+  },
+  {
+    "id": 12260,
+    "name": "Running uphill, 6.0 mph, 5% incline",
+    "met": 13.3,
+    "category": "running",
+    "isEstimated": false
+  },
+  {
+    "id": 12265,
+    "name": "Running uphill, 7.0 mph, 5% incline",
+    "met": 15.5,
+    "category": "running",
+    "isEstimated": false
+  },
+  {
+    "id": 12325,
+    "name": "Running uphill, 5.0 to 5.9 mph, 15% incline",
+    "met": 17.5,
+    "category": "running",
+    "isEstimated": false
+  },
+  {
+    "id": 12335,
+    "name": "Running uphill, 0.6 to 0.79 mph, 30% incline",
+    "met": 8.8,
+    "category": "running",
+    "isEstimated": false
+  },
+  {
+    "id": 12337,
+    "name": "Running uphill, 0.8 to 0.99 mph, 30% incline",
+    "met": 10.3,
+    "category": "running",
+    "isEstimated": false
+  },
+  {
+    "id": 12339,
+    "name": "Running uphill, 1.0 to 1.19 mph, 30% incline",
+    "met": 11.8,
+    "category": "running",
+    "isEstimated": false
+  },
+  {
+    "id": 12341,
+    "name": "Running uphill, 1.2 to 1.39 mph, 30-40% incline",
+    "met": 13.5,
+    "category": "running",
+    "isEstimated": false
+  },
+  {
+    "id": 12343,
+    "name": "Running uphill, 1.4 to 1.59 mph, 30% incline",
+    "met": 14.8,
+    "category": "running",
+    "isEstimated": false
+  },
+  {
+    "id": 12345,
+    "name": "Running uphill, >1.6mph, 10-30% incline",
+    "met": 16.3,
+    "category": "running",
+    "isEstimated": false
+  },
+  {
+    "id": 12350,
+    "name": "Running, hilly terrain, ±100m change in elevation",
+    "met": 16,
+    "category": "running",
+    "isEstimated": false
+  },
+  {
+    "id": 12352,
+    "name": "Running downhill, 5.0 to 5.9 mph, -10% to -15%",
+    "met": 5.8,
+    "category": "running",
+    "isEstimated": false
+  },
+  {
+    "id": 12353,
+    "name": "Running downhill, 6.0 to 6.9 mph, -10% to -15%",
+    "met": 7.5,
+    "category": "running",
+    "isEstimated": true
+  },
+  {
+    "id": 12355,
+    "name": "Running downhill, 7.0 to 8.9 mph, -10% to -15%",
+    "met": 9,
+    "category": "running",
+    "isEstimated": false
+  },
+  {
+    "id": 12358,
+    "name": "Running downhill, 6.0 to 7.9 mph, -3% to -9%",
+    "met": 9.3,
+    "category": "running",
+    "isEstimated": false
+  },
+  {
+    "id": 12361,
+    "name": "Running downhill, 8.0 to 10.5 mph, -3% to -9%",
+    "met": 13.8,
+    "category": "running",
+    "isEstimated": false
+  },
+  {
+    "id": 12405,
+    "name": "Running/jogging, curved treadmill, 3.0 to 3.9 mph",
+    "met": 5.3,
+    "category": "running",
+    "isEstimated": false
+  },
+  {
+    "id": 12408,
+    "name": "Running/jogging, curved treadmill, 4.0 to 4.9 mph",
+    "met": 6.5,
+    "category": "running",
+    "isEstimated": false
+  },
+  {
+    "id": 12410,
+    "name": "Running curved treadmill, 5.0 to 5.9 mph",
+    "met": 11,
+    "category": "running",
+    "isEstimated": false
+  },
+  {
+    "id": 12412,
+    "name": "Running curved treadmill, 7.0 to 7.9 mph",
+    "met": 12,
+    "category": "running",
+    "isEstimated": true
+  },
+  {
+    "id": 12414,
+    "name": "Running curved treadmill, 8.0 to 8.9 mph",
+    "met": 14,
+    "category": "running",
+    "isEstimated": false
+  },
+  {
+    "id": 12416,
+    "name": "Running curved treadmill, 9.0 to 9.9 mph",
+    "met": 16.8,
+    "category": "running",
+    "isEstimated": false
+  },
+  {
+    "id": 12508,
+    "name": "Running, 5.0 – 5.9 mph, 1.0 to 3.0 kg backpack",
+    "met": 8.5,
+    "category": "running",
+    "isEstimated": false
+  },
+  {
+    "id": 12510,
+    "name": "Running, 6.0 – 6.9 mph, 1.0 to 3.0 kg backpack",
+    "met": 9.5,
+    "category": "running",
+    "isEstimated": false
+  },
+  {
+    "id": 12512,
+    "name": "Running, 7.0 – 7.9 mph, 1.0 to 3.0 kg backpack",
+    "met": 9.8,
+    "category": "running",
+    "isEstimated": false
+  },
+  {
+    "id": 12514,
+    "name": "Running, 8.0 – 8.9 mph, 1.0 to 3.0 kg backpack",
+    "met": 12,
+    "category": "running",
+    "isEstimated": false
+  },
+  {
+    "id": 12555,
+    "name": "Running, barefoot, 3.5-5.9 mph",
+    "met": 7.8,
+    "category": "running",
+    "isEstimated": false
+  },
+  {
+    "id": 12560,
+    "name": "Running, barefoot, 6.0-7.9 mph",
+    "met": 12,
+    "category": "running",
+    "isEstimated": false
+  },
+  {
+    "id": 12565,
+    "name": "Running, barefoot, 8.0-8.9 mph",
+    "met": 13.5,
+    "category": "running",
+    "isEstimated": false
+  },
+  {
+    "id": 12585,
+    "name": "Running, jogging stroller, indoors, 5 mph",
+    "met": 8,
+    "category": "running",
+    "isEstimated": true
+  },
+  {
+    "id": 12588,
+    "name": "Running, jogging stroller, indoors, 6 mph",
+    "met": 9,
+    "category": "running",
+    "isEstimated": false
+  },
+  {
+    "id": 12593,
+    "name": "Running, jogging stroller, outdoors, 5 mph",
+    "met": 10,
+    "category": "running",
+    "isEstimated": true
+  },
+  {
+    "id": 12595,
+    "name": "Running, jogging stroller, outdoors, 6 mph",
+    "met": 11.5,
+    "category": "running",
+    "isEstimated": false
+  },
+  {
+    "id": 12600,
+    "name": "Skipping, 5.5-6.0 mph",
+    "met": 11.5,
+    "category": "running",
+    "isEstimated": false
+  },
+  {
+    "id": 12620,
+    "name": "Triathlon, Running",
+    "met": 13,
+    "category": "running",
+    "isEstimated": false
+  },
+  {
+    "id": 15000,
+    "name": "Alaska Native Games, Eskimo Olympics, general",
+    "met": 5.5,
+    "category": "sports",
+    "isEstimated": true
+  },
+  {
+    "id": 15010,
+    "name": "Archery (non-hunting)",
+    "met": 4.3,
+    "category": "sports",
+    "isEstimated": false
+  },
+  {
+    "id": 15020,
+    "name": "Badminton, competitive (Taylor Code 450)",
+    "met": 7,
+    "category": "sports",
+    "isEstimated": false
+  },
+  {
+    "id": 15025,
+    "name": "Badminton, competitive, match play",
+    "met": 9,
+    "category": "sports",
+    "isEstimated": false
+  },
+  {
+    "id": 15030,
+    "name": "Badminton, social singles and doubles, general",
+    "met": 5.5,
+    "category": "sports",
+    "isEstimated": false
+  },
+  {
+    "id": 15040,
+    "name": "Basketball, game (Taylor Code 490)",
+    "met": 8,
+    "category": "sports",
+    "isEstimated": false
+  },
+  {
+    "id": 15050,
+    "name": "Basketball, non-game, general (Taylor Code 480)",
+    "met": 6,
+    "category": "sports",
+    "isEstimated": false
+  },
+  {
+    "id": 15055,
+    "name": "Basketball, general",
+    "met": 7.5,
+    "category": "sports",
+    "isEstimated": false
+  },
+  {
+    "id": 15060,
+    "name": "Basketball, officiating (Taylor Code 500)",
+    "met": 7,
+    "category": "sports",
+    "isEstimated": false
+  },
+  {
+    "id": 15062,
+    "name": "Basketball, officiating",
+    "met": 5.8,
+    "category": "sports",
+    "isEstimated": false
+  },
+  {
+    "id": 15070,
+    "name": "Basketball, shooting baskets",
+    "met": 5,
+    "category": "sports",
+    "isEstimated": false
+  },
+  {
+    "id": 15072,
+    "name": "Basketball, drills, practice",
+    "met": 9.3,
+    "category": "sports",
+    "isEstimated": false
+  },
+  {
+    "id": 15080,
+    "name": "Billiards",
+    "met": 2.5,
+    "category": "sports",
+    "isEstimated": false
+  },
+  {
+    "id": 15090,
+    "name": "Bowling (Taylor Code 390)",
+    "met": 3,
+    "category": "sports",
+    "isEstimated": false
+  },
+  {
+    "id": 15092,
+    "name": "Bowling, indoor, bowling alley",
+    "met": 3.8,
+    "category": "sports",
+    "isEstimated": false
+  },
+  {
+    "id": 15100,
+    "name": "Boxing, in ring, general",
+    "met": 12.3,
+    "category": "sports",
+    "isEstimated": false
+  },
+  {
+    "id": 15110,
+    "name": "Boxing, punching bag",
+    "met": 5.8,
+    "category": "sports",
+    "isEstimated": false
+  },
+  {
+    "id": 15113,
+    "name": "Boxing, punching bag, 60 b/min",
+    "met": 7,
+    "category": "sports",
+    "isEstimated": false
+  },
+  {
+    "id": 15115,
+    "name": "Boxing, punching bag, 120 b/min",
+    "met": 8.5,
+    "category": "sports",
+    "isEstimated": false
+  },
+  {
+    "id": 15118,
+    "name": "Boxing, punching bag, 180 b/min",
+    "met": 10.8,
+    "category": "sports",
+    "isEstimated": false
+  },
+  {
+    "id": 15120,
+    "name": "Boxing, sparring",
+    "met": 7.8,
+    "category": "sports",
+    "isEstimated": false
+  },
+  {
+    "id": 15125,
+    "name": "Boxing, simulated boxing round, exercise",
+    "met": 9.3,
+    "category": "sports",
+    "isEstimated": false
+  },
+  {
+    "id": 15130,
+    "name": "Broomball",
+    "met": 7,
+    "category": "sports",
+    "isEstimated": true
+  },
+  {
+    "id": 15135,
+    "name": "Children’s games, adults playing (e.g., hopscotch, 4-square, dodge ball, playground apparatus, t-ball, tetherball, marbles, jacks, arcade games), moderate effort",
+    "met": 5.8,
+    "category": "sports",
+    "isEstimated": false
+  },
+  {
+    "id": 15138,
+    "name": "Cheerleading, gymnastic moves, competitive",
+    "met": 6,
+    "category": "sports",
+    "isEstimated": true
+  },
+  {
+    "id": 15140,
+    "name": "Coaching, football, soccer, basketball, baseball, swimming, etc.",
+    "met": 4,
+    "category": "sports",
+    "isEstimated": true
+  },
+  {
+    "id": 15142,
+    "name": "Coaching, actively playing sport with players",
+    "met": 8,
+    "category": "sports",
+    "isEstimated": false
+  },
+  {
+    "id": 15150,
+    "name": "Cricket, batting, bowling, fielding",
+    "met": 4.8,
+    "category": "sports",
+    "isEstimated": false
+  },
+  {
+    "id": 15160,
+    "name": "Croquet",
+    "met": 3.3,
+    "category": "sports",
+    "isEstimated": false
+  },
+  {
+    "id": 15170,
+    "name": "Curling",
+    "met": 4,
+    "category": "sports",
+    "isEstimated": true
+  },
+  {
+    "id": 15180,
+    "name": "Darts, wall or lawn",
+    "met": 2.5,
+    "category": "sports",
+    "isEstimated": true
+  },
+  {
+    "id": 15190,
+    "name": "Drag racing, pushing or driving a car",
+    "met": 6,
+    "category": "sports",
+    "isEstimated": true
+  },
+  {
+    "id": 15192,
+    "name": "Auto racing, open wheel",
+    "met": 8.5,
+    "category": "sports",
+    "isEstimated": false
+  },
+  {
+    "id": 15195,
+    "name": "Futsal",
+    "met": 7.8,
+    "category": "sports",
+    "isEstimated": false
+  },
+  {
+    "id": 15200,
+    "name": "Fencing, general",
+    "met": 6,
+    "category": "sports",
+    "isEstimated": false
+  },
+  {
+    "id": 15203,
+    "name": "Fencing, epee, competitive",
+    "met": 9.8,
+    "category": "sports",
+    "isEstimated": false
+  },
+  {
+    "id": 15205,
+    "name": "Floorball",
+    "met": 10.5,
+    "category": "sports",
+    "isEstimated": false
+  },
+  {
+    "id": 15210,
+    "name": "Football, competitive",
+    "met": 8,
+    "category": "sports",
+    "isEstimated": false
+  },
+  {
+    "id": 15230,
+    "name": "Football, touch, flag, general (Taylor Code 510)",
+    "met": 8,
+    "category": "sports",
+    "isEstimated": false
+  },
+  {
+    "id": 15232,
+    "name": "Football, touch, flag, light effort",
+    "met": 4,
+    "category": "sports",
+    "isEstimated": true
+  },
+  {
+    "id": 15235,
+    "name": "Football or baseball, playing catch",
+    "met": 2.5,
+    "category": "sports",
+    "isEstimated": true
+  },
+  {
+    "id": 15240,
+    "name": "Frisbee playing, general",
+    "met": 3,
+    "category": "sports",
+    "isEstimated": true
+  },
+  {
+    "id": 15250,
+    "name": "Frisbee, ultimate",
+    "met": 8,
+    "category": "sports",
+    "isEstimated": true
+  },
+  {
+    "id": 15252,
+    "name": "Frisbee golf",
+    "met": 3.8,
+    "category": "sports",
+    "isEstimated": false
+  },
+  {
+    "id": 15255,
+    "name": "Golf, general",
+    "met": 4.5,
+    "category": "sports",
+    "isEstimated": false
+  },
+  {
+    "id": 15265,
+    "name": "Golf, walking, carrying clubs",
+    "met": 4.3,
+    "category": "sports",
+    "isEstimated": false
+  },
+  {
+    "id": 15270,
+    "name": "Golf, miniature, driving range",
+    "met": 3.5,
+    "category": "sports",
+    "isEstimated": false
+  },
+  {
+    "id": 15285,
+    "name": "Golf, walking, pulling clubs",
+    "met": 4.5,
+    "category": "sports",
+    "isEstimated": false
+  },
+  {
+    "id": 15290,
+    "name": "Golf, using power cart (Taylor Code 070)",
+    "met": 3.5,
+    "category": "sports",
+    "isEstimated": false
+  },
+  {
+    "id": 15300,
+    "name": "Gymnastics, general",
+    "met": 3.8,
+    "category": "sports",
+    "isEstimated": false
+  },
+  {
+    "id": 15310,
+    "name": "Hacky sack",
+    "met": 4,
+    "category": "sports",
+    "isEstimated": true
+  },
+  {
+    "id": 15320,
+    "name": "Handball, general (Taylor Code 520)",
+    "met": 12,
+    "category": "sports",
+    "isEstimated": false
+  },
+  {
+    "id": 15330,
+    "name": "Handball, team",
+    "met": 8,
+    "category": "sports",
+    "isEstimated": true
+  },
+  {
+    "id": 15335,
+    "name": "High ropes course, multiple elements",
+    "met": 4,
+    "category": "sports",
+    "isEstimated": false
+  },
+  {
+    "id": 15340,
+    "name": "Hang gliding",
+    "met": 3.5,
+    "category": "sports",
+    "isEstimated": true
+  },
+  {
+    "id": 15350,
+    "name": "Hockey, field",
+    "met": 7.8,
+    "category": "sports",
+    "isEstimated": false
+  },
+  {
+    "id": 15360,
+    "name": "Hockey, ice, general",
+    "met": 8,
+    "category": "sports",
+    "isEstimated": true
+  },
+  {
+    "id": 15362,
+    "name": "Hockey, ice, competitive",
+    "met": 10,
+    "category": "sports",
+    "isEstimated": true
+  },
+  {
+    "id": 15370,
+    "name": "Horseback riding, general",
+    "met": 5.5,
+    "category": "sports",
+    "isEstimated": false
+  },
+  {
+    "id": 15380,
+    "name": "Horse grooming, maintenance, saddling tasks",
+    "met": 4.5,
+    "category": "sports",
+    "isEstimated": false
+  },
+  {
+    "id": 15390,
+    "name": "Horseback riding, trotting",
+    "met": 5.8,
+    "category": "sports",
+    "isEstimated": false
+  },
+  {
+    "id": 15395,
+    "name": "Horseback riding, canter or gallop",
+    "met": 7.3,
+    "category": "sports",
+    "isEstimated": false
+  },
+  {
+    "id": 15400,
+    "name": "Horseback riding, walking",
+    "met": 3.8,
+    "category": "sports",
+    "isEstimated": false
+  },
+  {
+    "id": 15402,
+    "name": "Horseback riding, jumping",
+    "met": 9,
+    "category": "sports",
+    "isEstimated": false
+  },
+  {
+    "id": 15403,
+    "name": "Horseback riding, reining",
+    "met": 6,
+    "category": "sports",
+    "isEstimated": false
+  },
+  {
+    "id": 15406,
+    "name": "Horseback riding, simulator",
+    "met": 2.1,
+    "category": "sports",
+    "isEstimated": false
+  },
+  {
+    "id": 15408,
+    "name": "Horse cart, driving, standing or sitting",
+    "met": 1.8,
+    "category": "sports",
+    "isEstimated": false
+  },
+  {
+    "id": 15410,
+    "name": "Horseshoe pitching, quoits",
+    "met": 3,
+    "category": "sports",
+    "isEstimated": true
+  },
+  {
+    "id": 15420,
+    "name": "Jai alai",
+    "met": 12,
+    "category": "sports",
+    "isEstimated": true
+  },
+  {
+    "id": 15425,
+    "name": "Martial Arts, different types, slower pace, novice performers, practice",
+    "met": 5.3,
+    "category": "sports",
+    "isEstimated": false
+  },
+  {
+    "id": 15430,
+    "name": "Martial Arts, different types, moderate pace (e.g., judo, jujitsu, karate, kick boxing, tae kwon do, tai-bo, Muay Thai boxing)",
+    "met": 10.3,
+    "category": "sports",
+    "isEstimated": false
+  },
+  {
+    "id": 15432,
+    "name": "Taekwondo, combat simulation",
+    "met": 14.3,
+    "category": "sports",
+    "isEstimated": false
+  },
+  {
+    "id": 15433,
+    "name": "Judo",
+    "met": 11.3,
+    "category": "sports",
+    "isEstimated": false
+  },
+  {
+    "id": 15440,
+    "name": "Juggling",
+    "met": 4,
+    "category": "sports",
+    "isEstimated": true
+  },
+  {
+    "id": 15444,
+    "name": "Kendo, kihon-keiko style, moderate intensity",
+    "met": 6.5,
+    "category": "sports",
+    "isEstimated": false
+  },
+  {
+    "id": 15445,
+    "name": "Kendo, kirikaeshi style, high intensity",
+    "met": 9.6,
+    "category": "sports",
+    "isEstimated": false
+  },
+  {
+    "id": 15446,
+    "name": "Kendo, kakari keiko style, very high intensity",
+    "met": 11.3,
+    "category": "sports",
+    "isEstimated": false
+  },
+  {
+    "id": 15450,
+    "name": "Kickball",
+    "met": 7,
+    "category": "sports",
+    "isEstimated": true
+  },
+  {
+    "id": 15455,
+    "name": "Kung Fu Gymnastics",
+    "met": 5.5,
+    "category": "sports",
+    "isEstimated": false
+  },
+  {
+    "id": 15457,
+    "name": "Kickboxing",
+    "met": 7.3,
+    "category": "sports",
+    "isEstimated": false
+  },
+  {
+    "id": 15460,
+    "name": "Lacrosse",
+    "met": 8,
+    "category": "sports",
+    "isEstimated": true
+  },
+  {
+    "id": 15465,
+    "name": "Lawn bowling, bocce ball, outdoor",
+    "met": 3.3,
+    "category": "sports",
+    "isEstimated": false
+  },
+  {
+    "id": 15470,
+    "name": "Motocross, off-road motor sports, all-terrain vehicle, general",
+    "met": 4,
+    "category": "sports",
+    "isEstimated": false
+  },
+  {
+    "id": 15475,
+    "name": "Motorcycle racing, Supormoto racing",
+    "met": 5.3,
+    "category": "sports",
+    "isEstimated": false
+  },
+  {
+    "id": 15477,
+    "name": "Netball",
+    "met": 7,
+    "category": "sports",
+    "isEstimated": true
+  },
+  {
+    "id": 15480,
+    "name": "Orienteering",
+    "met": 9,
+    "category": "sports",
+    "isEstimated": true
+  },
+  {
+    "id": 15490,
+    "name": "Paddleball, competitive",
+    "met": 10,
+    "category": "sports",
+    "isEstimated": true
+  },
+  {
+    "id": 15500,
+    "name": "Paddleball, casual, general (Taylor Code 460)",
+    "met": 6,
+    "category": "sports",
+    "isEstimated": false
+  },
+  {
+    "id": 15503,
+    "name": "Paragliding, moderate altitude",
+    "met": 1.8,
+    "category": "sports",
+    "isEstimated": false
+  },
+  {
+    "id": 15506,
+    "name": "Prusik climbing",
+    "met": 6.5,
+    "category": "sports",
+    "isEstimated": false
+  },
+  {
+    "id": 15510,
+    "name": "Polo, on horseback",
+    "met": 8,
+    "category": "sports",
+    "isEstimated": true
+  },
+  {
+    "id": 15520,
+    "name": "Racquetball, competitive",
+    "met": 10,
+    "category": "sports",
+    "isEstimated": true
+  },
+  {
+    "id": 15525,
+    "name": "Race Walking, 3.1 m/s (6.9 mph)",
+    "met": 10.3,
+    "category": "sports",
+    "isEstimated": false
+  },
+  {
+    "id": 15527,
+    "name": "Race Walking, 3.7 m/s (8.3 mph)",
+    "met": 13.8,
+    "category": "sports",
+    "isEstimated": false
+  },
+  {
+    "id": 15528,
+    "name": "Race Walking, racing speed, 4.0 m/s (8.95 mph)",
+    "met": 15.5,
+    "category": "sports",
+    "isEstimated": false
+  },
+  {
+    "id": 15530,
+    "name": "Racquetball, general (Taylor Code 470)",
+    "met": 7,
+    "category": "sports",
+    "isEstimated": false
+  },
+  {
+    "id": 15533,
+    "name": "Rock or mountain climbing (Taylor Code 060), (formerly code 17120)",
+    "met": 8,
+    "category": "sports",
+    "isEstimated": false
+  },
+  {
+    "id": 15534,
+    "name": "Rock climbing, free boulder",
+    "met": 8.8,
+    "category": "sports",
+    "isEstimated": false
+  },
+  {
+    "id": 15535,
+    "name": "Rock climbing, ascending rock, high difficulty",
+    "met": 7.3,
+    "category": "sports",
+    "isEstimated": false
+  },
+  {
+    "id": 15536,
+    "name": "Rock climbing, speed climbing, very difficult",
+    "met": 10.5,
+    "category": "sports",
+    "isEstimated": false
+  },
+  {
+    "id": 15537,
+    "name": "Rock climbing, ascending or traversing rock, low-to-moderate difficulty",
+    "met": 5.8,
+    "category": "sports",
+    "isEstimated": false
+  },
+  {
+    "id": 15538,
+    "name": "Rock climbing, treadwall, 4-6 m/min",
+    "met": 10.5,
+    "category": "sports",
+    "isEstimated": false
+  },
+  {
+    "id": 15539,
+    "name": "Rock climbing, treadwall, 7-10 m/min",
+    "met": 10.5,
+    "category": "sports",
+    "isEstimated": false
+  },
+  {
+    "id": 15540,
+    "name": "Rock climbing, rappelling,",
+    "met": 5,
+    "category": "sports",
+    "isEstimated": true
+  },
+  {
+    "id": 15542,
+    "name": "Rodeo sports, general, light effort",
+    "met": 4,
+    "category": "sports",
+    "isEstimated": true
+  },
+  {
+    "id": 15544,
+    "name": "Rodeo sports, general, moderate effort",
+    "met": 5.5,
+    "category": "sports",
+    "isEstimated": true
+  },
+  {
+    "id": 15546,
+    "name": "Rodeo sports, general, vigorous effort",
+    "met": 7,
+    "category": "sports",
+    "isEstimated": true
+  },
+  {
+    "id": 15550,
+    "name": "Rope jumping, fast pace, 120-160 skips/min",
+    "met": 12.3,
+    "category": "sports",
+    "isEstimated": false
+  },
+  {
+    "id": 15551,
+    "name": "Rope jumping, moderate pace, general, 100 to 120 skips/min, 2 foot skip, plain bounce",
+    "met": 11.8,
+    "category": "sports",
+    "isEstimated": false
+  },
+  {
+    "id": 15552,
+    "name": "Rope jumping, slow pace, < 100 skips/min, 2 foot skip, rhythm bounce",
+    "met": 8.3,
+    "category": "sports",
+    "isEstimated": false
+  },
+  {
+    "id": 15554,
+    "name": "Rope jumping, double under or more",
+    "met": 10,
+    "category": "sports",
+    "isEstimated": false
+  },
+  {
+    "id": 15560,
+    "name": "Rugby, union, team, competitive",
+    "met": 8.3,
+    "category": "sports",
+    "isEstimated": false
+  },
+  {
+    "id": 15562,
+    "name": "Rugby, touch, non-competitive",
+    "met": 6.3,
+    "category": "sports",
+    "isEstimated": false
+  },
+  {
+    "id": 15570,
+    "name": "Shuffleboard",
+    "met": 3,
+    "category": "sports",
+    "isEstimated": true
+  },
+  {
+    "id": 15580,
+    "name": "Skateboarding, general, moderate effort",
+    "met": 5,
+    "category": "sports",
+    "isEstimated": true
+  },
+  {
+    "id": 15582,
+    "name": "Skateboarding, competitive, vigorous effort",
+    "met": 6,
+    "category": "sports",
+    "isEstimated": true
+  },
+  {
+    "id": 15590,
+    "name": "Skating, roller (Taylor Code 360)",
+    "met": 7,
+    "category": "sports",
+    "isEstimated": false
+  },
+  {
+    "id": 15591,
+    "name": "Roller blading, in-line skating, 14.4 km/h (9.0 mph), recreational pace",
+    "met": 7.5,
+    "category": "sports",
+    "isEstimated": false
+  },
+  {
+    "id": 15592,
+    "name": "Roller blading, in-line skating, 17.7 km/h (11.0 mph), moderate pace, exercise training",
+    "met": 9.8,
+    "category": "sports",
+    "isEstimated": false
+  },
+  {
+    "id": 15593,
+    "name": "Roller blading, in-line skating, 21.0 to 21.7 km/h (13.0 to 13.6 mph), fast pace, exercise training",
+    "met": 12.3,
+    "category": "sports",
+    "isEstimated": false
+  },
+  {
+    "id": 15594,
+    "name": "Rollerblading, in-line skating, 24.0 km/h (15.0 mph), maximal effort",
+    "met": 15.5,
+    "category": "sports",
+    "isEstimated": false
+  },
+  {
+    "id": 15595,
+    "name": "Skateboard, longboard, 13.3 km/h, slow speed",
+    "met": 6.8,
+    "category": "sports",
+    "isEstimated": false
+  },
+  {
+    "id": 15596,
+    "name": "Skateboard, longboard, 16.2 km/h, typical speed",
+    "met": 8.3,
+    "category": "sports",
+    "isEstimated": false
+  },
+  {
+    "id": 15597,
+    "name": "Skateboard, longboard, 18.4 km/h, fast speed",
+    "met": 10.5,
+    "category": "sports",
+    "isEstimated": false
+  },
+  {
+    "id": 15600,
+    "name": "Skydiving, base-jumping, bungee jumping",
+    "met": 3.5,
+    "category": "sports",
+    "isEstimated": true
+  },
+  {
+    "id": 15605,
+    "name": "Soccer, competitive",
+    "met": 9.5,
+    "category": "sports",
+    "isEstimated": false
+  },
+  {
+    "id": 15610,
+    "name": "Soccer, casual, general (Taylor Code 540)",
+    "met": 7,
+    "category": "sports",
+    "isEstimated": false
+  },
+  {
+    "id": 15615,
+    "name": "Walking football/soccer",
+    "met": 3.5,
+    "category": "sports",
+    "isEstimated": false
+  },
+  {
+    "id": 15620,
+    "name": "Softball or baseball, fast or slow pitch, general, moderate effort (Taylor Code 440)",
+    "met": 5,
+    "category": "sports",
+    "isEstimated": false
+  },
+  {
+    "id": 15625,
+    "name": "Softball, practice",
+    "met": 4,
+    "category": "sports",
+    "isEstimated": false
+  },
+  {
+    "id": 15630,
+    "name": "Softball, officiating",
+    "met": 4,
+    "category": "sports",
+    "isEstimated": true
+  },
+  {
+    "id": 15640,
+    "name": "Softball, pitching",
+    "met": 6,
+    "category": "sports",
+    "isEstimated": true
+  },
+  {
+    "id": 15645,
+    "name": "Sports spectator, very excited, emotional, physically moving",
+    "met": 3.3,
+    "category": "sports",
+    "isEstimated": false
+  },
+  {
+    "id": 15650,
+    "name": "Squash (Taylor Code 530)",
+    "met": 12,
+    "category": "sports",
+    "isEstimated": false
+  },
+  {
+    "id": 15652,
+    "name": "Squash, general",
+    "met": 7.3,
+    "category": "sports",
+    "isEstimated": false
+  },
+  {
+    "id": 15660,
+    "name": "Table tennis, ping pong (Taylor Code 410)",
+    "met": 4,
+    "category": "sports",
+    "isEstimated": false
+  },
+  {
+    "id": 15670,
+    "name": "Tai chi, qi gong, general",
+    "met": 3.3,
+    "category": "sports",
+    "isEstimated": false
+  },
+  {
+    "id": 15672,
+    "name": "Tai chi, qi gong, sitting, light effort",
+    "met": 1.5,
+    "category": "sports",
+    "isEstimated": false
+  },
+  {
+    "id": 15674,
+    "name": "Tai chi chuan, Yang style",
+    "met": 6,
+    "category": "sports",
+    "isEstimated": false
+  },
+  {
+    "id": 15675,
+    "name": "Tennis, general, moderate effort",
+    "met": 6.8,
+    "category": "sports",
+    "isEstimated": false
+  },
+  {
+    "id": 15676,
+    "name": "Tennis, general, competitive",
+    "met": 8,
+    "category": "sports",
+    "isEstimated": false
+  },
+  {
+    "id": 15680,
+    "name": "Tennis, doubles (Taylor Code 430)",
+    "met": 6,
+    "category": "sports",
+    "isEstimated": false
+  },
+  {
+    "id": 15685,
+    "name": "Tennis, doubles",
+    "met": 4.5,
+    "category": "sports",
+    "isEstimated": false
+  },
+  {
+    "id": 15690,
+    "name": "Tennis, singles (Taylor Code 420)",
+    "met": 8,
+    "category": "sports",
+    "isEstimated": false
+  },
+  {
+    "id": 15695,
+    "name": "Tennis, hitting balls, non-game play, moderate effort",
+    "met": 5,
+    "category": "sports",
+    "isEstimated": true
+  },
+  {
+    "id": 15700,
+    "name": "Trampoline, recreational",
+    "met": 6.3,
+    "category": "sports",
+    "isEstimated": false
+  },
+  {
+    "id": 15702,
+    "name": "Trampoline, competitive",
+    "met": 10.3,
+    "category": "sports",
+    "isEstimated": false
+  },
+  {
+    "id": 15710,
+    "name": "Volleyball (Taylor Code 400)",
+    "met": 4,
+    "category": "sports",
+    "isEstimated": false
+  },
+  {
+    "id": 15711,
+    "name": "Volleyball, competitive, in gymnasium",
+    "met": 6,
+    "category": "sports",
+    "isEstimated": false
+  },
+  {
+    "id": 15720,
+    "name": "Volleyball, non-competitive, 6 – 9 member team, general",
+    "met": 3,
+    "category": "sports",
+    "isEstimated": false
+  },
+  {
+    "id": 15725,
+    "name": "Volleyball, beach, in sand",
+    "met": 8,
+    "category": "sports",
+    "isEstimated": true
+  },
+  {
+    "id": 15730,
+    "name": "Wrestling, competitive (one match = 5 minutes)",
+    "met": 6,
+    "category": "sports",
+    "isEstimated": true
+  },
+  {
+    "id": 15731,
+    "name": "Wallyball, general",
+    "met": 7,
+    "category": "sports",
+    "isEstimated": true
+  },
+  {
+    "id": 15732,
+    "name": "Track and field (e.g., shot, discus, hammer throw)",
+    "met": 4,
+    "category": "sports",
+    "isEstimated": true
+  },
+  {
+    "id": 15733,
+    "name": "Track and field (e.g., high jump, long jump, triple jump, javelin, pole vault)",
+    "met": 6,
+    "category": "sports",
+    "isEstimated": true
+  },
+  {
+    "id": 15734,
+    "name": "Track and field (e.g., steeplechase, hurdles)",
+    "met": 10,
+    "category": "sports",
+    "isEstimated": true
+  },
+  {
+    "id": 17010,
+    "name": "Backpacking (Taylor Code 050)",
+    "met": 7,
+    "category": "walking",
+    "isEstimated": false
+  },
+  {
+    "id": 17011,
+    "name": "Walking with a day pack, level ground, assumed in the city",
+    "met": 3.5,
+    "category": "walking",
+    "isEstimated": false
+  },
+  {
+    "id": 17012,
+    "name": "Backpacking, hiking with a daypack, organized walking with daypack",
+    "met": 7.8,
+    "category": "walking",
+    "isEstimated": false
+  },
+  {
+    "id": 17016,
+    "name": "Carrying 5 to 14 lb (2.3 to 6.4 kg) load (e.g. suitcase, boxes, groceries), level ground, moderate pace",
+    "met": 4,
+    "category": "walking",
+    "isEstimated": false
+  },
+  {
+    "id": 17018,
+    "name": "Carrying 15 – 155 lb (6.8 – 70.4 kg) load (e.g. suitcase, boxes, furniture), level ground or downstairs, slow pace",
+    "met": 4.5,
+    "category": "walking",
+    "isEstimated": false
+  },
+  {
+    "id": 17019,
+    "name": "Carrying 50 to 150 pound load (e.g., equine or bovine feed, fence pipes, furniture), level ground, moderate pace",
+    "met": 6.5,
+    "category": "walking",
+    "isEstimated": false
+  },
+  {
+    "id": 17021,
+    "name": "Carrying ~10 lb child, slow walking",
+    "met": 2.3,
+    "category": "walking",
+    "isEstimated": false
+  },
+  {
+    "id": 17025,
+    "name": "Carrying load upstairs, general",
+    "met": 8.3,
+    "category": "walking",
+    "isEstimated": false
+  },
+  {
+    "id": 17026,
+    "name": "Carrying load, 1 to 15 lb load, upstairs",
+    "met": 5.5,
+    "category": "walking",
+    "isEstimated": false
+  },
+  {
+    "id": 17027,
+    "name": "Carrying load, 16 to 24 lb load, upstairs",
+    "met": 6,
+    "category": "walking",
+    "isEstimated": false
+  },
+  {
+    "id": 17028,
+    "name": "Carrying load, 25 to 49 lb load, upstairs",
+    "met": 8,
+    "category": "walking",
+    "isEstimated": true
+  },
+  {
+    "id": 17029,
+    "name": "Carrying load, 50 to 74 lb load, upstairs",
+    "met": 10,
+    "category": "walking",
+    "isEstimated": true
+  },
+  {
+    "id": 17030,
+    "name": "Carrying load, >74 lb load, upstairs",
+    "met": 12,
+    "category": "walking",
+    "isEstimated": true
+  },
+  {
+    "id": 17031,
+    "name": "Loading and/or unloading a car, implied walking",
+    "met": 3.8,
+    "category": "walking",
+    "isEstimated": false
+  },
+  {
+    "id": 17032,
+    "name": "Climbing hills, no load, 5 to 20% grade, very slow pace",
+    "met": 5,
+    "category": "walking",
+    "isEstimated": false
+  },
+  {
+    "id": 17033,
+    "name": "Climbing hills, 15-50 lb load, 1 to 2% grade, slow pace",
+    "met": 3.8,
+    "category": "walking",
+    "isEstimated": false
+  },
+  {
+    "id": 17034,
+    "name": "Climbing hills, no load, 1 to 5% grade, moderate-to-brisk pace",
+    "met": 5.3,
+    "category": "walking",
+    "isEstimated": false
+  },
+  {
+    "id": 17035,
+    "name": "Climbing hills, no load, 6 to 10% grade, moderate-to-brisk pace",
+    "met": 7,
+    "category": "walking",
+    "isEstimated": false
+  },
+  {
+    "id": 17036,
+    "name": "Climbing hills, no load, 11 to 20% grade, slow-to-moderate pace",
+    "met": 8.8,
+    "category": "walking",
+    "isEstimated": false
+  },
+  {
+    "id": 17037,
+    "name": "Climbing hills, no load, 4.0 to 5.0 mph, 3 to 5% grade, very fast pace",
+    "met": 10,
+    "category": "walking",
+    "isEstimated": false
+  },
+  {
+    "id": 17038,
+    "name": "Climbing hills, no load, steep grade (30%), slow pace (less than 1.2 mph)",
+    "met": 8.5,
+    "category": "walking",
+    "isEstimated": false
+  },
+  {
+    "id": 17039,
+    "name": "Climbing hills, no load, very steep grade (30-40%), 1.2 to 1.8 mph",
+    "met": 15.5,
+    "category": "walking",
+    "isEstimated": false
+  },
+  {
+    "id": 17040,
+    "name": "Climbing hills, no load, steep grade (10-40%), 1.8 to 5.0 mph",
+    "met": 16.3,
+    "category": "walking",
+    "isEstimated": false
+  },
+  {
+    "id": 17045,
+    "name": "Climbing hills, 10 to 20 lb load, 5 to 10% grade, moderate",
+    "met": 6.5,
+    "category": "walking",
+    "isEstimated": false
+  },
+  {
+    "id": 17050,
+    "name": "Climbing hills, 21 to 40 lb load, 3 to 10% grade, moderate-to-brisk pace",
+    "met": 7.5,
+    "category": "walking",
+    "isEstimated": false
+  },
+  {
+    "id": 17060,
+    "name": "Climbing hills, 20+ pound load, 5 to 20% grade, moderate to brisk pace",
+    "met": 10,
+    "category": "walking",
+    "isEstimated": false
+  },
+  {
+    "id": 17070,
+    "name": "Descending stairs",
+    "met": 3.5,
+    "category": "walking",
+    "isEstimated": false
+  },
+  {
+    "id": 17076,
+    "name": "Hauling water, head hauling, walking on flat surface",
+    "met": 4.5,
+    "category": "walking",
+    "isEstimated": false
+  },
+  {
+    "id": 17080,
+    "name": "Hiking, cross country (Taylor Code 040)",
+    "met": 6,
+    "category": "walking",
+    "isEstimated": false
+  },
+  {
+    "id": 17081,
+    "name": "Hiking slowly or ambling through fields and hillsides, no load",
+    "met": 3.8,
+    "category": "walking",
+    "isEstimated": false
+  },
+  {
+    "id": 17082,
+    "name": "Hiking or walking at a normal pace through fields and hillsides, no load",
+    "met": 5.3,
+    "category": "walking",
+    "isEstimated": false
+  },
+  {
+    "id": 17085,
+    "name": "Bird watching, walking and stopping",
+    "met": 2.5,
+    "category": "walking",
+    "isEstimated": true
+  },
+  {
+    "id": 17088,
+    "name": "Marching, moderate speed, military, no pack",
+    "met": 4.5,
+    "category": "walking",
+    "isEstimated": false
+  },
+  {
+    "id": 17090,
+    "name": "Marching rapidly, military, no pack",
+    "met": 8,
+    "category": "walking",
+    "isEstimated": false
+  },
+  {
+    "id": 17100,
+    "name": "Pushing or pulling stroller with child or walking with children, 2.5 to 3.1 mph",
+    "met": 3.8,
+    "category": "walking",
+    "isEstimated": false
+  },
+  {
+    "id": 17105,
+    "name": "Pushing a wheelchair, non-occupational",
+    "met": 3.8,
+    "category": "walking",
+    "isEstimated": false
+  },
+  {
+    "id": 17110,
+    "name": "Race walking",
+    "met": 6.5,
+    "category": "walking",
+    "isEstimated": true
+  },
+  {
+    "id": 17130,
+    "name": "Stair climbing, using or climbing up ladder (Taylor Code 030)",
+    "met": 8,
+    "category": "walking",
+    "isEstimated": false
+  },
+  {
+    "id": 17131,
+    "name": "Stair climbing, general",
+    "met": 6.8,
+    "category": "walking",
+    "isEstimated": false
+  },
+  {
+    "id": 17133,
+    "name": "Stair climbing, slow pace",
+    "met": 4.5,
+    "category": "walking",
+    "isEstimated": false
+  },
+  {
+    "id": 17134,
+    "name": "Stair climbing, fast pace, one step at a time",
+    "met": 9.3,
+    "category": "walking",
+    "isEstimated": false
+  },
+  {
+    "id": 17136,
+    "name": "Stair climbing, two steps at a time",
+    "met": 7.5,
+    "category": "walking",
+    "isEstimated": false
+  },
+  {
+    "id": 17138,
+    "name": "Stair climbing, ascending and descending stairs",
+    "met": 7.5,
+    "category": "walking",
+    "isEstimated": false
+  },
+  {
+    "id": 17140,
+    "name": "Using crutches, level ground, general",
+    "met": 4.5,
+    "category": "walking",
+    "isEstimated": false
+  },
+  {
+    "id": 17142,
+    "name": "Using crutches, fast pace",
+    "met": 7,
+    "category": "walking",
+    "isEstimated": false
+  },
+  {
+    "id": 17145,
+    "name": "Using medical knee scooter",
+    "met": 4.3,
+    "category": "walking",
+    "isEstimated": false
+  },
+  {
+    "id": 17150,
+    "name": "Walking, household",
+    "met": 2.3,
+    "category": "walking",
+    "isEstimated": false
+  },
+  {
+    "id": 17151,
+    "name": "Walking, less than 2.0 mph, level, strolling, very slow",
+    "met": 2.3,
+    "category": "walking",
+    "isEstimated": false
+  },
+  {
+    "id": 17152,
+    "name": "Walking, 2.0 to 2.4 mph, level, slow pace, firm surface",
+    "met": 2.8,
+    "category": "walking",
+    "isEstimated": false
+  },
+  {
+    "id": 17160,
+    "name": "Walking for pleasure (Taylor Code 010)",
+    "met": 3.5,
+    "category": "walking",
+    "isEstimated": false
+  },
+  {
+    "id": 17161,
+    "name": "Walking from house to car or bus, from car or bus to go places, from car or bus to and from the worksite",
+    "met": 2.5,
+    "category": "walking",
+    "isEstimated": true
+  },
+  {
+    "id": 17162,
+    "name": "Walking to neighbor’s house or family’s house for social reasons",
+    "met": 2.5,
+    "category": "walking",
+    "isEstimated": true
+  },
+  {
+    "id": 17165,
+    "name": "Walking the dog",
+    "met": 3,
+    "category": "walking",
+    "isEstimated": true
+  },
+  {
+    "id": 17170,
+    "name": "Walking, 2.5 mph, firm, level surface",
+    "met": 3,
+    "category": "walking",
+    "isEstimated": false
+  },
+  {
+    "id": 17180,
+    "name": "Walking, 2.5 mph, downhill",
+    "met": 3.3,
+    "category": "walking",
+    "isEstimated": false
+  },
+  {
+    "id": 17190,
+    "name": "Walking, 2.8 to 3.4 mph, level, moderate pace, firm surface",
+    "met": 3.8,
+    "category": "walking",
+    "isEstimated": false
+  },
+  {
+    "id": 17200,
+    "name": "Walking, 3.5 to 3.9 mph, level, brisk, firm surface, walking for exercise",
+    "met": 4.8,
+    "category": "walking",
+    "isEstimated": false
+  },
+  {
+    "id": 17220,
+    "name": "Walking, 4.0 to 4.4 mph (6.4 to 7.1 km/h), level, firm surface, very brisk pace",
+    "met": 5.5,
+    "category": "walking",
+    "isEstimated": false
+  },
+  {
+    "id": 17230,
+    "name": "Walking, 4.5 to 4.9 mph, level, firm surface, very, very brisk",
+    "met": 7,
+    "category": "walking",
+    "isEstimated": false
+  },
+  {
+    "id": 17231,
+    "name": "Walking, 5.0 to 5.5 mph (8.8 to 8.9 km/h), level, firm surface",
+    "met": 8.5,
+    "category": "walking",
+    "isEstimated": false
+  },
+  {
+    "id": 17250,
+    "name": "Walking, for pleasure, work break",
+    "met": 3.5,
+    "category": "walking",
+    "isEstimated": false
+  },
+  {
+    "id": 17255,
+    "name": "Walking, self-selected speed, indoor track or outdoors, firm surface",
+    "met": 4,
+    "category": "walking",
+    "isEstimated": false
+  },
+  {
+    "id": 17260,
+    "name": "Walking, grass track",
+    "met": 4.8,
+    "category": "walking",
+    "isEstimated": false
+  },
+  {
+    "id": 17262,
+    "name": "Walking, normal pace, plowed field or sand",
+    "met": 4.5,
+    "category": "walking",
+    "isEstimated": false
+  },
+  {
+    "id": 17270,
+    "name": "Walking, to work or class (Taylor Code 015)",
+    "met": 4,
+    "category": "walking",
+    "isEstimated": false
+  },
+  {
+    "id": 17280,
+    "name": "Walking, to and from an outhouse",
+    "met": 2.5,
+    "category": "walking",
+    "isEstimated": true
+  },
+  {
+    "id": 17302,
+    "name": "Walking, for exercise, 2.5 to 3.5 mph (4.0 to 5.6 km/h), with ski poles, Nordic walking, level, moderate pace",
+    "met": 4.3,
+    "category": "walking",
+    "isEstimated": false
+  },
+  {
+    "id": 17304,
+    "name": "Walking, for exercise, 3.6 to 4.4 mph (5.8 to 7.1 km/h), with ski poles, Nordic walking, level, moderate pace",
+    "met": 5.3,
+    "category": "walking",
+    "isEstimated": false
+  },
+  {
+    "id": 17305,
+    "name": "Walking, for exercise, 4.5 to 5.0 mph, with ski poles, Nordic walking, level, fast pace",
+    "met": 8.5,
+    "category": "walking",
+    "isEstimated": false
+  },
+  {
+    "id": 17310,
+    "name": "Walking, for exercise, with ski poles, Nordic walking, uphill, moderate pace",
+    "met": 8.8,
+    "category": "walking",
+    "isEstimated": false
+  },
+  {
+    "id": 17313,
+    "name": "Walking, for exercise, with ski poles, Nordic walking, level ground, carrying 20 to 30 lb load (9.0 to 15.0 kg)",
+    "met": 10.8,
+    "category": "walking",
+    "isEstimated": false
+  },
+  {
+    "id": 17315,
+    "name": "Walking, for exercise, with ski poles, Nordic walking, uphill, carrying 20 to 30 lb load (9.0 to 15.0 kg)",
+    "met": 12.3,
+    "category": "walking",
+    "isEstimated": false
+  },
+  {
+    "id": 17320,
+    "name": "Walking, backward, 3.5 mph, level",
+    "met": 6,
+    "category": "walking",
+    "isEstimated": false
+  },
+  {
+    "id": 17325,
+    "name": "Walking, backward, 3.5 mph, uphill, 5% grade",
+    "met": 7.8,
+    "category": "walking",
+    "isEstimated": false
+  },
+  {
+    "id": 17330,
+    "name": "Walking, Teabag walk, Monty Python Ministry of Silly Walks",
+    "met": 8,
+    "category": "walking",
+    "isEstimated": false
+  },
+  {
+    "id": 17332,
+    "name": "Walking, Putey walk, Monty Python Ministry of Silly Walks",
+    "met": 3.5,
+    "category": "walking",
+    "isEstimated": false
+  },
+  {
+    "id": 17340,
+    "name": "Walking, treadmill, less than 1.0 mph, 0% grade",
+    "met": 2.1,
+    "category": "walking",
+    "isEstimated": false
+  },
+  {
+    "id": 17343,
+    "name": "Walking, treadmill, 1.0 mph, 0% grade",
+    "met": 2.3,
+    "category": "walking",
+    "isEstimated": false
+  },
+  {
+    "id": 17346,
+    "name": "Walking, treadmill, 1.2 to 1.9 mph, 0% grade (1.9 to 3.1 km/h)",
+    "met": 2.8,
+    "category": "walking",
+    "isEstimated": false
+  },
+  {
+    "id": 17349,
+    "name": "Walking, treadmill, 2.0 to 2.4 mph (3.2 to 3.9 km/h), 0% grade",
+    "met": 3,
+    "category": "walking",
+    "isEstimated": false
+  },
+  {
+    "id": 17352,
+    "name": "Walking, treadmill, 2.5 to 2.9 mph (4.0 to 4.7 km/h), 0% grade",
+    "met": 3.5,
+    "category": "walking",
+    "isEstimated": false
+  },
+  {
+    "id": 17355,
+    "name": "Walking, treadmill, 3.0 to 3.4 mph (4.8 to 5.5 km/h), 0% grade",
+    "met": 3.8,
+    "category": "walking",
+    "isEstimated": false
+  },
+  {
+    "id": 17358,
+    "name": "Walking, treadmill, 3.5 to 3.9 mph (5.6 to 6.3 km/h), 0% grade",
+    "met": 4.8,
+    "category": "walking",
+    "isEstimated": false
+  },
+  {
+    "id": 17361,
+    "name": "Walking, treadmill, 4.0 to 4.4 mph (6.4 to 7.1 km/h), 0% grade",
+    "met": 5.8,
+    "category": "walking",
+    "isEstimated": false
+  },
+  {
+    "id": 17364,
+    "name": "Walking, treadmill, 4.5 to 4.9 mph (7.2 to 7.9 km/h), 0% grade",
+    "met": 6.8,
+    "category": "walking",
+    "isEstimated": false
+  },
+  {
+    "id": 17367,
+    "name": "Walking, treadmill, 5.0 to 5.5 mph (8.0 to 8.9 km/h), 0% grade",
+    "met": 8.3,
+    "category": "walking",
+    "isEstimated": false
+  },
+  {
+    "id": 17382,
+    "name": "Walking, treadmill, downhill (-3% to -12% grade), 2.8 to 3.1 mph",
+    "met": 3.3,
+    "category": "walking",
+    "isEstimated": false
+  },
+  {
+    "id": 17412,
+    "name": "Walking, treadmill, downhill (-5% to -25% grade), 2.8 mph, with Nordic Poles",
+    "met": 3.3,
+    "category": "walking",
+    "isEstimated": false
+  },
+  {
+    "id": 17434,
+    "name": "Walking, treadmill, 2.5 mph, 0% grade, 5 to 20 degrees C, 40 lb (18.2 kg) load",
+    "met": 4.8,
+    "category": "walking",
+    "isEstimated": false
+  },
+  {
+    "id": 17438,
+    "name": "Walking, treadmill, 2.5 mph, 0% grade, -10 to 0 degrees C, 40 lb (18.2 kg) load",
+    "met": 5.8,
+    "category": "walking",
+    "isEstimated": false
+  },
+  {
+    "id": 17455,
+    "name": "Walking, Curved treadmill, 3.0 to 5.0 mph, brisk pace",
+    "met": 8.3,
+    "category": "walking",
+    "isEstimated": false
+  },
+  {
+    "id": 17475,
+    "name": "Walking treadmill, backwards, 2.5 mph, +10% grade",
+    "met": 7.8,
+    "category": "walking",
+    "isEstimated": false
+  },
+  {
+    "id": 17492,
+    "name": "Walking, with a walker or step-to gait on treadmill, 0.7 mph (1.1 km/h), 0% grade",
+    "met": 1.5,
+    "category": "walking",
+    "isEstimated": false
+  },
+  {
+    "id": 2001,
+    "name": "Bench Press, flat barbell, moderate effort",
+    "met": 5.0,
+    "category": "gym",
+    "isEstimated": false
+  },
+  {
+    "id": 2002,
+    "name": "Bench Press, flat barbell, vigorous/heavy",
+    "met": 6.0,
+    "category": "gym",
+    "isEstimated": false
+  },
+  {
+    "id": 2003,
+    "name": "Bench Press, incline barbell, moderate effort",
+    "met": 5.0,
+    "category": "gym",
+    "isEstimated": false
+  },
+  {
+    "id": 2004,
+    "name": "Bench Press, incline barbell, vigorous/heavy",
+    "met": 6.0,
+    "category": "gym",
+    "isEstimated": false
+  },
+  {
+    "id": 2005,
+    "name": "Bench Press, decline barbell, moderate effort",
+    "met": 5.0,
+    "category": "gym",
+    "isEstimated": false
+  },
+  {
+    "id": 2006,
+    "name": "Bench Press, decline barbell, vigorous/heavy",
+    "met": 6.0,
+    "category": "gym",
+    "isEstimated": false
+  },
+  {
+    "id": 2007,
+    "name": "Bench Press, flat dumbbell, moderate effort",
+    "met": 4.5,
+    "category": "gym",
+    "isEstimated": true
+  },
+  {
+    "id": 2008,
+    "name": "Bench Press, incline dumbbell, moderate effort",
+    "met": 4.5,
+    "category": "gym",
+    "isEstimated": true
+  },
+  {
+    "id": 2009,
+    "name": "Bench Press, decline dumbbell, moderate effort",
+    "met": 4.5,
+    "category": "gym",
+    "isEstimated": true
+  },
+  {
+    "id": 2010,
+    "name": "Deadlift, conventional barbell, moderate effort",
+    "met": 6.0,
+    "category": "gym",
+    "isEstimated": false
+  },
+  {
+    "id": 2011,
+    "name": "Deadlift, conventional barbell, vigorous/heavy",
+    "met": 8.0,
+    "category": "gym",
+    "isEstimated": false
+  },
+  {
+    "id": 2012,
+    "name": "Deadlift, sumo barbell, moderate effort",
+    "met": 6.0,
+    "category": "gym",
+    "isEstimated": true
+  },
+  {
+    "id": 2013,
+    "name": "Deadlift, Romanian (RDL), moderate effort",
+    "met": 5.5,
+    "category": "gym",
+    "isEstimated": true
+  },
+  {
+    "id": 2014,
+    "name": "Deadlift, stiff-leg barbell",
+    "met": 5.5,
+    "category": "gym",
+    "isEstimated": true
+  },
+  {
+    "id": 2015,
+    "name": "Deadlift, trap bar / hex bar, moderate effort",
+    "met": 6.0,
+    "category": "gym",
+    "isEstimated": true
+  },
+  {
+    "id": 2016,
+    "name": "Deadlift, single-leg dumbbell",
+    "met": 4.5,
+    "category": "gym",
+    "isEstimated": true
+  },
+  {
+    "id": 2017,
+    "name": "Squat, barbell back squat, moderate effort",
+    "met": 5.0,
+    "category": "gym",
+    "isEstimated": false
+  },
+  {
+    "id": 2018,
+    "name": "Squat, barbell back squat, vigorous/heavy",
+    "met": 8.0,
+    "category": "gym",
+    "isEstimated": false
+  },
+  {
+    "id": 2019,
+    "name": "Squat, barbell front squat, moderate effort",
+    "met": 5.5,
+    "category": "gym",
+    "isEstimated": true
+  },
+  {
+    "id": 2020,
+    "name": "Squat, goblet squat with dumbbell or kettlebell",
+    "met": 5.0,
+    "category": "gym",
+    "isEstimated": true
+  },
+  {
+    "id": 2021,
+    "name": "Squat, hack squat machine",
+    "met": 5.0,
+    "category": "gym",
+    "isEstimated": true
+  },
+  {
+    "id": 2022,
+    "name": "Squat, smith machine",
+    "met": 4.5,
+    "category": "gym",
+    "isEstimated": true
+  },
+  {
+    "id": 2023,
+    "name": "Squat, bodyweight / air squat",
+    "met": 3.5,
+    "category": "gym",
+    "isEstimated": false
+  },
+  {
+    "id": 2024,
+    "name": "Squat, Bulgarian split squat with dumbbells",
+    "met": 5.0,
+    "category": "gym",
+    "isEstimated": true
+  },
+  {
+    "id": 2025,
+    "name": "Leg Press, machine, moderate effort",
+    "met": 5.0,
+    "category": "gym",
+    "isEstimated": true
+  },
+  {
+    "id": 2026,
+    "name": "Leg Press, machine, vigorous/heavy",
+    "met": 6.0,
+    "category": "gym",
+    "isEstimated": true
+  },
+  {
+    "id": 2027,
+    "name": "Leg Extension, machine",
+    "met": 3.5,
+    "category": "gym",
+    "isEstimated": false
+  },
+  {
+    "id": 2028,
+    "name": "Leg Curl, lying machine",
+    "met": 3.5,
+    "category": "gym",
+    "isEstimated": false
+  },
+  {
+    "id": 2029,
+    "name": "Leg Curl, seated machine",
+    "met": 3.5,
+    "category": "gym",
+    "isEstimated": true
+  },
+  {
+    "id": 2030,
+    "name": "Leg Curl, standing machine",
+    "met": 3.5,
+    "category": "gym",
+    "isEstimated": true
+  },
+  {
+    "id": 2031,
+    "name": "Lunge, barbell, moderate effort",
+    "met": 4.5,
+    "category": "gym",
+    "isEstimated": true
+  },
+  {
+    "id": 2032,
+    "name": "Lunge, dumbbell walking",
+    "met": 4.5,
+    "category": "gym",
+    "isEstimated": true
+  },
+  {
+    "id": 2033,
+    "name": "Lunge, bodyweight",
+    "met": 3.5,
+    "category": "gym",
+    "isEstimated": false
+  },
+  {
+    "id": 2034,
+    "name": "Calf Raise, standing barbell or machine",
+    "met": 3.0,
+    "category": "gym",
+    "isEstimated": true
+  },
+  {
+    "id": 2035,
+    "name": "Calf Raise, seated machine",
+    "met": 3.0,
+    "category": "gym",
+    "isEstimated": true
+  },
+  {
+    "id": 2036,
+    "name": "Calf Raise, leg press machine",
+    "met": 3.0,
+    "category": "gym",
+    "isEstimated": true
+  },
+  {
+    "id": 2037,
+    "name": "Hip Thrust, barbell",
+    "met": 5.0,
+    "category": "gym",
+    "isEstimated": true
+  },
+  {
+    "id": 2038,
+    "name": "Glute Bridge, bodyweight",
+    "met": 3.5,
+    "category": "gym",
+    "isEstimated": true
+  },
+  {
+    "id": 2039,
+    "name": "Glute Bridge, dumbbell or barbell",
+    "met": 4.0,
+    "category": "gym",
+    "isEstimated": true
+  },
+  {
+    "id": 2040,
+    "name": "Hip Abduction, machine",
+    "met": 3.0,
+    "category": "gym",
+    "isEstimated": true
+  },
+  {
+    "id": 2041,
+    "name": "Hip Adduction, machine",
+    "met": 3.0,
+    "category": "gym",
+    "isEstimated": true
+  },
+  {
+    "id": 2042,
+    "name": "Barbell Row, bent-over overhand grip, moderate effort",
+    "met": 5.0,
+    "category": "gym",
+    "isEstimated": false
+  },
+  {
+    "id": 2043,
+    "name": "Barbell Row, bent-over overhand grip, vigorous/heavy",
+    "met": 6.0,
+    "category": "gym",
+    "isEstimated": false
+  },
+  {
+    "id": 2044,
+    "name": "Barbell Row, bent-over underhand grip (Yates row)",
+    "met": 5.5,
+    "category": "gym",
+    "isEstimated": true
+  },
+  {
+    "id": 2045,
+    "name": "Dumbbell Row, single-arm",
+    "met": 4.5,
+    "category": "gym",
+    "isEstimated": true
+  },
+  {
+    "id": 2046,
+    "name": "Seated Cable Row, close grip",
+    "met": 4.5,
+    "category": "gym",
+    "isEstimated": true
+  },
+  {
+    "id": 2047,
+    "name": "Seated Cable Row, wide grip",
+    "met": 4.5,
+    "category": "gym",
+    "isEstimated": true
+  },
+  {
+    "id": 2048,
+    "name": "T-Bar Row, machine or landmine",
+    "met": 5.0,
+    "category": "gym",
+    "isEstimated": true
+  },
+  {
+    "id": 2049,
+    "name": "Chest-Supported Dumbbell Row",
+    "met": 4.0,
+    "category": "gym",
+    "isEstimated": true
+  },
+  {
+    "id": 2050,
+    "name": "Machine Row (plate-loaded or selectorized)",
+    "met": 4.0,
+    "category": "gym",
+    "isEstimated": true
+  },
+  {
+    "id": 2051,
+    "name": "Inverted Row (bodyweight)",
+    "met": 4.0,
+    "category": "gym",
+    "isEstimated": true
+  },
+  {
+    "id": 2052,
+    "name": "Pendlay Row, barbell",
+    "met": 5.5,
+    "category": "gym",
+    "isEstimated": true
+  },
+  {
+    "id": 2053,
+    "name": "Lat Pulldown, wide grip overhand",
+    "met": 4.5,
+    "category": "gym",
+    "isEstimated": false
+  },
+  {
+    "id": 2054,
+    "name": "Lat Pulldown, close grip",
+    "met": 4.5,
+    "category": "gym",
+    "isEstimated": true
+  },
+  {
+    "id": 2055,
+    "name": "Lat Pulldown, reverse/underhand grip",
+    "met": 4.5,
+    "category": "gym",
+    "isEstimated": true
+  },
+  {
+    "id": 2056,
+    "name": "Lat Pulldown, behind-the-neck",
+    "met": 4.5,
+    "category": "gym",
+    "isEstimated": true
+  },
+  {
+    "id": 2057,
+    "name": "Straight-Arm Pulldown, cable",
+    "met": 3.5,
+    "category": "gym",
+    "isEstimated": true
+  },
+  {
+    "id": 2058,
+    "name": "Pull-Up, overhand grip, bodyweight",
+    "met": 5.0,
+    "category": "gym",
+    "isEstimated": false
+  },
+  {
+    "id": 2059,
+    "name": "Pull-Up, overhand grip, weighted",
+    "met": 6.0,
+    "category": "gym",
+    "isEstimated": true
+  },
+  {
+    "id": 2060,
+    "name": "Chin-Up, underhand grip, bodyweight",
+    "met": 5.0,
+    "category": "gym",
+    "isEstimated": false
+  },
+  {
+    "id": 2061,
+    "name": "Chin-Up, underhand grip, weighted",
+    "met": 6.0,
+    "category": "gym",
+    "isEstimated": true
+  },
+  {
+    "id": 2062,
+    "name": "Pull-Up, neutral/hammer grip",
+    "met": 5.0,
+    "category": "gym",
+    "isEstimated": true
+  },
+  {
+    "id": 2063,
+    "name": "Assisted Pull-Up, machine",
+    "met": 3.5,
+    "category": "gym",
+    "isEstimated": true
+  },
+  {
+    "id": 2064,
+    "name": "Overhead Press, barbell standing (military press)",
+    "met": 6.0,
+    "category": "gym",
+    "isEstimated": false
+  },
+  {
+    "id": 2065,
+    "name": "Overhead Press, barbell seated",
+    "met": 5.5,
+    "category": "gym",
+    "isEstimated": true
+  },
+  {
+    "id": 2066,
+    "name": "Overhead Press, dumbbell standing",
+    "met": 5.5,
+    "category": "gym",
+    "isEstimated": true
+  },
+  {
+    "id": 2067,
+    "name": "Overhead Press, dumbbell seated",
+    "met": 5.0,
+    "category": "gym",
+    "isEstimated": true
+  },
+  {
+    "id": 2068,
+    "name": "Arnold Press, dumbbell seated",
+    "met": 5.0,
+    "category": "gym",
+    "isEstimated": true
+  },
+  {
+    "id": 2069,
+    "name": "Overhead Press, machine (plate-loaded or selectorized)",
+    "met": 4.5,
+    "category": "gym",
+    "isEstimated": true
+  },
+  {
+    "id": 2070,
+    "name": "Overhead Press, smith machine",
+    "met": 4.5,
+    "category": "gym",
+    "isEstimated": true
+  },
+  {
+    "id": 2071,
+    "name": "Lateral Raise, dumbbell",
+    "met": 3.0,
+    "category": "gym",
+    "isEstimated": true
+  },
+  {
+    "id": 2072,
+    "name": "Lateral Raise, cable",
+    "met": 3.0,
+    "category": "gym",
+    "isEstimated": true
+  },
+  {
+    "id": 2073,
+    "name": "Lateral Raise, machine",
+    "met": 3.0,
+    "category": "gym",
+    "isEstimated": true
+  },
+  {
+    "id": 2074,
+    "name": "Front Raise, dumbbell",
+    "met": 3.0,
+    "category": "gym",
+    "isEstimated": true
+  },
+  {
+    "id": 2075,
+    "name": "Front Raise, barbell or plate",
+    "met": 3.0,
+    "category": "gym",
+    "isEstimated": true
+  },
+  {
+    "id": 2076,
+    "name": "Rear Delt Fly, dumbbell bent-over",
+    "met": 3.0,
+    "category": "gym",
+    "isEstimated": true
+  },
+  {
+    "id": 2077,
+    "name": "Rear Delt Fly, cable or pec deck reverse",
+    "met": 3.0,
+    "category": "gym",
+    "isEstimated": true
+  },
+  {
+    "id": 2078,
+    "name": "Face Pull, cable with rope",
+    "met": 3.5,
+    "category": "gym",
+    "isEstimated": true
+  },
+  {
+    "id": 2079,
+    "name": "Upright Row, barbell",
+    "met": 4.0,
+    "category": "gym",
+    "isEstimated": true
+  },
+  {
+    "id": 2080,
+    "name": "Upright Row, dumbbell or cable",
+    "met": 3.5,
+    "category": "gym",
+    "isEstimated": true
+  },
+  {
+    "id": 2081,
+    "name": "Shrug, barbell",
+    "met": 3.5,
+    "category": "gym",
+    "isEstimated": false
+  },
+  {
+    "id": 2082,
+    "name": "Shrug, dumbbell",
+    "met": 3.0,
+    "category": "gym",
+    "isEstimated": true
+  },
+  {
+    "id": 2083,
+    "name": "Shrug, machine or cable",
+    "met": 3.0,
+    "category": "gym",
+    "isEstimated": true
+  },
+  {
+    "id": 2084,
+    "name": "Bicep Curl, barbell standing",
+    "met": 3.5,
+    "category": "gym",
+    "isEstimated": false
+  },
+  {
+    "id": 2085,
+    "name": "Bicep Curl, dumbbell standing alternating",
+    "met": 3.5,
+    "category": "gym",
+    "isEstimated": false
+  },
+  {
+    "id": 2086,
+    "name": "Bicep Curl, dumbbell seated",
+    "met": 3.0,
+    "category": "gym",
+    "isEstimated": true
+  },
+  {
+    "id": 2087,
+    "name": "Hammer Curl, dumbbell",
+    "met": 3.0,
+    "category": "gym",
+    "isEstimated": true
+  },
+  {
+    "id": 2088,
+    "name": "Preacher Curl, barbell or EZ-bar",
+    "met": 3.0,
+    "category": "gym",
+    "isEstimated": true
+  },
+  {
+    "id": 2089,
+    "name": "Preacher Curl, dumbbell",
+    "met": 3.0,
+    "category": "gym",
+    "isEstimated": true
+  },
+  {
+    "id": 2090,
+    "name": "Cable Curl, standing low-pulley",
+    "met": 3.0,
+    "category": "gym",
+    "isEstimated": true
+  },
+  {
+    "id": 2091,
+    "name": "Cable Curl, overhead high-pulley",
+    "met": 3.0,
+    "category": "gym",
+    "isEstimated": true
+  },
+  {
+    "id": 2092,
+    "name": "Concentration Curl, dumbbell seated",
+    "met": 3.0,
+    "category": "gym",
+    "isEstimated": true
+  },
+  {
+    "id": 2093,
+    "name": "Incline Dumbbell Curl",
+    "met": 3.0,
+    "category": "gym",
+    "isEstimated": true
+  },
+  {
+    "id": 2094,
+    "name": "Reverse Curl, barbell or EZ-bar",
+    "met": 3.0,
+    "category": "gym",
+    "isEstimated": true
+  },
+  {
+    "id": 2095,
+    "name": "Tricep Pushdown, cable straight bar",
+    "met": 3.5,
+    "category": "gym",
+    "isEstimated": true
+  },
+  {
+    "id": 2096,
+    "name": "Tricep Pushdown, cable rope",
+    "met": 3.5,
+    "category": "gym",
+    "isEstimated": true
+  },
+  {
+    "id": 2097,
+    "name": "Skull Crushers (Lying Tricep Extension), EZ-bar or barbell",
+    "met": 3.5,
+    "category": "gym",
+    "isEstimated": true
+  },
+  {
+    "id": 2098,
+    "name": "Skull Crushers, dumbbell",
+    "met": 3.5,
+    "category": "gym",
+    "isEstimated": true
+  },
+  {
+    "id": 2099,
+    "name": "Tricep Overhead Extension, dumbbell or barbell",
+    "met": 3.5,
+    "category": "gym",
+    "isEstimated": true
+  },
+  {
+    "id": 2100,
+    "name": "Tricep Overhead Extension, cable",
+    "met": 3.5,
+    "category": "gym",
+    "isEstimated": true
+  },
+  {
+    "id": 2101,
+    "name": "Tricep Dip, bodyweight (bench or parallel bars)",
+    "met": 4.0,
+    "category": "gym",
+    "isEstimated": false
+  },
+  {
+    "id": 2102,
+    "name": "Tricep Dip, weighted (belt or between benches)",
+    "met": 5.0,
+    "category": "gym",
+    "isEstimated": true
+  },
+  {
+    "id": 2103,
+    "name": "Tricep Kickback, dumbbell",
+    "met": 3.0,
+    "category": "gym",
+    "isEstimated": true
+  },
+  {
+    "id": 2104,
+    "name": "Tricep Machine, selectorized",
+    "met": 3.0,
+    "category": "gym",
+    "isEstimated": true
+  },
+  {
+    "id": 2105,
+    "name": "Dip, chest/tricep (parallel bars, bodyweight)",
+    "met": 5.0,
+    "category": "gym",
+    "isEstimated": false
+  },
+  {
+    "id": 2106,
+    "name": "Dip, chest/tricep (parallel bars, weighted)",
+    "met": 6.0,
+    "category": "gym",
+    "isEstimated": true
+  },
+  {
+    "id": 2107,
+    "name": "Push-Up, standard bodyweight",
+    "met": 3.8,
+    "category": "gym",
+    "isEstimated": false
+  },
+  {
+    "id": 2108,
+    "name": "Push-Up, incline (hands elevated)",
+    "met": 3.5,
+    "category": "gym",
+    "isEstimated": true
+  },
+  {
+    "id": 2109,
+    "name": "Push-Up, decline (feet elevated)",
+    "met": 4.0,
+    "category": "gym",
+    "isEstimated": true
+  },
+  {
+    "id": 2110,
+    "name": "Push-Up, weighted vest or plate on back",
+    "met": 5.0,
+    "category": "gym",
+    "isEstimated": true
+  },
+  {
+    "id": 2111,
+    "name": "Chest Fly, dumbbell flat bench",
+    "met": 3.5,
+    "category": "gym",
+    "isEstimated": true
+  },
+  {
+    "id": 2112,
+    "name": "Chest Fly, dumbbell incline bench",
+    "met": 3.5,
+    "category": "gym",
+    "isEstimated": true
+  },
+  {
+    "id": 2113,
+    "name": "Chest Fly, cable crossover (low to high)",
+    "met": 3.5,
+    "category": "gym",
+    "isEstimated": true
+  },
+  {
+    "id": 2114,
+    "name": "Chest Fly, cable crossover (high to low)",
+    "met": 3.5,
+    "category": "gym",
+    "isEstimated": true
+  },
+  {
+    "id": 2115,
+    "name": "Chest Fly, pec deck / chest fly machine",
+    "met": 3.5,
+    "category": "gym",
+    "isEstimated": true
+  },
+  {
+    "id": 2116,
+    "name": "Cable Crossover, standing mid-height",
+    "met": 3.5,
+    "category": "gym",
+    "isEstimated": true
+  },
+  {
+    "id": 2117,
+    "name": "Dumbbell Pullover, flat bench",
+    "met": 3.5,
+    "category": "gym",
+    "isEstimated": true
+  },
+  {
+    "id": 2118,
+    "name": "Power Clean, barbell, moderate effort",
+    "met": 7.0,
+    "category": "gym",
+    "isEstimated": true
+  },
+  {
+    "id": 2119,
+    "name": "Power Clean, barbell, vigorous/heavy",
+    "met": 8.5,
+    "category": "gym",
+    "isEstimated": true
+  },
+  {
+    "id": 2120,
+    "name": "Hang Clean, barbell",
+    "met": 7.0,
+    "category": "gym",
+    "isEstimated": true
+  },
+  {
+    "id": 2121,
+    "name": "Clean and Jerk, barbell",
+    "met": 8.5,
+    "category": "gym",
+    "isEstimated": true
+  },
+  {
+    "id": 2122,
+    "name": "Snatch, barbell",
+    "met": 8.0,
+    "category": "gym",
+    "isEstimated": true
+  },
+  {
+    "id": 2123,
+    "name": "Push Press, barbell",
+    "met": 6.5,
+    "category": "gym",
+    "isEstimated": true
+  },
+  {
+    "id": 2124,
+    "name": "Good Morning, barbell",
+    "met": 4.5,
+    "category": "gym",
+    "isEstimated": true
+  },
+  {
+    "id": 2125,
+    "name": "Hyperextension (Back Extension), machine or bench",
+    "met": 3.5,
+    "category": "gym",
+    "isEstimated": true
+  },
+  {
+    "id": 2126,
+    "name": "Hyperextension, reverse (glute-ham raise)",
+    "met": 4.0,
+    "category": "gym",
+    "isEstimated": true
+  },
+  {
+    "id": 2127,
+    "name": "Farmer's Carry / Farmer's Walk",
+    "met": 5.5,
+    "category": "gym",
+    "isEstimated": true
+  },
+  {
+    "id": 2128,
+    "name": "Suitcase Carry, single dumbbell or kettlebell",
+    "met": 4.5,
+    "category": "gym",
+    "isEstimated": true
+  },
+  {
+    "id": 2129,
+    "name": "Kettlebell Swing, two-handed",
+    "met": 8.0,
+    "category": "gym",
+    "isEstimated": false
+  },
+  {
+    "id": 2130,
+    "name": "Kettlebell Swing, one-handed",
+    "met": 8.0,
+    "category": "gym",
+    "isEstimated": true
+  },
+  {
+    "id": 2131,
+    "name": "Kettlebell Clean and Press",
+    "met": 7.5,
+    "category": "gym",
+    "isEstimated": true
+  },
+  {
+    "id": 2132,
+    "name": "Kettlebell Turkish Get-Up",
+    "met": 6.0,
+    "category": "gym",
+    "isEstimated": true
+  },
+  {
+    "id": 2133,
+    "name": "Kettlebell Goblet Squat",
+    "met": 5.0,
+    "category": "gym",
+    "isEstimated": true
+  },
+  {
+    "id": 2134,
+    "name": "Kettlebell Snatch",
+    "met": 8.5,
+    "category": "gym",
+    "isEstimated": true
+  },
+  {
+    "id": 2135,
+    "name": "Wrist Curl, barbell or dumbbell",
+    "met": 2.5,
+    "category": "gym",
+    "isEstimated": true
+  },
+  {
+    "id": 2136,
+    "name": "Reverse Wrist Curl, barbell or dumbbell",
+    "met": 2.5,
+    "category": "gym",
+    "isEstimated": true
+  },
+  {
+    "id": 2137,
+    "name": "Wrist Roller, forearm exercise",
+    "met": 2.5,
+    "category": "gym",
+    "isEstimated": true
+  },
+  {
+    "id": 2138,
+    "name": "Grip Training, hand gripper or plate pinch",
+    "met": 2.5,
+    "category": "gym",
+    "isEstimated": true
+  },
+  {
+    "id": 2139,
+    "name": "Crunch, standard bodyweight",
+    "met": 3.0,
+    "category": "gym",
+    "isEstimated": false
+  },
+  {
+    "id": 2140,
+    "name": "Crunch, cable or machine, weighted",
+    "met": 3.5,
+    "category": "gym",
+    "isEstimated": true
+  },
+  {
+    "id": 2141,
+    "name": "Sit-Up, bodyweight",
+    "met": 3.0,
+    "category": "gym",
+    "isEstimated": false
+  },
+  {
+    "id": 2142,
+    "name": "Decline Sit-Up, bodyweight or weighted",
+    "met": 3.5,
+    "category": "gym",
+    "isEstimated": true
+  },
+  {
+    "id": 2143,
+    "name": "Leg Raise, lying flat",
+    "met": 3.0,
+    "category": "gym",
+    "isEstimated": true
+  },
+  {
+    "id": 2144,
+    "name": "Leg Raise, hanging from bar",
+    "met": 4.0,
+    "category": "gym",
+    "isEstimated": true
+  },
+  {
+    "id": 2145,
+    "name": "Knee Raise, hanging from bar",
+    "met": 3.5,
+    "category": "gym",
+    "isEstimated": true
+  },
+  {
+    "id": 2146,
+    "name": "Plank, standard forearm hold",
+    "met": 3.0,
+    "category": "gym",
+    "isEstimated": false
+  },
+  {
+    "id": 2147,
+    "name": "Plank, side",
+    "met": 3.0,
+    "category": "gym",
+    "isEstimated": true
+  },
+  {
+    "id": 2148,
+    "name": "Ab Wheel Rollout",
+    "met": 4.0,
+    "category": "gym",
+    "isEstimated": true
+  },
+  {
+    "id": 2149,
+    "name": "Russian Twist, bodyweight or weighted",
+    "met": 3.5,
+    "category": "gym",
+    "isEstimated": true
+  },
+  {
+    "id": 2150,
+    "name": "Wood Chop, cable or dumbbell",
+    "met": 4.0,
+    "category": "gym",
+    "isEstimated": true
+  },
+  {
+    "id": 2151,
+    "name": "Pallof Press, cable anti-rotation",
+    "met": 3.0,
+    "category": "gym",
+    "isEstimated": true
+  },
+  {
+    "id": 2152,
+    "name": "Dragon Flag, bodyweight",
+    "met": 5.0,
+    "category": "gym",
+    "isEstimated": true
+  },
+  {
+    "id": 2153,
+    "name": "Cable Crunch, kneeling",
+    "met": 3.5,
+    "category": "gym",
+    "isEstimated": true
+  },
+  {
+    "id": 2154,
+    "name": "Weight Training, general light effort",
+    "met": 3.5,
+    "category": "gym",
+    "isEstimated": false
+  },
+  {
+    "id": 2155,
+    "name": "Weight Training, general moderate effort",
+    "met": 5.0,
+    "category": "gym",
+    "isEstimated": false
+  },
+  {
+    "id": 2156,
+    "name": "Weight Training, general vigorous effort",
+    "met": 6.0,
+    "category": "gym",
+    "isEstimated": false
+  },
+  {
+    "id": 2157,
+    "name": "Circuit Training, moderate effort",
+    "met": 8.0,
+    "category": "gym",
+    "isEstimated": false
+  },
+  {
+    "id": 2158,
+    "name": "Powerlifting Training, general",
+    "met": 6.0,
+    "category": "gym",
+    "isEstimated": false
+  },
+  {
+    "id": 2159,
+    "name": "Bodybuilding Training, general",
+    "met": 6.0,
+    "category": "gym",
+    "isEstimated": false
+  },
+  {
+    "id": 2160,
+    "name": "Stretching / Flexibility, post-workout",
+    "met": 2.5,
+    "category": "gym",
+    "isEstimated": false
+  },
+  {
+    "id": 2161,
+    "name": "Foam Rolling / Myofascial Release",
+    "met": 2.0,
+    "category": "gym",
+    "isEstimated": true
+  },
+  {
+    "id": 2162,
+    "name": "Step-Up, dumbbell onto box or bench",
+    "met": 5.0,
+    "category": "gym",
+    "isEstimated": true
+  },
+  {
+    "id": 2163,
+    "name": "Box Jump, bodyweight",
+    "met": 8.0,
+    "category": "gym",
+    "isEstimated": true
+  },
+  {
+    "id": 2164,
+    "name": "Trap Bar Shrug",
+    "met": 3.5,
+    "category": "gym",
+    "isEstimated": true
+  },
+  {
+    "id": 2165,
+    "name": "Zercher Squat, barbell",
+    "met": 6.0,
+    "category": "gym",
+    "isEstimated": true
+  },
+  {
+    "id": 2166,
+    "name": "Safety Bar Squat",
+    "met": 5.5,
+    "category": "gym",
+    "isEstimated": true
+  },
+  {
+    "id": 2167,
+    "name": "Sissy Squat, bodyweight",
+    "met": 4.0,
+    "category": "gym",
+    "isEstimated": true
+  },
+  {
+    "id": 2168,
+    "name": "Nordic Curl / Nordic Hamstring Curl",
+    "met": 4.5,
+    "category": "gym",
+    "isEstimated": true
+  },
+  {
+    "id": 2169,
+    "name": "Landmine Press, single-arm",
+    "met": 4.5,
+    "category": "gym",
+    "isEstimated": true
+  },
+  {
+    "id": 2170,
+    "name": "Landmine Row",
+    "met": 4.5,
+    "category": "gym",
+    "isEstimated": true
+  },
+  {
+    "id": 2171,
+    "name": "Meadows Row, landmine single-arm",
+    "met": 4.5,
+    "category": "gym",
+    "isEstimated": true
+  },
+  {
+    "id": 2172,
+    "name": "JM Press (Hybrid Bench / Skull Crusher)",
+    "met": 4.0,
+    "category": "gym",
+    "isEstimated": true
+  },
+  {
+    "id": 2173,
+    "name": "Cable Pull-Through, glute-focused",
+    "met": 4.0,
+    "category": "gym",
+    "isEstimated": true
+  },
+  {
+    "id": 2174,
+    "name": "Band Pull-Apart, resistance band",
+    "met": 2.5,
+    "category": "gym",
+    "isEstimated": true
+  },
+  {
+    "id": 2175,
+    "name": "Resistance Band Row",
+    "met": 3.0,
+    "category": "gym",
+    "isEstimated": true
+  },
+  {
+    "id": 2176,
+    "name": "Resistance Band Squat",
+    "met": 3.5,
+    "category": "gym",
+    "isEstimated": true
+  },
+  {
+    "id": 2177,
+    "name": "Resistance Band Glute Kickback",
+    "met": 3.0,
+    "category": "gym",
+    "isEstimated": true
+  },
+  {
+    "id": 2178,
+    "name": "Resistance Band Bicep Curl",
+    "met": 2.5,
+    "category": "gym",
+    "isEstimated": true
+  },
+  {
+    "id": 2179,
+    "name": "Resistance Band Chest Press",
+    "met": 3.0,
+    "category": "gym",
+    "isEstimated": true
+  },
+  {
+    "id": 2180,
+    "name": "Resistance Band Lateral Walk",
+    "met": 3.5,
+    "category": "gym",
+    "isEstimated": true
   }
 ]

@@ -49,12 +49,12 @@ Reliv is an **AI-driven Health Intelligence Layer** that builds a longitudinal u
 - Register adapters in `lib/main.dart` before opening boxes.
 
 ## Authentication Patterns
-- **Validation**: Use `Validators` from `lib/features/auth/utils/validators.dart`.
+- **Validation**: Use `Validators` from `lib/features/auth/domain/utils/validators.dart`.
 - **Error Handling**: Use `AuthErrorHandler.getErrorMessage(error)` for user-facing messages.
 - **Auth State**: Listen to `Supabase.instance.client.auth.onAuthStateChange` in `AuthGate`.
 
 ## Key Files & Examples
-- **Theme**: [lib/core/theme/app_theme.dart](lib/core/theme/app_theme.dart)
-- **Color System**: [lib/core/theme/color_system.dart](lib/core/theme/color_system.dart)
-- **Main Navigation**: [lib/features/home/screens/main_scaffold.dart](lib/features/home/screens/main_scaffold.dart)
-- **Data Reference**: [lib/core/services/data_reference_service.dart](lib/core/services/data_reference_service.dart) (Pakistani food/activity data)
+- **Theme**: [lib/core/presentation/theme/app_theme.dart](lib/core/presentation/theme/app_theme.dart)
+- **Color System**: [lib/core/presentation/theme/color_system.dart](lib/core/presentation/theme/color_system.dart)
+- **Main Navigation**: [lib/features/home/presentation/screens/main_scaffold.dart](lib/features/home/presentation/screens/main_scaffold.dart)
+- **Data Reference**: [lib/core/data/services/data_reference_service.dart](lib/core/data/services/data_reference_service.dart) (Pakistani food/activity data)

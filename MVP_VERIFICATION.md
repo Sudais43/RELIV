@@ -52,9 +52,9 @@
 - ✅ No calories field (optional removed for speed)
 
 **Code Location**:
-- Model: `lib/features/nutrition/models/food_model.dart`
-- Screen: `lib/features/nutrition/screens/add_food_screen.dart`
-- Widget: `lib/features/nutrition/widgets/food_log_list.dart`
+- Model: `lib/features/nutrition/data/models/food_model.dart`
+- Screen: `lib/features/nutrition/presentation/screens/add_food_screen.dart`
+- Widget: `lib/features/nutrition/presentation/widgets/food_log_list.dart`
 
 ---
 
@@ -76,9 +76,9 @@
 - ✅ No calories field (optional removed for speed)
 
 **Code Location**:
-- Model: `lib/features/activity/models/activity_model.dart`
-- Screen: `lib/features/activity/screens/add_activity_screen.dart`
-- Widget: `lib/features/activity/widgets/activity_log_list.dart`
+- Model: `lib/features/activity/data/models/activity_model.dart`
+- Screen: `lib/features/activity/presentation/screens/add_activity_screen.dart`
+- Widget: `lib/features/activity/presentation/widgets/activity_log_list.dart`
 
 ---
 
