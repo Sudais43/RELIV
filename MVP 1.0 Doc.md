@@ -110,7 +110,7 @@ Theme system:
 ## 5. Data Model Contracts (Hive + Sync)
 
 ### Medication
-File: lib/features/medication/models/medication_model.dart
+File: lib/features/medication/data/models/medication_model.dart
 Fields:
 - name
 - dosage
@@ -121,7 +121,7 @@ Fields:
 - id optional (auto generated with MED_ prefix)
 
 ### FoodLog
-File: lib/features/nutrition/models/food_model.dart
+File: lib/features/nutrition/data/models/food_model.dart
 Fields:
 - mealName
 - timestamp
@@ -136,7 +136,7 @@ Fields:
 - quantity double
 
 ### ActivityLog
-File: lib/features/activity/models/activity_model.dart
+File: lib/features/activity/data/models/activity_model.dart
 Fields:
 - activityName
 - durationMinutes
@@ -146,7 +146,7 @@ Fields:
 - id string
 
 ### WorkoutLog
-File: lib/features/workout/models/workout_log_model.dart
+File: lib/features/workout/data/models/workout_log_model.dart
 Fields:
 - id string (WRK_ prefix)
 - exerciseName
@@ -159,7 +159,7 @@ Fields:
 - isSynced bool
 
 ### WorkoutPlan and Exercise
-File: lib/features/workout/models/workout_model.dart
+File: lib/features/workout/data/models/workout_model.dart
 WorkoutPlan fields:
 - id, title, description, difficulty
 - durationMinutes, caloriesBurned
@@ -168,7 +168,7 @@ Exercise fields:
 - name, sets, reps, restSeconds, isCompleted
 
 ### MealPlan
-File: lib/features/nutrition/models/meal_plan_model.dart
+File: lib/features/nutrition/data/models/meal_plan_model.dart
 Fields:
 - id, title, description, tag
 - calories string
@@ -177,7 +177,7 @@ Fields:
 - sampleMeals optional list
 
 ### UserProfile
-File: lib/features/profile/models/user_profile_model.dart
+File: lib/features/profile/data/models/user_profile_model.dart
 Fields:
 - name, age, gender
 - weightKg, heightCm
@@ -237,7 +237,7 @@ Important semantic behavior:
 
 ### Authentication
 Current active auth implementation is Firebase Auth in:
-- lib/features/auth/services/auth_service.dart
+- lib/features/auth/data/services/auth_service.dart
 
 Supported flows:
 - Email/password sign up
@@ -265,13 +265,13 @@ All main logging features operate without immediate network and use isSynced fla
 ## 9.1 Authentication and Session
 Key files:
 - lib/auth_gate.dart
-- lib/features/auth/services/auth_service.dart
-- lib/features/auth/utils/auth_error_handler.dart
-- lib/features/auth/utils/validators.dart
-- lib/features/auth/screens/enhanced_login_screen.dart
-- lib/features/auth/screens/enhanced_register_screen.dart
-- lib/features/auth/screens/forgot_password_screen.dart
-- lib/features/auth/screens/reset_password_screen.dart
+- lib/features/auth/data/services/auth_service.dart
+- lib/features/auth/domain/utils/auth_error_handler.dart
+- lib/features/auth/domain/utils/validators.dart
+- lib/features/auth/presentation/screens/enhanced_login_screen.dart
+- lib/features/auth/presentation/screens/enhanced_register_screen.dart
+- lib/features/auth/presentation/screens/forgot_password_screen.dart
+- lib/features/auth/presentation/screens/reset_password_screen.dart
 
 Behavior:
 - AuthGate listens to Firebase authStateChanges.
@@ -280,8 +280,8 @@ Behavior:
 
 ## 9.2 Onboarding
 Key files:
-- lib/features/onboarding/screens/onboarding_screen.dart
-- lib/features/onboarding/widgets/onboarding_content.dart
+- lib/features/onboarding/presentation/screens/onboarding_screen.dart
+- lib/features/onboarding/presentation/widgets/onboarding_content.dart
 
 Behavior:
 - Guided intro flow.
@@ -289,10 +289,10 @@ Behavior:
 
 ## 9.3 Profile
 Key files:
-- lib/features/profile/screens/profile_setup_screen.dart
-- lib/features/profile/screens/edit_profile_screen.dart
-- lib/features/profile/provider/profile_provider.dart
-- lib/features/profile/repositories/profile_repository.dart
+- lib/features/profile/presentation/screens/profile_setup_screen.dart
+- lib/features/profile/presentation/screens/edit_profile_screen.dart
+- lib/features/profile/presentation/provider/profile_provider.dart
+- lib/features/profile/data/repositories/profile_repository.dart
 
 Behavior:
 - Profile saved locally and synced to Firestore when authenticated.
@@ -300,10 +300,10 @@ Behavior:
 
 ## 9.4 Home Dashboard
 Key files:
-- lib/features/home/screens/dashboard_screen.dart
-- lib/features/home/screens/main_scaffold.dart
-- lib/features/home/widgets/mood_summary_card.dart
-- lib/features/home/widgets/medication_summary_card.dart
+- lib/features/home/presentation/screens/dashboard_screen.dart
+- lib/features/home/presentation/screens/main_scaffold.dart
+- lib/features/home/presentation/widgets/mood_summary_card.dart
+- lib/features/home/presentation/widgets/medication_summary_card.dart
 
 Behavior:
 - Personalized greeting.
@@ -314,10 +314,10 @@ Behavior:
 
 ## 9.5 Logs Hub
 Key files:
-- lib/features/logs/screens/logs_screen.dart
-- lib/features/logs/tabs/meds_tab.dart
-- lib/features/logs/tabs/nutrition_tab.dart
-- lib/features/logs/tabs/workout_tab.dart
+- lib/features/logs/presentation/screens/logs_screen.dart
+- lib/features/logs/presentation/tabs/meds_tab.dart
+- lib/features/logs/presentation/tabs/nutrition_tab.dart
+- lib/features/logs/presentation/tabs/workout_tab.dart
 
 Behavior:
 - Tabbed inner navigation for Meds/Nutrition/Workout.
@@ -368,7 +368,7 @@ Behavior:
 
 ## 9.6 Insights and Analytics
 Primary file:
-- lib/features/analytics/screens/analytics_screen.dart
+- lib/features/analytics/presentation/screens/analytics_screen.dart
 
 Behavior:
 - Daily intake vs burn analysis.
@@ -378,9 +378,9 @@ Behavior:
 
 ## 9.7 AI Chat
 Primary files:
-- lib/features/ai/screens/ai_chat_screen.dart
-- lib/features/ai/models/chat_message.dart
-- lib/features/ai/widgets/date_divider.dart
+- lib/features/ai/presentation/screens/ai_chat_screen.dart
+- lib/features/ai/data/models/chat_message.dart
+- lib/features/ai/presentation/widgets/date_divider.dart
 
 Behavior:
 - Local chat history persistence in chat_history box.
@@ -392,7 +392,7 @@ Important note:
 
 ## 9.8 OCR Prescription Scan
 Primary file:
-- lib/features/ocr/screens/camera_screen.dart
+- lib/features/ocr/presentation/screens/camera_screen.dart
 
 Behavior:
 - Capture or gallery image.
@@ -401,9 +401,9 @@ Behavior:
 
 ## 9.9 Settings and Debug
 Primary files:
-- lib/features/settings/screens/settings_screen.dart
-- lib/features/settings/screens/debug_screen.dart
-- lib/features/settings/provider/theme_mode_provider.dart
+- lib/features/settings/presentation/screens/settings_screen.dart
+- lib/features/settings/presentation/screens/debug_screen.dart
+- lib/features/settings/presentation/provider/theme_mode_provider.dart
 
 Behavior:
 - Medical profile edit route.
@@ -576,45 +576,45 @@ Relationships:
 - lib/auth_gate.dart
 
 ### Core
-- lib/core/theme/app_theme.dart
-- lib/core/theme/color_system.dart
-- lib/core/widgets/glass_card.dart
-- lib/core/services/notification_service.dart
-- lib/core/utils/system_diagnostics.dart
+- lib/core/presentation/theme/app_theme.dart
+- lib/core/presentation/theme/color_system.dart
+- lib/core/presentation/widgets/glass_card.dart
+- lib/core/data/services/notification_service.dart
+- lib/core/shared/utils/system_diagnostics.dart
 
 ### Providers
-- lib/features/logs/provider/meds_provider.dart
-- lib/features/logs/provider/nutrition_provider.dart
-- lib/features/logs/provider/workout_provider.dart
-- lib/features/profile/provider/profile_provider.dart
-- lib/features/settings/provider/theme_mode_provider.dart
+- lib/features/logs/presentation/provider/meds_provider.dart
+- lib/features/logs/presentation/provider/nutrition_provider.dart
+- lib/features/logs/presentation/provider/workout_provider.dart
+- lib/features/profile/presentation/provider/profile_provider.dart
+- lib/features/settings/presentation/provider/theme_mode_provider.dart
 
 ### Repositories
-- lib/features/logs/repositories/meds_repository.dart
-- lib/features/logs/repositories/nutrition_repository.dart
-- lib/features/logs/repositories/workout_repository.dart
-- lib/features/profile/repositories/profile_repository.dart
+- lib/features/logs/data/repositories/meds_repository.dart
+- lib/features/logs/data/repositories/nutrition_repository.dart
+- lib/features/logs/data/repositories/workout_repository.dart
+- lib/features/profile/data/repositories/profile_repository.dart
 
 ### Models
-- lib/features/medication/models/medication_model.dart
-- lib/features/nutrition/models/food_model.dart
-- lib/features/activity/models/activity_model.dart
-- lib/features/workout/models/workout_log_model.dart
-- lib/features/workout/models/workout_model.dart
-- lib/features/nutrition/models/meal_plan_model.dart
-- lib/features/profile/models/user_profile_model.dart
-- lib/features/ai/models/chat_message.dart
+- lib/features/medication/data/models/medication_model.dart
+- lib/features/nutrition/data/models/food_model.dart
+- lib/features/activity/data/models/activity_model.dart
+- lib/features/workout/data/models/workout_log_model.dart
+- lib/features/workout/data/models/workout_model.dart
+- lib/features/nutrition/data/models/meal_plan_model.dart
+- lib/features/profile/data/models/user_profile_model.dart
+- lib/features/ai/data/models/chat_message.dart
 
 ### Major screens
-- lib/features/home/screens/dashboard_screen.dart
-- lib/features/logs/screens/logs_screen.dart
-- lib/features/analytics/screens/analytics_screen.dart
-- lib/features/ai/screens/ai_chat_screen.dart
-- lib/features/settings/screens/settings_screen.dart
-- lib/features/profile/screens/profile_setup_screen.dart
-- lib/features/auth/screens/enhanced_login_screen.dart
-- lib/features/auth/screens/enhanced_register_screen.dart
-- lib/features/onboarding/screens/onboarding_screen.dart
+- lib/features/home/presentation/screens/dashboard_screen.dart
+- lib/features/logs/presentation/screens/logs_screen.dart
+- lib/features/analytics/presentation/screens/analytics_screen.dart
+- lib/features/ai/presentation/screens/ai_chat_screen.dart
+- lib/features/settings/presentation/screens/settings_screen.dart
+- lib/features/profile/presentation/screens/profile_setup_screen.dart
+- lib/features/auth/presentation/screens/enhanced_login_screen.dart
+- lib/features/auth/presentation/screens/enhanced_register_screen.dart
+- lib/features/onboarding/presentation/screens/onboarding_screen.dart
 
 ---
 

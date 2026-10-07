@@ -9,7 +9,7 @@
 ## 📱 **What Was Created**
 
 ### 1️⃣ **Enhanced Onboarding Screen** 
-**File**: `lib/features/onboarding/screens/onboarding_screen.dart`
+**File**: `lib/features/onboarding/presentation/screens/onboarding_screen.dart`
 
 **Features Implemented**:
 - ✅ 3-slide PageView with smooth swipe transitions
@@ -23,7 +23,7 @@
 ---
 
 ### 2️⃣ **Enhanced Onboarding Content Widget**
-**File**: `lib/features/onboarding/widgets/onboarding_content.dart`
+**File**: `lib/features/onboarding/presentation/widgets/onboarding_content.dart`
 
 **Features Implemented**:
 - ✅ Gradient background matching slide theme

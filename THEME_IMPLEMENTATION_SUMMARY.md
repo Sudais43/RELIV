@@ -105,10 +105,10 @@ Icon(Icons.food, color: palette.foodColor)
 
 ## 📂 Modified Files
 
-1. `lib/core/theme/color_system.dart` - Complete rewrite with brand colors
-2. `lib/core/theme/app_theme.dart` - Complete rewrite with Light/Dark themes
-3. `lib/features/auth/screens/login_screen.dart` - Updated to use theme
-4. `lib/features/auth/screens/register_screen.dart` - Updated to use theme
+1. `lib/core/presentation/theme/color_system.dart` - Complete rewrite with brand colors
+2. `lib/core/presentation/theme/app_theme.dart` - Complete rewrite with Light/Dark themes
+3. `lib/features/auth/presentation/screens/login_screen.dart` - Updated to use theme
+4. `lib/features/auth/presentation/screens/register_screen.dart` - Updated to use theme
 
 ## 📖 Documentation Files
 

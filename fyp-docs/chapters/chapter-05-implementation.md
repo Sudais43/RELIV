@@ -79,7 +79,7 @@ Records carry an `isSynced` flag; `SyncService` uploads unsynced entries and fli
 `UserHiveScope` suffixes box names with Firebase UID (`food_logs_{uid}`), preventing data bleed when multiple accounts use one device:
 
 ```dart
-// lib/core/services/user_hive_scope.dart
+// lib/core/data/services/user_hive_scope.dart
 static String scopedBoxName(String baseName) {
   final uid = _currentUid;
   if (uid == null || uid.isEmpty) return baseName;
@@ -98,7 +98,7 @@ On login, `activateUser(uid)` opens thirteen user-data boxes; on logout, `deacti
 The Insights screen computes a composite health score from today's logging activity and profile completeness:
 
 ```dart
-// lib/features/analytics/screens/analytics_screen.dart
+// lib/features/analytics/presentation/screens/analytics_screen.dart
 ({int score, String message}) _healthScore(
   double todayFood,
   double todayBurn,
@@ -120,7 +120,7 @@ The Insights screen computes a composite health score from today's logging activ
 To minimise Genkit token usage, `InsightsService` hashes log state and skips API calls when unchanged:
 
 ```dart
-// lib/core/services/insights_service.dart
+// lib/core/data/services/insights_service.dart
 String computeLogFingerprint() {
   final parts = <String>[];
   // Aggregates box lengths and timestamps from food, workout, medication, activity logs
@@ -158,7 +158,7 @@ async function buildHistoricalContext(uid: string, query: string, clientCurrentT
 ### 5.3.4 Genkit Callable Invocation (Client)
 
 ```dart
-// lib/features/ai/services/health_assistant_service.dart
+// lib/features/ai/data/services/health_assistant_service.dart
 final callable = FirebaseFunctions.instanceFor(region: 'us-central1')
     .httpsCallable('healthAssistant', options: HttpsCallableOptions(
       timeout: const Duration(seconds: 60),

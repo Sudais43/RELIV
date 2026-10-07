@@ -3,7 +3,7 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:hive/hive.dart';
-import 'package:reliv/core/services/local_data_handler.dart';
+import 'package:reliv/core/data/services/local_data_handler.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();

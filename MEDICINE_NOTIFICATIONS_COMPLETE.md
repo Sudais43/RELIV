@@ -8,7 +8,7 @@ All **medicine reminder notifications** with "Mark as Taken" functionality are n
 
 ### ✅ What Was Implemented
 
-#### 1. **Core Notification Service** (`lib/core/services/notification_service.dart`)
+#### 1. **Core Notification Service** (`lib/core/data/services/notification_service.dart`)
 - ✓ Enhanced with `scheduleMedicineReminder()` method
 - ✓ Added "Mark as Taken" action button for Android
 - ✓ Implemented daily reminder scheduling with timezone support
@@ -16,7 +16,7 @@ All **medicine reminder notifications** with "Mark as Taken" functionality are n
 - ✓ Fixed all flutter_local_notifications API compatibility issues
 - ✓ Proper error handling and logging
 
-#### 2. **Medicine Notification Handler** (`lib/core/services/medicine_notification_handler.dart`)
+#### 2. **Medicine Notification Handler** (`lib/core/data/services/medicine_notification_handler.dart`)
 - ✓ Singleton class for managing medicine reminder workflows
 - ✓ Handles "Mark as Taken" action responses
 - ✓ Automatically logs medicine taken to Hive
@@ -24,7 +24,7 @@ All **medicine reminder notifications** with "Mark as Taken" functionality are n
 - ✓ Query methods for medicine logs by date
 - ✓ Removed deprecated dependencies
 
-#### 3. **Data Models** (`lib/features/logs/models/medication.dart`)
+#### 3. **Data Models** (`lib/features/logs/data/models/medication.dart`)
 - ✓ Updated Hive model with `@HiveType(typeId: 10)` to avoid conflicts
 - ✓ Added UUID generation for log entries
 - ✓ Proper serialization methods (toMap/fromMap)
@@ -37,7 +37,7 @@ All **medicine reminder notifications** with "Mark as Taken" functionality are n
 - ✓ Registered Hive adapter for Medication log model
 - ✓ Initialized MedicineNotificationHandler after NotificationService
 
-#### 5. **UI Helper** (`lib/core/utils/medicine_reminder_helper.dart`)
+#### 5. **UI Helper** (`lib/core/shared/utils/medicine_reminder_helper.dart`)
 - ✓ Created convenient wrapper for UI components
 - ✓ Methods: scheduleMedicineReminder(), cancelMedicineReminder(), getTodaysMedicineLogs(), getAllMedicineLogs()
 - ✓ Proper null-safety handling
@@ -50,7 +50,7 @@ All **medicine reminder notifications** with "Mark as Taken" functionality are n
 #### **In Your Medication Screen/Widget:**
 
 ```dart
-import 'package:reliv/core/utils/medicine_reminder_helper.dart';
+import 'package:reliv/core/shared/utils/medicine_reminder_helper.dart';
 
 // When user adds/edits a medication
 Future<void> _setMedicineReminder() async {
@@ -171,10 +171,10 @@ final logsToday = helper.getTodaysMedicineLogs();
 ### 📚 Related Files
 
 - **Guide:** [lib/core/services/MEDICINE_NOTIFICATIONS_GUIDE.md](lib/core/services/MEDICINE_NOTIFICATIONS_GUIDE.md)
-- **Notification Service:** [lib/core/services/notification_service.dart](lib/core/services/notification_service.dart)
-- **Medicine Handler:** [lib/core/services/medicine_notification_handler.dart](lib/core/services/medicine_notification_handler.dart)
-- **UI Helper:** [lib/core/utils/medicine_reminder_helper.dart](lib/core/utils/medicine_reminder_helper.dart)
-- **Medication Model:** [lib/features/logs/models/medication.dart](lib/features/logs/models/medication.dart)
+- **Notification Service:** [lib/core/data/services/notification_service.dart](lib/core/data/services/notification_service.dart)
+- **Medicine Handler:** [lib/core/data/services/medicine_notification_handler.dart](lib/core/data/services/medicine_notification_handler.dart)
+- **UI Helper:** [lib/core/shared/utils/medicine_reminder_helper.dart](lib/core/shared/utils/medicine_reminder_helper.dart)
+- **Medication Model:** [lib/features/logs/data/models/medication.dart](lib/features/logs/data/models/medication.dart)
 - **App Entry:** [lib/main.dart](lib/main.dart)
 
 ---

@@ -3,17 +3,17 @@ import 'package:flutter/material.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:hive_flutter/hive_flutter.dart';
 import 'package:provider/provider.dart';
-import 'features/auth/screens/enhanced_login_screen.dart';
-import 'features/home/screens/main_scaffold.dart';
-import 'features/logs/provider/meds_provider.dart';
-import 'features/logs/provider/nutrition_provider.dart';
-import 'features/logs/provider/workout_provider.dart';
-import 'features/onboarding/screens/onboarding_screen.dart';
-import 'features/profile/screens/profile_setup_screen.dart';
-import 'features/profile/provider/profile_provider.dart';
-import 'core/services/sync_service.dart';
-import 'core/services/user_hive_scope.dart';
-import 'core/services/insights_service.dart';
+import 'features/auth/presentation/screens/enhanced_login_screen.dart';
+import 'features/home/presentation/screens/main_scaffold.dart';
+import 'features/logs/presentation/provider/meds_provider.dart';
+import 'features/logs/presentation/provider/nutrition_provider.dart';
+import 'features/logs/presentation/provider/workout_provider.dart';
+import 'features/onboarding/presentation/screens/onboarding_screen.dart';
+import 'features/profile/presentation/screens/profile_setup_screen.dart';
+import 'features/profile/presentation/provider/profile_provider.dart';
+import 'core/data/services/sync_service.dart';
+import 'core/data/services/user_hive_scope.dart';
+import 'core/data/services/insights_service.dart';
 
 class AuthGate extends StatefulWidget {
   const AuthGate({super.key});
