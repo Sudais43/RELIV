@@ -1,6 +1,8 @@
 // lib/features/auth/utils/validators.dart
 /// Production-quality input validation utilities
 /// Following WYSIWYG principle: clear, immediate, actionable feedback
+library;
+
 
 class AuthValidators {
   // ════════════════════════════════════════════════════════════════════════════════

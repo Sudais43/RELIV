@@ -1,4 +1,3 @@
-import 'package:hive_flutter/hive_flutter.dart';
 import 'user_hive_scope.dart';
 
 import '../../../features/exercise/data/models/exercise_log_model.dart';

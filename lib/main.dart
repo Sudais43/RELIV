@@ -2,7 +2,7 @@
 import 'dart:async';
 
 import 'package:firebase_core/firebase_core.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:hive_flutter/hive_flutter.dart';
 import 'package:reliv/auth_gate.dart';
 import 'package:reliv/firebase_options.dart';
@@ -45,9 +45,6 @@ void main() async {
     );
 
     FirebaseAppCheck.instance.activate(androidProvider: AndroidProvider.debug);
-
-    // Google Sign-In initialization is handled automatically when needed
-    // or can be configured via GoogleSignIn() constructor options.
 
     final notificationService = NotificationService();
     await notificationService.init();

@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 class Anim {
   static const fast = Duration(milliseconds: 150);
@@ -11,8 +11,8 @@ class Anim {
 
 Route<T> slideFade<T>(Widget page) => PageRouteBuilder<T>(
       transitionDuration: Anim.normal,
-      pageBuilder: (_, __, ___) => page,
-      transitionsBuilder: (_, animation, __, child) {
+      pageBuilder: (_, _, _) => page,
+      transitionsBuilder: (_, animation, _, child) {
         final curved = CurvedAnimation(parent: animation, curve: Anim.curve);
         return FadeTransition(
           opacity: curved,

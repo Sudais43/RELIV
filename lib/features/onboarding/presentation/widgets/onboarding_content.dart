@@ -1,5 +1,5 @@
 // lib/features/onboarding/widgets/onboarding_content.dart
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:animate_do/animate_do.dart';
 import '../../../../core/presentation/theme/app_theme.dart';
 

@@ -7,9 +7,10 @@
 /// - Success feedback
 /// - Error handling
 /// - Back to login navigation
+library;
 
 import 'package:firebase_auth/firebase_auth.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 // import 'package:supabase_flutter/supabase_flutter.dart';
 import '../../../../core/presentation/theme/color_system.dart';
 import '../../../../core/presentation/theme/app_theme.dart';

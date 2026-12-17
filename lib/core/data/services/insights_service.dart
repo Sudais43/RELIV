@@ -1,7 +1,6 @@
 import 'dart:async';
 import 'package:flutter/foundation.dart';
 
-import '../../../features/ai/data/models/health_assistant_response.dart';
 import '../../../features/ai/data/services/health_assistant_service.dart';
 import '../../../features/analytics/data/models/cached_insights_model.dart';
 import 'daily_health_summary_builder.dart';

@@ -9,10 +9,11 @@
 /// - Clear error messages
 /// - Forgot password CTA
 /// - Accessible, forgiving UX
+library;
 
 import 'dart:async';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import '../../../../core/presentation/theme/color_system.dart';
 import '../../../../core/presentation/theme/app_theme.dart';

@@ -1,6 +1,6 @@
 import 'dart:async';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:hive_flutter/hive_flutter.dart';
 import '../../../../core/presentation/theme/app_theme.dart';
 import '../../../../core/data/services/user_hive_scope.dart';
@@ -133,7 +133,7 @@ class _WaterIntakeWidgetState extends State<WaterIntakeWidget> {
                                 end: Alignment.topCenter,
                                 colors: [
                                   palette.primary,
-                                  palette.primary.withOpacity(0.7),
+                                  palette.primary.withValues(alpha: 0.7),
                                 ],
                               ),
                             ),

@@ -1,8 +1,7 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 import 'package:reliv/features/logs/presentation/provider/meds_provider.dart';
 import '../../../../core/presentation/theme/app_theme.dart';
-import '../../../medication/data/models/medication_model.dart';
 import '../widgets/medication_card.dart';
 import '../../../ocr/presentation/screens/camera_screen.dart';
 import '../widgets/add_medicine_sheet.dart';

@@ -1,5 +1,5 @@
 import 'package:fl_chart/fl_chart.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/presentation/theme/app_theme.dart';
 import '../../../ai/data/models/health_assistant_response.dart';
@@ -84,7 +84,7 @@ class InsightsSectionCard extends StatelessWidget {
                       ],
                     ),
                   ),
-                  if (trailing != null) trailing!,
+                  ?trailing,
                 ],
               ),
               const SizedBox(height: 20),
@@ -768,8 +768,7 @@ class _EmptyChartHint extends StatelessWidget {
 
   const _EmptyChartHint({
     required this.palette,
-    this.message = 'Log data to see insights here',
-  });
+  }) : message = 'Log data to see insights here';
 
   @override
   Widget build(BuildContext context) {

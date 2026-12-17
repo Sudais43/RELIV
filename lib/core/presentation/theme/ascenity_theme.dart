@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Ascenity Design System - Theme Provider
 /// This file defines the complete theme system for the Ascenity mobile app.
@@ -599,10 +599,10 @@ class AscenityThemeProvider extends InheritedWidget {
   final AscenityThemeData theme;
 
   const AscenityThemeProvider({
-    Key? key,
-    required Widget child,
+    super.key,
+    required super.child,
     required this.theme,
-  }) : super(key: key, child: child);
+  });
 
   @override
   bool updateShouldNotify(AscenityThemeProvider oldWidget) => theme != oldWidget.theme;

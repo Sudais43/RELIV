@@ -1,11 +1,10 @@
 import 'package:firebase_auth/firebase_auth.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 import 'package:animate_do/animate_do.dart';
 
 import '../../../../core/presentation/theme/app_theme.dart';
 import '../../../../core/presentation/widgets/glass_card.dart';
-import '../../data/models/user_profile_model.dart';
 import '../provider/profile_provider.dart';
 import 'profile_setup_screen.dart';
 

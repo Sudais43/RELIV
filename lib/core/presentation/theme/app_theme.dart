@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'color_system.dart';
@@ -318,21 +318,24 @@ class AppTheme {
       // ════ SWITCHES & CHECKBOXES ════
       switchTheme: SwitchThemeData(
         thumbColor: WidgetStateProperty.resolveWith((states) {
-          if (states.contains(WidgetState.selected))
+          if (states.contains(WidgetState.selected)) {
             return AppColors.honoluluBlue;
+          }
           return AppColors.slateGrey;
         }),
         trackColor: WidgetStateProperty.resolveWith((states) {
-          if (states.contains(WidgetState.selected))
+          if (states.contains(WidgetState.selected)) {
             return AppColors.honoluluBlue.withValues(alpha: 0.5);
+          }
           return const Color(0xFFE2E8F0);
         }),
       ),
 
       checkboxTheme: CheckboxThemeData(
         fillColor: WidgetStateProperty.resolveWith((states) {
-          if (states.contains(WidgetState.selected))
+          if (states.contains(WidgetState.selected)) {
             return AppColors.honoluluBlue;
+          }
           return Colors.transparent;
         }),
         checkColor: WidgetStateProperty.all(Colors.white),
@@ -544,21 +547,24 @@ class AppTheme {
       // ════ SWITCHES & CHECKBOXES ════
       switchTheme: SwitchThemeData(
         thumbColor: WidgetStateProperty.resolveWith((states) {
-          if (states.contains(WidgetState.selected))
+          if (states.contains(WidgetState.selected)) {
             return AppColors.electricCyan;
+          }
           return AppColors.slateGrey;
         }),
         trackColor: WidgetStateProperty.resolveWith((states) {
-          if (states.contains(WidgetState.selected))
+          if (states.contains(WidgetState.selected)) {
             return AppColors.electricCyan.withValues(alpha: 0.5);
+          }
           return AppColors.slateGrey;
         }),
       ),
 
       checkboxTheme: CheckboxThemeData(
         fillColor: WidgetStateProperty.resolveWith((states) {
-          if (states.contains(WidgetState.selected))
+          if (states.contains(WidgetState.selected)) {
             return AppColors.electricCyan;
+          }
           return Colors.transparent;
         }),
         checkColor: WidgetStateProperty.all(AppColors.oxfordNavy),

@@ -1,4 +1,4 @@
-import 'package:flutter/cupertino.dart';
+import 'package:cupertino_ui/cupertino_ui.dart';
 
 import '../../../../core/presentation/theme/color_system.dart';
 
@@ -6,7 +6,7 @@ class DateDivider extends StatelessWidget {
   final String dateText;
   final ColorPalette palette;
 
-  const DateDivider({
+  const DateDivider({super.key, 
     required this.dateText,
     required this.palette,
   });

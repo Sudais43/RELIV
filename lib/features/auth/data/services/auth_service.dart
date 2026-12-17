@@ -1,29 +1,29 @@
 import 'dart:async';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:flutter/foundation.dart'
+    show defaultTargetPlatform, TargetPlatform;
 import 'package:flutter/widgets.dart';
 import 'package:hive_flutter/hive_flutter.dart';
 import 'package:google_sign_in/google_sign_in.dart';
+import 'package:reliv/firebase_options.dart';
 
 class AuthService {
   static const String _webClientId =
       '684615191407-giu8h58fhvm11cqf8eu6ic8cimbhjlo4.apps.googleusercontent.com';
+  static final GoogleSignIn _googleSignIn = GoogleSignIn.instance;
+  static Future<void>? _googleSignInInitialization;
 
   final FirebaseAuth _firebaseAuth = FirebaseAuth.instance;
-  late final GoogleSignIn _googleSignIn;
   final FirebaseFirestore _firestore = FirebaseFirestore.instance;
-  bool _googleInitialized = false;
 
-  AuthService() {
-    _googleSignIn = GoogleSignIn.instance;
-  }
-
-  Future<void> _ensureGoogleSignInInitialized() async {
-    if (_googleInitialized) return;
-    await _googleSignIn.initialize(
+  Future<void> _ensureGoogleSignInInitialized() {
+    return _googleSignInInitialization ??= _googleSignIn.initialize(
+      clientId: defaultTargetPlatform == TargetPlatform.iOS
+          ? DefaultFirebaseOptions.ios.iosClientId
+          : null,
       serverClientId: _webClientId,
     );
-    _googleInitialized = true;
   }
 
   Future<UserCredential> signUp(String email, String password) async {
@@ -55,24 +55,18 @@ class AuthService {
       final GoogleSignInAccount googleUser = await _googleSignIn.authenticate();
       final GoogleSignInAuthentication googleAuth = googleUser.authentication;
 
-      final GoogleSignInClientAuthorization clientAuth =
-          await googleUser.authorizationClient.authorizeScopes([
-        'email',
-        'profile',
-        'openid',
-      ]);
-
       final AuthCredential credential = GoogleAuthProvider.credential(
-        accessToken: clientAuth.accessToken,
         idToken: googleAuth.idToken,
       );
 
-      UserCredential userCredential =
-          await _firebaseAuth.signInWithCredential(credential);
+      UserCredential userCredential = await _firebaseAuth.signInWithCredential(
+        credential,
+      );
 
       if (userCredential.user != null) {
-        final docRef =
-            _firestore.collection('users').doc(userCredential.user!.uid);
+        final docRef = _firestore
+            .collection('users')
+            .doc(userCredential.user!.uid);
         final snapshot = await docRef.get();
         final firstTime = !snapshot.exists;
 
@@ -117,7 +111,7 @@ class AuthService {
 
   Future<void> signOut() async {
     try {
-      if (_googleInitialized) {
+      if (_googleSignInInitialization != null) {
         await _googleSignIn.signOut().timeout(
           const Duration(seconds: 3),
           onTimeout: () => debugPrint('Google signOut timed out'),

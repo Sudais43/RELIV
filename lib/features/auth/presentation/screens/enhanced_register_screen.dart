@@ -8,9 +8,10 @@
 /// - Show/hide password toggles
 /// - Clear success/error feedback
 /// - Smooth animations
+library;
 
 import 'dart:async';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import '../../../../core/presentation/theme/color_system.dart';
 import '../../../../core/presentation/theme/app_theme.dart';

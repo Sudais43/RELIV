@@ -3,8 +3,10 @@
 /// 
 /// ⚠️ IMPORTANT: Remove this screen before production deployment
 /// This screen provides UI access to system diagnostics
+library;
 
-import 'package:flutter/material.dart';
+
+import 'package:material_ui/material_ui.dart';
 import '../../../../core/shared/utils/system_diagnostics.dart';
 import '../../../../core/presentation/theme/color_system.dart';
 import '../../../../core/presentation/theme/app_theme.dart';

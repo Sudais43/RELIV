@@ -1,10 +1,9 @@
 // lib/features/onboarding/screens/onboarding_screen.dart
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:hive_flutter/hive_flutter.dart';
 import 'package:animate_do/animate_do.dart';
 import '../../../../core/presentation/theme/app_theme.dart';
 import '../widgets/onboarding_content.dart';
-import '../../../auth/presentation/screens/enhanced_login_screen.dart';
 
 class OnboardingScreen extends StatefulWidget {
   const OnboardingScreen({super.key});

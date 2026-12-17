@@ -1,10 +1,8 @@
 import 'dart:convert';
-import 'dart:typed_data';
 
 import 'package:flutter/foundation.dart';
 import 'package:image_picker/image_picker.dart';
 
-import '../../../features/ai/data/models/health_assistant_response.dart';
 import '../../../features/ai/data/services/health_assistant_service.dart';
 
 /// Shared prescription OCR via Gemini (Cloud Function).

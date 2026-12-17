@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import 'package:reliv/features/ai/data/services/health_assistant_service.dart';
 import 'package:reliv/features/ai/presentation/widgets/health_assistant_response_view.dart';

@@ -1,6 +1,6 @@
 import 'dart:async';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:reliv/core/data/services/calculation_service.dart';
 import 'package:reliv/core/data/services/local_data_handler.dart';
 import 'package:reliv/core/data/services/meal_search_handler.dart';
@@ -39,8 +39,8 @@ class ExerciseCalorieCalculator extends StatefulWidget {
     required this.userAge,
     required this.userGender,
     this.onCalculated,
-    Key? key,
-  }) : super(key: key);
+    super.key,
+  });
 
   @override
   State<ExerciseCalorieCalculator> createState() =>
@@ -316,8 +316,8 @@ class MedicineSearchField extends StatefulWidget {
   const MedicineSearchField({
     this.onMedicineSelected,
     this.onQueryChanged,
-    Key? key,
-  }) : super(key: key);
+    super.key,
+  });
 
   @override
   State<MedicineSearchField> createState() => _MedicineSearchFieldState();
@@ -485,8 +485,8 @@ class MealSearchField extends StatefulWidget {
   const MealSearchField({
     this.onMealSelected,
     this.onQueryChanged,
-    Key? key,
-  }) : super(key: key);
+    super.key,
+  });
 
   @override
   State<MealSearchField> createState() => _MealSearchFieldState();

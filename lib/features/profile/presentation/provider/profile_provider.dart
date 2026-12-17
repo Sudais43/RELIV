@@ -1,6 +1,5 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:firebase_auth/firebase_auth.dart';
-import 'package:hive_flutter/hive_flutter.dart';
 import '../../data/models/user_profile_model.dart';
 import '../../data/repositories/profile_repository.dart';
 import 'dart:async';

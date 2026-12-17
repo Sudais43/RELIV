@@ -1,6 +1,5 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import '../../../../core/data/services/user_hive_scope.dart';
-import 'package:hive/hive.dart';
 import 'package:uuid/uuid.dart';
 import '../../../../core/presentation/theme/app_theme.dart';
 import '../../data/models/workout_model.dart';
